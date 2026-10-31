@@ -64,7 +64,7 @@ Poisson's and Laplace's equations are not assumptions—they are consequences of
 
     Taking the differential form, the infinitesimal work satisfies
     \[
-        \dd{W} = -\dd{U}.
+        \dd{W} = -\dd{\phi}.
     \]
     At the same time,
     \[
@@ -136,6 +136,12 @@ Although this Poisson's equation has a common mathematical structure across many
 In other cases, the source term is an effective density rather than a true physical density. Magnetostatics provides a clear example: there are no free magnetic charges, but spatial variations in magnetization act mathematically as sources through the divergence of the magnetization field. Similarly, in steady-state chemical systems, the source term represents a reaction rate density that produces or consumes material rather than a stored quantity itself.
 
 Regardless of interpretation, source terms play a common role: they encode where and how a field is generated within the domain. The potential at any location is determined by the spatial distribution of these sources, modulated by geometry and boundary conditions.  Finally, the relationship between sources and potentials often includes material constants or geometric factors that ensure dimensional consistency. Gravitational, electrical, thermal, and chemical problems may differ in their proportionality constants, but these do not alter the core mathematical structure. For the purposes of developing intuition, it is therefore useful to treat the source term as a generalized density that represents the strength of field generation per unit volume.
+
+\subsection{Sign conventions}\label{sec:sign-conventions}
+The constitutive law $\vb{J} = -k\grad\phi$ fixes the mathematics but not the sign each discipline carries.  In practice each field chooses what to call positive so that the quantity it reports is usually positive: gravity takes the potential as the work done \emph{by} the field, so that $\vb{g} = +\grad U$ and excess mass gives a positive anomaly; geothermics reports heat lost through the surface as positive, so heat flow is not burdened with a minus sign; magnetics and electrical methods keep the physics convention, in which the potential is the work done \emph{against} the field and the field is $-\grad V$.  The magnetic convention follows \citet{Blakely1995}.  Gravity and magnetics therefore carry opposite signs in their field--potential relations, which reflects attraction between like masses but repulsion between like poles.
+
+One convention is common to every chapter: $z$ is positive down, depth is positive, and $z = 0$ is the surface or observation level.  The conventions are summarized in Table~\ref{tab:sign-conventions} and restated at the start of each chapter.  Wave problems carry their own conventions, stated in their chapters.
+\input{potential/sign_conventions}
 
 
 \subsection{Integral interpretation of the potential}
@@ -274,7 +280,7 @@ However, linearity does not imply simplicity in interpretation. Geometry strongl
 
 Superposition is mathematically linear but geometrically biased toward proximity.  This asymmetry explains why shallow structure often dominates potential-field maps even when deep structure contains greater total mass or energy.  This depth-dependent weighting of contributions leads directly to another fundamental property of potential fields: their intrinsic smoothness.
 
-\subsection{Smoothness}
+\subsection{Smoothness}\label{sec:pf-smoothness}
 
 One immediate consequence of Laplace's equation is that solutions exhibit no local maxima or minima in source-free regions. In practice, we usually make measurements at Earth's surface, which is itself source-free. Put differently, a potential field cannot ``wiggle'' on its own.
 
@@ -341,7 +347,7 @@ Geothermics is a notable exception: boreholes directly record temperature, makin
 
 Taking spatial derivatives amplifies small-scale structure \emph{and noise}.  This distinction helps explain why derivative-based data are often noisier and why integration or smoothing plays a central role in data processing.
 
-\subsection{Non-uniqueness and Equivalence}
+\subsection{Non-uniqueness and Equivalence}\label{sec:pf-nonunique}
 
 Perhaps the most consequential property of potential fields is their inherent non-uniqueness. Many different source distributions can produce identical external fields. Redistributing sources without changing their total moment may leave the field unchanged.
 

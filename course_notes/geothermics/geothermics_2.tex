@@ -1,13 +1,13 @@
 \def\hfu{mW~m\ensuremath{^{-2}}}
 \def\hgu{\ensuremath{\mu}W~m\ensuremath{^{-3}}}
 \def\tcu{W~m\ensuremath{^{-1}}K\ensuremath{^{-1}}}
-\chapter[Geothermics: Thermal Evolution and Transient Processes]{Geothermics\\ {\LARGE Thermal Evolution and Transient Processes}} \label{ch:geothermics2}
+\chapter[Geothermics: Thermal Evolution and Transient Processes]{Geothermics\\ {\large Thermal Evolution and Transient Processes}} \label{ch:geothermics2}
 
 \section{Introduction}
 
 The steady-state solutions developed above describe the long-time limit of conductive heat transfer. In many geological settings, however, the lithosphere has not reached thermal equilibrium. Surface temperatures change (climate change), boundaries move (sedimentation/erosion), phase changes occur (magmatism/metamorphism), and internal structure evolves (geodynamics). In these cases, temperature retains a finite memory of past conditions, and time becomes an essential variable.
 
-In this second half of the chapter we return to the full diffusion equation,
+In this chapter we return to the full diffusion equation,
 \begin{equation}
 \frac{\partial T}{\partial t} = \kappa \nabla^2 T + \mathrm{sources},
 \end{equation}
@@ -20,13 +20,11 @@ Together, the steady-state and transient treatments form a unified framework for
 \ntextbox{Key Concepts}{
 \small
 \begin{itemize}
-    \item \textbf{Geothermics directly measures and models a thermodynamic state variable: temperature.}
-    
-    Unlike other geophysical methods, which infer physical state through proxy responses
-    (e.g., velocity, conductivity, or force fields), geothermics observes temperature
-    itself and models its evolution explicitly.
-    
-    \textit{How does direct access to temperature shape what aspects of Earth history can be recovered?}
+    \item \textbf{Time enters through the thermal diffusivity.}
+
+    A thermal anomaly of size $L$ decays on the diffusion time $L^2/\kappa$, which sets what parts of Earth history are still visible in present-day temperatures.
+
+    \textit{For a given diffusivity, how old can an event be and still leave a measurable thermal signal at a given depth?}
 
 
     \item \textbf{Thermal observations are integrative and history-dependent rather than imaging.}
@@ -121,7 +119,7 @@ As you will find in the transient solutions to the diffusion equation, thermal d
 
 Thermal diffusivity is compositionally dependent.  For common plutonic rocks, thermal conductivity and volumetric heat capacity vary systematically with composition but in opposite senses. Felsic rocks tend to exhibit higher thermal conductivity and lower volumetric heat capacity, whereas mafic rocks tend to exhibit lower conductivity and higher volumetric heat capacity. These trends compound, rather than cancel, leading to higher thermal diffusivities in felsic rocks and lower diffusivities in mafic rocks. Nevertheless, the overall range of diffusivity across common crustal lithologies remains modest compared to the much larger variability in conductivity and radiogenic heat production.  
 
-\section{Transient geotherms}
+\section{Transient geotherms}\label{sec:geo-transient}
 
 To isolate the fundamental physics of time-dependent heat transport in the lithosphere, we begin with a simplified form of Equation~\ref{eq:heateq}. As in Section~\ref{sec:ss}, we adopt the following assumptions:
 \begin{description}
@@ -205,7 +203,7 @@ with boundary conditions $R = 0$ at $z = 0 and L$.  We can show that $\pdv{R}{t}
 = \pdv{T}{t}$ and $\pdv[2]{R}{z} = \pdv[2]{T}{z}$, which means $R$ also satisfies
 the heat equation,
 \begin{equation}
-    \pdv{R}{T} = \kappa \pdv[2]{R}{z} .
+    \pdv{R}{t} = \kappa \pdv[2]{R}{z} .
 \end{equation}
 It may seem like we haven't made much progress towards the solution we care about, $T(z,t)$, except that the solution to $R(z,t)$ is well known.  What we have done is turn our problem into one with differing boundary temperatures (inhomogeneous boundary conditions) to one with quite simple and equal boundary conditions (homogeneous boundary conditions).  Using a Fourier series, we can write the solution to $R(z,t)$ as
 \begin{equation}
@@ -236,7 +234,7 @@ Finally, rearranging Equation~\ref{eq:Tsoln} we find
     \exp \left( -\frac{ n^2 \pi^2 }{L^2} \kappa t \right) .
 \end{equation}
 
-Now all we need to know is the initial condition in order to find the Fourier coefficients using Equation~\ref{eq:fcoef} and to compute the temperature as the system cools.  The versatility of such a solution is the range of initial conditions that we can supply and the range of problems that can be solved.  While the problems are likely to be quite simple physically, they can still provide useful insight into the variations of temperature, heat flow, subsidence and characteristic cooling scales that we can reasonably expect for physical processes acting within the Earth.
+Now all we need to know is the initial condition in order to find the Fourier coefficients using Equation~\ref{eq:fcoef} and to compute the temperature as the system cools.  The versatility of such a solution is the range of initial conditions that we can supply and the range of problems that can be solved.  If the heat production is independent of time, the same method also solves $\partial T/\partial t = \kappa\,\partial^2 T/\partial z^2 + A(z)/\rho C_P$: the source simply changes the equilibrium solution, $T_E(z)$, which is now the steady-state geotherm of Section~\ref{sec:ss}.  While the problems are likely to be quite simple physically, they can still provide useful insight into the variations of temperature, heat flow, subsidence and characteristic cooling scales that we can reasonably expect for physical processes acting within the Earth.
 
 %----------------------------------------------------------
 \subsection{Half-space model}
@@ -334,6 +332,7 @@ which is know as the diffusion or characteristic time.
 
 % ----- Error function -----
 \ntextbox{Error Function}{
+    \label{box:erf}
     The error function derives its name from applications in probability and statistics.  However, the error function is a common within many solutions to the heat equation.  The error function is defined as
     \begin{equation*}
         \erf (x) = \frac{2}{\sqrt{\pi}}\int_{0}^{x} e^{-\xi^{2}} \dd{\xi}.
@@ -360,7 +359,7 @@ which is know as the diffusion or characteristic time.
 
     The error function is reasonably linear to an argument of $\sim$0.75 and then rapidly asymptotes towards 1.  By an argument of 3, the result is 0.9999779\ldots.
     \input{geothermics/erf}
-}{mathtool}\label{box:erf}
+}{mathtool}
 
 \subsection{Plate Cooling}
 
@@ -377,6 +376,7 @@ This 1-D solution and the 2-D version of this problem are used to model the temp
 \end{figure}
 
 \ntextbox{Derivation of Fourier Coefficients for Plate Cooling}{
+    \label{box:platecooling}
     The solution consists of two parts, a constant gradient term representing the asymptotic solution and the Fourier series of a function that, when combined, the two parts give the initial condition as discussed in Section~\ref{sec:fseries} above.  The initial condition is a constant temperature throughout the plate, $f(z) = T_m$.  The equilibrium condition is a linear solution from the surface to the maximum depth of the plate $L$, 
     \[
         T_E = T_0 + (T_m - T_0)L^{-1}z .
@@ -434,7 +434,7 @@ This 1-D solution and the 2-D version of this problem are used to model the temp
     \[
         a_n = \frac{2(T_m - T_0)}{n \pi} .
     \]
-}{core}\label{box:platecooling}
+}{core}
 \FloatBarrier
 
 \subsubsection{Solution}
@@ -497,81 +497,6 @@ For late-stage cooling ($t \gg \tau$), the heat loss can be approximated by only
 At very long time periods, the heat flow approaches an asymptotic value
 \begin{equation}
     \lim_{t \to \infty} q_{0}(t) = \frac{k (T_{m} - T_{0})}{L}.
-\end{equation}
-
-
-\subsection{1-D Transient Solutions}\label{sec:fseries}
-
-Let us consider how to solve problems such as the plate cooling model below, but for slightly more complicated cases (i.e. ones in which the temperature is not initially constant).  We will be exploring the transient heat flow equation without sources
-\begin{equation}
-    \pdv{T}{t} = \kappa \pdv[2]{T}{z} .
-\end{equation}
-The boundary and initial conditions are given by
-\begin{align}
-    \textbf{BC:} \quad T(0,t) &= T_0 , \\
-    T(L,t) &= T_L , \\
-    \textbf{IC:} \quad T(z,0) &= f(z),
-\end{align}
-where $f(z)$ is an arbitrary function of temperature as a function of depth.  For the plate cooling model above, $f(z) = T_L$.  We cannot solve this problem directly because the boundary conditions are not homogeneous (i.e. $T_0 \neq T_L$).  So we need to look for a way to rewrite---at least part---of this problem with homogeneous boundary conditions.
-
-To reformulate our problem, we will subtract the equilibrium solution from the transient solution to give the problem homogeneous boundary conditions.  The equilibrium temperature distribution is given by Laplace's equation,
-\begin{equation}
-    \pdv[2]{T_E}{z} = 0 ,
-\end{equation}
-with the boundary conditions:
-\begin{align}
-    T_E(0) &= T_0 , \\
-    T_E(L) &= T_L .
-\end{align}
-Since there are no sources we can easily guess the equilibrium solution,
-\begin{equation}
-    T_E(z) = T_0 + \frac{T_L - T_0}{L} z .
-\end{equation}
-
-To continue reformulating our problem, we will look at the transient cooling as a displacement from equilibrium.  To do this, all we need to do is define the displacement temperature as
-\begin{equation}
-    \theta(z,t) \equiv T(z,t) - T_E(z) .
-\end{equation}
-From this definition, it follows that
-\begin{equation}
-    \pdv{\theta}{t} = k \pdv[2]{\theta}{z} ,
-\end{equation}
-and subtracting the equilibrium boundary and initial conditions from those
-of our original transient PDE,
-\begin{align}
-    \text{BC:} \quad \theta(0,t) &= 0 , \\
-    \theta(L,t) &= 0 , \\
-    \text{IC:} \quad \theta(z,0) &= f(z) - T_E(z) .
-\end{align}
-
-Now that we have a PDE with homogeneous boundary conditions we can solve the PDE using the standard separation of variables
-\begin{equation}
-    \theta(z,t) = \sum_{n=1}^\infty a_n \sin \left( \frac{n \pi z}{L} \right)
-    \exp \left( - \frac{n^2 \pi^2}{L^2} \kappa t \right) .
-\end{equation}
-The initial conditions imply,
-\begin{equation*}
-    f(z) - T_E = \sum_{n=1}^\infty a_n \sin \left( \frac{n \pi z}{L} \right) ,
-\end{equation*}
-hence the Fourier coefficients are given by
-\begin{equation}
-    a_n = \frac{2}{L} 
-        \int_0^L [f(z) - T_E(z)] \sin \left( \frac{n \pi z}{L} \right) \dd{z} .
-\end{equation}
-
-Now that we have solved for the Fourier coefficients we can calculate the transient cooling using our previous definition of $\theta(z,t)$
-\begin{equation}
-    T(z,t) = T_E(z) + \theta(z),
-\end{equation}
-with the full solution,
-\begin{equation}
-    T(z,t) = T_E(z) + \sum_{n=1}^\infty a_n \sin \left( \frac{n \pi z}{L}
-    \right) \exp \left( - \frac{n^2 \pi^2}{L^2} \kappa t \right) .
-\end{equation}
-
-If the heat production is independent of time, we can also use this method to solve
-\begin{equation}
-    \pdv{T}{t} = \kappa \pdv[2]{T}{z} + \frac{A(z)}{\rho C_P} .
 \end{equation}
 
 
@@ -724,7 +649,7 @@ Metamorphic reaction fronts also release or absorb latent heat and propagate thr
 \end{itemize}
 
 %----------------------------------------------------------
-\section{Climatic Forcing of the Solid Earth}
+\section{Climatic Forcing of the Solid Earth}\label{sec:geo-climate}
 
 Until now, we have assumed that the surface temperature of Earth is a constant value.  While this assumption is fine for the construction of crustal and lithospheric scale geotherms it is clearly not constant as we ourselves respond to the yearly and daily variations.  These atmospheric variations affect ground surface temperatures.  Ground surface temperatures vary through time on a wide range of timescales, from daily and seasonal cycles to glacial-interglacial transitions and long-term climate change.  Because the solid Earth responds to thermal forcing by diffusion, these variations propagate downward from the surface, modifying subsurface temperatures without destroying the underlying conductive structure.
 
@@ -862,7 +787,7 @@ As a result, glaciated regions retain a thermal memory of past ice cover long af
 
 \subsection{Paleoclimate corrections to geotherms}
 
-Because borehole temperatures are influenced by past surface conditions, steady-state geotherms inferred from shallow temperature data must often be corrected for paleoclimate effects. The goal of such corrections is not to infer the full climate history, but to remove its influence in order to recover the underlying conductive geotherm.
+Because borehole temperatures are influenced by past surface conditions, steady-state geotherms inferred from shallow temperature data must often be corrected for paleoclimate effects. The goal of such corrections is not to infer the full climate history, but to remove its influence in order to recover the underlying conductive geotherm.  This is the thermal equivalent of a gravity correction (Section~\ref{sec:grav-corrections}): it removes a signal we aren't interested in, and it is only as good as the history we assume.
 
 This is accomplished by modeling surface temperature history as a series of step changes or continuous variations, computing the resulting transient temperature field using the diffusion equation, and subtracting this transient from the observed temperature profile. The corrected profile then more accurately reflects present-day heat flow and lithospheric structure.
 
@@ -884,29 +809,19 @@ where $G(\xi)$ is the step-response kernel,
 
 Each step contributes a smooth, depth-dependent temperature anomaly whose amplitude and curvature depend on the magnitude of the surface change and the time elapsed since it occurred. Older climatic events influence deeper temperatures, while recent events dominate the shallow profile.
 
-\subsubsection*{Connection to inverse methods}
+\subsubsection*{Connection to inverse methods}\label{sec:geo-paleo-inverse}
 
 In paleoclimate reconstruction from borehole data, the step amplitudes $\Delta T_i$ and their ages $\tau_i$ may be treated as unknown parameters. Linearization of the forward model yields a Jacobian matrix whose columns correspond to partial derivatives of $T_r(z)$ with respect to these parameters.
 
 Because the kernel $G(\xi)$ is analytic and smooth, its derivatives can be computed explicitly, enabling efficient Newton or Gauss-Newton inversion. The resulting inverse problem is moderately ill-posed, reflecting the diffusive smoothing inherent in the physics, but remains robust when regularized appropriately.
 
-\subsection{Interpretation}
+\subsection{Interpretation and geological consequences}
 
 Step-change solutions emphasize several physically important points. Thermal diffusion strongly smooths surface temperature history, limiting temporal resolution at depth.  The subsurface retains a memory of past climates, but that memory degrades systematically with both depth and time. Paleoclimate corrections therefore recover broad temperature trends rather than sharp events.
 
-From a conceptual standpoint, surface temperature history acts as a boundary control on a diffusive system, reinforcing the view of temperature as a state variable that integrates past forcing rather than responding instantaneously.
+Surface temperature variability also has geological consequences despite its shallow expression. Permafrost formation and degradation are governed by the competition between climatic forcing and diffusive heat transport, linking ground ice stability directly to timescale.  Glacial-interglacial transitions modify subsurface temperatures beneath ice sheets, altering geothermal gradients and interacting with glacial loading and unloading.  Although mechanical effects dominate isostatic responses, thermal diffusion controls the evolution of temperature-dependent material properties in the shallow crust.
 
-\subsection{Geological consequences}
-
-Surface temperature variability has geological consequences despite its shallow expression. Permafrost formation and degradation are governed by the competition between climatic forcing and diffusive heat transport, linking ground ice stability directly to timescale.
-
-Glacial-interglacial transitions also modify subsurface temperatures beneath ice sheets, altering geothermal gradients and interacting with glacial loading and unloading.  Although mechanical effects dominate isostatic responses, thermal diffusion controls the evolution of temperature-dependent material properties in the shallow crust.
-
-More broadly, surface temperature variability produces a non-steady shallow thermal structure that departs systematically from steady-state geotherms. This reinforces several core concepts developed earlier in the chapter: temperature is a state variable, transient signals are diffusive rather than advective, and the system retains memory of past boundary conditions.
-
-Climatic forcing therefore provides a powerful, intuitive example of diffusion in action, linking surface processes to subsurface thermal structure and emphasizing the time-dependent nature of the solid Earth's thermal state.
-
-\section{Sedimentation and Erosion as Transient Thermal Forcing}
+\section{Sedimentation and Erosion as Transient Thermal Forcing}\label{sec:geo-sed}
 
 In addition to changes in surface temperature, vertical motion of the Earth's surface itself introduces transient thermal effects. Sedimentation buries isotherms and tends to suppress near-surface thermal gradients, while erosion exhumes warmer material and steepens them. These effects are well documented in marine and continental settings and were analyzed classically by \citet{VonHerzen&Uyeda1963}, who showed that sediment accumulation can significantly bias heat-flow measurements if not accounted for.
 
@@ -914,7 +829,7 @@ Unlike climatic forcing, sedimentation and erosion modify the thermal structure 
 
 \subsection{Problem formulation}
 
-Consider one-dimensional heat conduction in a medium undergoing vertical motion at a constant rate $v$, positive for sedimentation and negative for erosion. In a reference frame fixed to the solid Earth, the temperature obeys
+Consider one-dimensional heat conduction beneath a surface that moves vertically at a constant rate $v$, positive for sedimentation (the surface rises relative to the underlying rock) and negative for erosion. Measure $z$ downward from the moving surface. In this frame the underlying rock is carried downward at speed $v$, and the temperature obeys
 \begin{equation}
 \frac{\partial T}{\partial t}
 =
@@ -922,113 +837,59 @@ Consider one-dimensional heat conduction in a medium undergoing vertical motion 
 -
 v \frac{\partial T}{\partial z},
 \end{equation}
-where the final term represents advection of isotherms due to surface motion.
+where the final term represents advection of the rock, and its isotherms, relative to the moving surface.
 
-Equivalently, the problem may be formulated as pure diffusion with a moving surface boundary,
+Equivalently, in a frame fixed to the underlying rock, with $z$ measured downward from the original surface, the problem is pure diffusion with a moving surface boundary,
 \begin{equation}
-z_s(t) = v t,
+z_s(t) = -v t,
 \end{equation}
 on which temperature is fixed.
 
 These two descriptions are mathematically equivalent and emphasize that sedimentation and erosion are fundamentally kinematic boundary-condition problems rather than internal heat-source effects.
 
-\subsection{Thermal effect of steady sedimentation}
+\subsection{Steady sedimentation and erosion}
 
-For steady sedimentation, new material is added at the surface with temperature $T_s$. Initially, the subsurface temperature field corresponds to a steady geotherm.  As sediment accumulates, isotherms are buried faster than diffusion can restore the steady gradient.
-
-The characteristic competition is between:
-\begin{itemize}
-\item the burial timescale $\tau_b = z / v$, and
-\item the diffusive timescale $\tau_d = z^2 / \kappa$.
-\end{itemize}
-
-Thermal effects become significant when $\tau_b \lesssim \tau_d$, or equivalently when
+For steady sedimentation, new material is added at the surface with temperature $T_s$, and isotherms are buried faster than diffusion can restore the steady gradient.  The competition is between the burial timescale, $\tau_b = z/v$, and the diffusive timescale, $\tau_d = z^2/\kappa$.  Thermal effects become significant when $\tau_b \lesssim \tau_d$, or equivalently when
 \begin{equation}
-v \gtrsim \frac{\kappa}{z}.
+    v \gtrsim \frac{\kappa}{z}.
 \end{equation}
 
-Under these conditions, the near-surface thermal gradient is reduced relative to the steady-state value, and heat flow inferred from shallow measurements is systematically underestimated. This mechanism explains many of the anomalously low heat-flow values observed in rapidly accumulating marine basins \citep{VonHerzen&Uyeda1963}.
+In the long-time limit, the temperature at a fixed depth below the surface stops changing, and the heat equation reduces to $\kappa\,\mathrm{d}^2T/\mathrm{d}z^2 = v\,\mathrm{d}T/\mathrm{d}z$.  This is a first-order equation for the gradient, so the gradient varies exponentially with depth,
+\begin{equation}
+    \frac{dT}{dz} =
+    \left(\frac{q_H}{k}\right) \exp\!\left(-\frac{v (H - z)}{\kappa}\right),
+\end{equation}
+where $q_H$ is the conductive heat flow at a reference depth $H$ that is deep enough to be unaffected by the surface motion. The apparent heat flow inferred from a gradient measured at depth $z < H$ is therefore
+\begin{equation}
+    q_{\mathrm{app}}(z) = q_H \exp\!\left(-\frac{v (H - z)}{\kappa}\right).
+\end{equation}
+For sedimentation ($v>0$), gradients are suppressed near the surface and recover to $q_H/k$ over a distance of order $\kappa/v$, so shallow heat flow is systematically underestimated, which explains many of the anomalously low heat-flow values in rapidly accumulating marine basins \citep{VonHerzen&Uyeda1963}.  Erosion ($v<0$) is the opposite case: removing material brings warmer isotherms closer to the surface, steepening the near-surface gradient, so heat flow measured during rapid exhumation is transiently too high even though the deep thermal structure is unchanged.  The thermal response depends on rates and timescales, not on the geological process itself.
 
-\subsection{Erosion and exhumation}
+\subsection{Onset of sedimentation and finite layers}
 
-Erosion produces the opposite effect. Removal of material exposes warmer isotherms, steepening the near-surface thermal gradient. During rapid exhumation, heat flow measured near the surface may be transiently elevated even though the deep thermal structure remains unchanged.
+More commonly, sedimentation begins at some finite time in the past. Suppose that steady sedimentation at rate $v$ begins at time $t=0$, applied to an initially steady geotherm with surface heat flow $q_0$ and no heat production.  Burial carries the original isotherms downward while the surface temperature stays fixed, so the near-surface gradient falls, and the surface heat flow decays with time as
+\begin{equation}
+    q_s(t) = q_0 \left[ (1 + 2\xi^2)\,\erfc (\xi) - \frac{2\xi}{\sqrt{\pi}}\, e^{-\xi^2} \right],
+    \qquad
+    \xi = \frac{v}{2}\sqrt{\frac{t}{\kappa}}.
+\end{equation}
+At early times the reduction is small and grows as $\sqrt{t}$, $q_s/q_0 \approx 1 - 4\xi/\sqrt{\pi}$ for $\xi \ll 1$.  The surface heat flow has fallen to about 28\% of $q_0$ by $\xi = 0.5$ (that is, $t = \kappa/v^2$) and to about 6\% by $\xi = 1$.  Unlike the steady case above, a half-space has no reference depth $H$ holding the deep gradient fixed, so the heat flow keeps declining as the buried section thickens.  The same expression applies to erosion ($v<0$, so $\xi<0$), for which the surface heat flow increases with time.
 
-From a thermal perspective, erosion is the time-reverse of sedimentation: the same governing equations apply, but with $v < 0$. This symmetry emphasizes that the thermal response depends on rates and timescales rather than on the geological process itself.
+Sedimentary basins are often better approximated by emplacement of a layer of thickness $H$ over a short interval. If the layer is added instantaneously with surface temperature $T_s$, the thermal field below it is initially the original geotherm translated downward, $T(z,0^+) = T_0(z-H)$ for $z>H$, with the new sediment at $T_s$ above it.  Relative to the original geotherm, the anomaly below the layer is
+\begin{equation}
+T'(z,0^+) =
+T_0(z-H) - T_0(z),
+\end{equation}
+which diffusion then smooths on the timescale $t \sim H^2/\kappa$.  Sedimentation and erosion act by translating existing thermal structure, not by generating new heat.
 
 \subsection{Implications for heat-flow measurements}
 
-Sedimentation and erosion directly affect the interpretation of heat-flow data because measurements are typically made over the upper few to tens of meters, precisely where these transient effects are strongest. Without correction, shallow gradients may not represent the long-term conductive heat flow.
-
-Von Herzen and Uyeda demonstrated that even modest sedimentation rates can suppress measured heat flow for timescales comparable to the accumulation history. The thermal structure retains a memory of sedimentation that decays only diffusively, much like climatic forcing.
-
-\subsection{Interpretive perspective}
-
-Sedimentation and erosion reinforce several central ideas developed in this chapter.  Thermal structure reflects not only present conditions but the integrated history of boundary motion. Temperature is a state variable with finite memory. And observed heat flow must be interpreted in light of geological context rather than treated as a direct probe of deep thermal structure.
-
-Together with climatic forcing, sedimentation provides a compelling demonstration that many apparent heat-flow anomalies arise not from anomalous heat sources, but from transient processes acting at the Earth's surface.
-
-\subsection{Analytic solutions for sedimentation and erosion}
-
-The thermal effects of sedimentation and erosion can be quantified analytically for simple cases. These solutions make explicit how vertical surface motion biases temperature gradients and heat-flow estimates.
-
-\subsubsection*{Steady sedimentation or erosion}
-
-Consider steady sedimentation or erosion at a constant vertical rate $v$, with $v>0$ for sedimentation and $v<0$ for erosion. In a reference frame fixed to the solid Earth, temperature satisfies the advection--diffusion equation
-\begin{equation}
-\frac{\partial T}{\partial t}
-=
-\kappa \frac{\partial^2 T}{\partial z^2}
--
-v \frac{\partial T}{\partial z}.
-\end{equation}
-
-In the long-time limit, the system approaches a steady state in which temperature depends only on depth. The solution for the geothermal gradient is
-\begin{equation}
-    \frac{dT}{dz} =
-    \left(\frac{q_0}{k}\right) \exp\!\left(-\frac{v z}{\kappa}\right),
-\end{equation}
-where $q_0$ is the true conductive heat flow at depth. The apparent heat flow inferred from a gradient measured at depth $z$ is therefore
-\begin{equation}
-    q_{\mathrm{app}}(z) = q_0 \exp\!\left(-\frac{v z}{\kappa}\right).
-\end{equation}
-
-For sedimentation ($v>0$), shallow gradients are suppressed and heat flow is systematically underestimated. For erosion ($v<0$), gradients are enhanced and heat flow is overestimated. The effect grows exponentially with burial or exhumation depth.
-
-\subsubsection*{Transient onset of sedimentation}
-
-More commonly, sedimentation begins at some finite time in the past. Suppose that steady sedimentation at rate $v$ begins at time $t=0$, applied to an initially steady geotherm. The resulting temperature anomaly relative to the original geotherm is
-\begin{equation}
-    T'(z,t) = -\frac{q_0}{k} \frac{\kappa}{v}
-    \left[
-    \exp\!\left(-\frac{v z}{\kappa}\right)
-    \erfc\!\left( \frac{z - v t}{2\sqrt{\kappa t}} \right) -
-    \erfc \!\left( \frac{z}{2\sqrt{\kappa t}} \right)
-    \right].
-\end{equation}
-
-At early times, the disturbance is confined to shallow depths. As time increases, the burial signal propagates downward diffusively, while the exponential factor imposes the characteristic suppression of gradients associated with steady motion.
-
-\subsubsection*{Finite sedimentary layer emplacement}
-
-Sedimentary basins are often better approximated by emplacement of a sedimentary layer of thickness $H$ over a finite interval. If a layer of thickness $H$ is added instantaneously with surface temperature $T_s$, the resulting temperature anomaly is equivalent to a downward translation of the thermal field,
-\begin{equation}
-T'(z,t) =
-T_0(z-H,t) - T_0(z),
-\end{equation}
-with subsequent diffusion smoothing the perturbation on the timescale $t \sim H^2/\kappa$.
-
-This formulation highlights that sedimentation and erosion primarily act by translating existing thermal structure rather than generating new heat.
-
-\subsubsection*{Interpretive implications}
-
-These solutions make clear why sedimentation and erosion must be accounted for when interpreting heat-flow measurements. Even modest rates can distort shallow gradients over geological timescales. The thermal imprint of surface motion decays only diffusively, leaving a memory that persists long after sedimentation or erosion ceases.
-
-Sedimentation and erosion therefore represent a third major class of transient thermal forcing, alongside surface temperature change and latent heat, completing the conceptual framework developed in this chapter.
+Heat-flow measurements are typically made over the upper few to hundreds of meters, precisely where these transient effects are strongest, so without a correction shallow gradients may not represent the long-term conductive heat flow.  Like the paleoclimate correction, the sedimentation correction is the thermal equivalent of a gravity correction (Section~\ref{sec:grav-corrections}): it is only as good as the assumed history, here the burial or exhumation rate and when it began.  And as with climate, the imprint decays only diffusively, so it persists long after sedimentation or erosion stops.  Many apparent heat-flow anomalies arise not from anomalous heat sources at depth but from transient processes at the Earth's surface.
 
 %----------------------------------------------------------
-\section{Non-Uniqueness and Interpretation}
+\section{Non-Uniqueness and Interpretation}\label{sec:geo-nonunique}
 
-The preceding sections demonstrate that a wide range of thermal models can satisfy the same set of surface observations. This non-uniqueness is not a deficiency of geothermics, but a fundamental consequence of diffusion, limited data, and incomplete knowledge of subsurface structure. Interpretation therefore requires explicit recognition of trade-offs and the incorporation of independent geological constraints.
+By now you've seen non-uniqueness in gravity and magnetics (Sections~\ref{sec:grav-nonunique} and~\ref{sec:mag-nonunique}), where different arrangements of sources produce the same field.  Geothermics has the same problem, plus one that the potential fields don't: time.  Diffusion doesn't just leave several models that fit equally well; it destroys information about the past.  Interpretation therefore requires explicit recognition of trade-offs, of what has been irretrievably lost, and of the independent geological constraints needed to choose among the models that remain.
 
 \subsection{Trade-offs}
 
@@ -1036,37 +897,30 @@ Perhaps the most common trade-off in geothermics is between heat production and 
 
 A related ambiguity exists between boundary conditions and internal sources. Changes in basal mantle temperature can produce thermal effects similar to those caused by variations in crustal heat production. Likewise, transient surface temperature changes may alter shallow gradients in ways that mimic changes in material properties.
 
-Global datasets of heat flow, crustal structure, and radiogenic element distribution provide critical constraints and reduce the range of acceptable models. However, these datasets do not eliminate ambiguity. \emph{These global datasets reduce ambiguity, but do not eliminate it.} This limitation reinforces three central themes: inversion is inherently non-unique, geological information is essential, and even the best global compilations must be interpreted cautiously.
+\subsection{Loss of information with time}
+
+Time adds a dimension to the problem.  Every transient solution in this chapter decays: a thermal anomaly of wavelength $\lambda$ fades on a timescale of order $\lambda^2/\kappa$, and the signal of a surface event weakens and broadens as it penetrates.  Two histories that differ only in details older or finer than this scale produce the same present-day temperatures, and no amount of data will tell them apart.  This is why paleoclimate reconstruction from boreholes recovers broad trends rather than sharp events, and why the inverse problem is ill-posed rather than merely non-unique (Section~\ref{sec:geo-paleo-inverse}): small errors in the data map into large differences in the inferred history.
+
+Global datasets of heat flow, crustal structure, and radiogenic element distribution provide critical constraints and reduce the range of acceptable models.  \emph{These global datasets reduce ambiguity, but do not eliminate it.}
 
 \subsection{Role of geological constraints}
 
-Because geothermics alone cannot determine unique subsurface structure, interpretation must be guided by independent geological constraints. Lithology controls thermal conductivity and heat production; tectonic history influences lithospheric thickness and basal temperature; and petrology governs phase changes and rheological behavior.
-
-This role for geology mirrors that in gravity and magnetic interpretation. In all potential-field methods, physics constrains admissible solutions, but geology selects among them. Model credibility arises not from mathematical optimality alone but from consistency with known structure, composition, and tectonic evolution.
-
-Seen in this light, thermal models are best understood not as definitive solutions, but as physically plausible realizations conditioned by both observations and geological reasoning.
+As in gravity and magnetics, physics constrains which solutions are admissible, but geology selects among them.  Lithology controls thermal conductivity and heat production; tectonic history influences lithospheric thickness and basal temperature; and petrology governs phase changes.  Thermal models are best understood not as definitive solutions, but as physically plausible realizations conditioned by both observations and geological reasoning.
 
 \section{Forward Modeling and Numerical Methods}
 
-Throughout this chapter, analytic solutions have played a central role. They clarify physical mechanisms, reveal scaling relationships, and provide benchmarks against which more complex models can be tested. At the same time, their limitations point directly toward numerical methods.
+Throughout this chapter, analytic solutions---steady-state geotherms, half-space and plate cooling, Stefan problems, and transient surface forcing---have played a central role. They clarify physical mechanisms, reveal scaling relationships, and provide benchmarks against which numerical implementations can be tested.
 
-Analytic solutions---steady-state geotherms, Stefan problems, and transient surface forcing---establish essential intuition. They demonstrate how curvature reflects internal heat sources, how moving boundaries arise from latent heat, and how thermal signals diffuse with time. These solutions also provide reference cases for validating numerical implementations.
+Most geological situations of interest, however, involve complex geometry, spatially variable or temperature-dependent properties, or coupled processes that cannot be treated analytically.  The governing equations carry over unchanged; what changes is how they are solved.  Numerical solution by finite differences is developed in Chapter~\ref{ch:finitediff}.
 
-Most geological situations of interest involve complex geometry, spatially variable properties, nonlinear rheology, or coupled processes that cannot be treated analytically. In such cases, forward modeling using finite differences or related numerical methods becomes necessary.
+\section{Looking Ahead}
 
-The governing equations introduced here carry over directly: the diffusion equation, appropriate boundary conditions, and conservation laws remain unchanged. What changes is how they are solved.
+Geothermics stands apart from the other methods in this course: its governing equation is time-dependent, its signals diffuse rather than propagate, and its memory of the past fades with time and depth.
 
-Analytic solutions are necessarily idealized. They assume simple geometry, linear material behavior, and often constant properties. While invaluable for understanding, they cannot capture many important aspects of real Earth systems. A full treatment of numerical methods is therefore deferred to Chapter~\ref{ch:finitediff}, where these limitations are addressed explicitly.
+Temperature also connects to almost everything else.  It controls rheology and therefore lithospheric strength, it controls electrical conductivity (Chapter~\ref{ch:EMmethods}), and it sets the depth below which rocks can no longer be magnetized (Section~\ref{sec:mag-curie-depth}).  The finite-difference methods of Chapter~\ref{ch:finitediff} pick up where the analytic solutions here leave off, and the inversion chapters (Chapter~\ref{ch:inversion}) return to the problem of recovering thermal history from borehole data.
 
-\section{Concluding Remarks}
-
-Geothermics occupies a distinctive position among geophysical methods. Its governing equations are time-dependent, its signals diffuse rather than propagate, and its memory of past conditions decays systematically with time and depth. These characteristics shape both what can be measured and how it must be interpreted.
-
-The methods developed in this chapter provide a foundation for forward modeling and inversion using finite differences. They also establish natural connections to other fields. Temperature influences rheology and therefore lithospheric strength. It controls electrical conductivity, linking geothermics to electromagnetic methods. It determines magnetic mineral stability through the Curie temperature, coupling thermal structure to magnetic observations.
-
-Geothermics thus serves not only as a tool for estimating temperatures, but as a bridge linking physical processes, geological history, and multiple geophysical observables within a unified framework.
-
-\ntextbox{Comparison of potential fields}{
+\ntextbox{Comparison of Potential Fields}{
+    \label{box:pf-comparison}
     In \emph{gravity}, present-day density contrasts and structure dominate the signal, and geological history is expressed indirectly through the architecture of the crust and isostatic response. In \emph{magnetics}, history is often more explicitly recorded through remanence, mineralogical state, and alteration, allowing evolutionary processes to be resolved in ways not possible with gravity alone. In \emph{geothermics}, geometry-based models explain mean thermal structure well, but spatial and temporal variations reflect diffusion, boundary conditions, and active processes, with memory that decays systematically over time and depth.  \emph{Electrostatics} differs from gravity, magnetics, and geothermics in that it is commonly implemented as an active-source technique, providing a conceptual bridge from passive potential-field methods to time-dependent electromagnetic geophysics.
 
     We can summarize these differences as:

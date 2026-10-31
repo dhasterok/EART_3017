@@ -89,6 +89,7 @@ This framing also highlights an important conceptual shift. Rather than asking w
 The sections that follow develop this idea in progressively more detail, beginning with linear inverse problems and least-squares estimation, and later addressing uncertainty, nonuniqueness, regularization, and nonlinear inversion. Throughout, it is useful to keep in mind that these techniques are general tools for estimation, adapted to the specific challenges posed by geophysical data.
 
 \ntextbox{Comparative Terminology}{
+    \label{box:inverse_terms}
     The concepts of inversion theory have been used in many scientific and mathematics fields, sometimes independently.  This independence has resulted in differences in terminology.  So if these concepts feel familiar but you don't understand the jargon, it may be because you have seen/used these before in a different context.  While the terms below aren't fully developed until later in this chapter, a rough translation is given in the table below (Table~\ref{tab:inverse_terms}).
     \begin{center}
         \textbf{Table~\thetable:} Inversion theory terminology varies between fields.
@@ -178,7 +179,7 @@ The sections that follow develop this idea in progressively more detail, beginni
         \bottomrule
         \end{tabularx}
     \end{center}
-}{aside}\label{box:inverse_terms}
+}{aside}
 
 \section{Forward Operators}
 
@@ -249,6 +250,7 @@ A mapping is said to be \emph{linear} if it satisfies two conditions: additivity
 for any scalar $a$. If either condition fails, the operator is nonlinear. An example of the principles is given in Box~\ref{box:linearity}.
 
 \ntextbox{Linearity example}{
+    \label{box:linearity}
     Linearity can be illustrated using the simple straight-line relationship
     \[
         y = m x + b .
@@ -271,7 +273,7 @@ for any scalar $a$. If either condition fails, the operator is nonlinear. An exa
         &= a\,\Fop(m,b),
     \end{align*}
     demonstrating homogeneity. The forward problem is therefore linear with respect to the parameters $m$ and $b$.
-}{mathtool}\label{box:linearity}
+}{mathtool}
 
 It is essential to emphasize that linearity is not solely a property of the physics describing a system. Rather, it depends critically on how the problem is parameterized.  For example, a quadratic function, $y = a x^2 + bx + c$ is non-linear with respect to $x$, but is linear with respect to the constants $a$, $b$, and $c$, even though the function itself is not linear in appearance.  This example highlights an important point: in inverse problems, linearity refers to how the unknown parameters enter the forward model, not to the geometric appearance of the graph.
 
@@ -403,6 +405,7 @@ When developing a physical model, we require a way to quantify how well it repro
 To quantify misfit, we require a way to measure the size of differences between observed and predicted data. This quantification is typically accomplished using norms, which provide a measure of vector magnitude and, by extension, distance.
 
 \ntextbox{Norms and Metrics in Inversion Theory}{
+    \label{box:norm}
     To compare models and data, we need a way to measure how different two vectors are, such as the observed data and the predicted data. This idea is formalized using the concepts of distance, metrics, and norms, which are used to compute the misfit.
 
     \medskip
@@ -448,7 +451,7 @@ To quantify misfit, we require a way to measure the size of differences between 
     Because the $L^1$-norm penalizes deviations linearly, it is less sensitive to large outliers than the $L^2$-norm, which penalizes deviations quadratically. This property makes the $L^1$-norm useful when the data may contain outliers or non-Gaussian noise.
     
     Different choices of norm correspond to different ways of measuring the distance between the observed data $\vb{d}$ and the predicted data $\tilde{\vb{d}}$, and hence different definitions of what it means for a model to ``fit'' the data.
-}{mathtool}\label{box:norm}
+}{mathtool}
 
 \subsection{Basic Misfit Functionals}
 
@@ -559,6 +562,7 @@ Note this is an $L^2$-norm.
 The minimum misfit for the $i$-th data point is a model that passes through the point $(x_i, y_i)$; though the best-fitting model for all of the data may not have a zero misfit at any given observation.  Therefore, we need to identify the set of model parameters ($m_0$ and $m_1$ in this case) which collectively provides the minimum misfit to the observations.
 
 \ntextbox{Minimizing misfit for a line}{
+    \label{box:llsq}
     Starting from the misfit for a line, writing the model prediction as
     $\tilde{y}_i = m_0 + m_1 x_i$,
     \[
@@ -639,7 +643,7 @@ The minimum misfit for the $i$-th data point is a model that passes through the 
     \end{align*}
 
     These equations show that the optimal parameters are determined by enforcing that the residuals are uncorrelated with the model basis functions.
-}{aside}\label{box:llsq}
+}{aside}
 
 The minimization method in Box~\ref{box:llsq} is tedious. Additionally, it is a bit difficult, though possible, to extend to polynomials as well as lines. However, all the sums and terms make it fairly cluttered.  While this scalar derivation is instructive, it quickly becomes cumbersome for more complex models. A more compact and general formulation can be obtained using linear algebra.  Consider the equations of a line now written in matrix form,
 \[

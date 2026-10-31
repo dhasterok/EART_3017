@@ -1,4 +1,5 @@
 \ntextbox{Extended derivation of the Gauss--Newton method}{
+    \label{box:gauss-newton}
     Newton's method approximates the objective function locally by a quadratic in model space and computes a model update that aims to reach the local minimum in a single step. This large-step behavior can be efficient when the approximation is accurate, but it can also be unstable and may cause the solution to overshoot or converge to a different minimum.  In contrast, steepest descent (Section~\ref{sec:steepest})methods use only gradient information and take smaller steps, making them more stable but often slower to converge.  The Gauss--Newton method is an approximation of Newton's method, which we'll get to towards the end of the derivation.
 
     \medskip
@@ -142,4 +143,4 @@
     \[
         \Delta \vb{m} = (\vb{J}_w\T \vb{J}_w)^{-1} \vb{J}_w\T \vb{r}_w.
     \]
-}{core}\label{box:newton}
+}{core}

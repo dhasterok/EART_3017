@@ -1,0 +1,57 @@
+% Gravity profiles of a semi-infinite slab and of an offset layer (fault), same h and d.
+% Normalized by the Bouguer value of the layer, 2 pi G drho h; x in units of d.
+%   semi-infinite slab:   g_hs(x;d,h)/(2 pi G drho h) = 1/2 + [H(d+h) - H(d)] / (pi h)
+%   offset layer:         = 1 + [H(d+h) - H(d) - H(d+t+h) + H(d+t)] / (pi h)
+%   H(z) = z arctan(x/z) + (x/2) ln(z^2 + x^2)
+% Needs: \usepackage{pgfplots}, \pgfplotsset{compat=1.16}, \usetikzlibrary{arrows.meta}
+\definecolor{slabblue}{RGB}{0,114,178}
+\definecolor{faultred}{RGB}{213,94,0}
+\pgfmathdeclarefunction{Hf}{2}{%   % antiderivative of arctan(x/z); #1 = x, #2 = z
+  \pgfmathparse{#2*rad(atan(#1/#2)) + 0.5*#1*ln(#2*#2 + #1*#1)}%
+}
+\pgfmathsetmacro{\fgd}{1.0}   % depth to top of the shallow slab (x is in units of d)
+\pgfmathsetmacro{\fgh}{0.7}   % layer thickness
+\pgfmathsetmacro{\fgt}{0.9}   % throw
+\begin{tikzpicture}
+\begin{axis}[
+    width=12cm, height=7cm,
+    axis lines=left,
+    xmin=-8, xmax=8, ymin=0, ymax=1.2,
+    xtick={-8,-6,-4,-2,0,2,4,6,8},
+    ytick={0,0.5,1},
+    yticklabels={$0$,$\tfrac{1}{2}$,$1$},
+    xlabel={Position along profile, $x/d$},
+    ylabel={Gravity, $g_z\,/\,(2\pi G\Delta\rho\, h)$},
+    clip=false,
+    ylabel style={yshift=6pt},
+    tick align=outside,
+    every axis plot/.append style={thick},
+]
+% reference lines
+\draw[gray, dashed]  (axis cs:-8,1) -- (axis cs:8,1);
+\draw[gray, dotted]  (axis cs:0,0) -- (axis cs:0,1.2);
+
+% deeper (left-hand) slab alone, shown thin so the sum can be seen
+\addplot[gray, thin, dotted, domain=-8:8, samples=401]
+    {0.5 - (Hf(x,\fgd+\fgt+\fgh) - Hf(x,\fgd+\fgt))/(pi*\fgh)};
+
+% semi-infinite slab
+\addplot[slabblue, domain=-8:8, samples=401]
+    {0.5 + (Hf(x,\fgd+\fgh) - Hf(x,\fgd))/(pi*\fgh)};
+
+% offset layer (two semi-infinite slabs separated by the throw)
+\addplot[faultred, domain=-8:8, samples=401]
+    {1 + (Hf(x,\fgd+\fgh) - Hf(x,\fgd) - Hf(x,\fgd+\fgt+\fgh) + Hf(x,\fgd+\fgt))/(pi*\fgh)};
+
+% values above the fault / edge
+\fill[slabblue] (axis cs:0,0.5) circle (2pt);
+\fill[faultred] (axis cs:0,1)   circle (2pt);
+
+% labels
+\node[slabblue, anchor=west, align=left] at (axis cs:2.4,0.5) {semi-infinite slab};
+\node[faultred, anchor=south west, align=left] at (axis cs:3.3,1.09) {offset layer\\(fault)};
+\node[gray, anchor=west, align=left] at (axis cs:2.8,0.2) {\small left slab alone\\\small (top at $d + t$)};
+\node[anchor=south west, inner sep=1pt] at (axis cs:-8,1.03) {\small Bouguer value, $2\pi G\Delta\rho\, h$};
+\node[anchor=south, inner sep=1pt] at (axis cs:0,1.2) {\small edge / fault};
+\end{axis}
+\end{tikzpicture}

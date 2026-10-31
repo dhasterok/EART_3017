@@ -281,6 +281,64 @@ Because isostatic balance depends only on column-integrated quantities, it provi
 
 Isostatic corrections are commonly applied to gravity data to suppress long-wavelength gravity variations associated with the isostatic support of topography. One widely used and operationally simple formulation is that of \citet{Simpson_etal1986}, who constructed an isostatic residual gravity map of the conterminous United States to emphasize gravity anomalies arising from lateral density variations within the crust.
 
+
+
+
+% revised
+\subsection{Conceptual basis}
+The method of \citet{Simpson_etal1986} assumes local Airy--Heiskanen isostatic compensation.  Topography is supported by a crustal root beneath a reference crust of thickness $T$ at sea level, and the root has a uniform density contrast with the mantle.  Because the Bouguer and terrain corrections already remove the attraction of the topography (Section~\ref{sec:grav-corrections}), the isostatic correction is applied to the complete Bouguer anomaly and removes only the attraction of the compensating mass,
+\begin{equation}
+    \Delta g_{\mathrm{I}}(x,y) = \Delta g_{\mathrm{CB}}(x,y) - \Delta g_{\mathrm{root}}(x,y),
+    \label{eq:isostatic-anomaly}
+\end{equation}
+where $\Delta g_{\mathrm{I}}$ is the isostatic residual anomaly, $\Delta g_{\mathrm{CB}}$ is the complete Bouguer anomaly, and $\Delta g_{\mathrm{root}}$ is the gravity effect of the root.
+ 
+\paragraph{Root geometry.}
+Beneath a point of elevation $h(x,y)$ above sea level the crust is thickened by a root of thickness $r(x,y)$, so that the base of the crust lies at depth $T + r$ below sea level instead of $T$.  Both $h$ and $r$ are positive under mountains; under the ocean $h<0$ and $r<0$, an anti-root of mantle that replaces crust.  Pressure at the base of the deepest root must be the same beneath every column, so the excess mass of the topography is balanced by the mass deficit of the root,
+\begin{equation}
+    \rho_c\, h = (\rho_m - \rho_c)\, r
+    \qquad\Longrightarrow\qquad
+    r(x,y) = \frac{\rho_c}{\rho_m - \rho_c}\, h(x,y).
+    \label{eq:airy-root}
+\end{equation}
+The ratio $\rho_c/(\rho_m-\rho_c)$ is large because the contrast between crust and mantle is small.  For a crust of 2670~kg~m$^{-3}$ and a contrast of 400~kg~m$^{-3}$, for example, the root is 6.7 times as thick as the topography is high.  When the topography and the root have different densities, $\rho_t$ and $\rho_r$ (an upper-crustal range with a lower-crustal root, as in Figure~\ref{fig:gcorr}), the same balance gives $r = \rho_t h/(\rho_m-\rho_r)$; for $\rho_t=2670$, $\rho_r=3000$, and $\rho_m=3300$~kg~m$^{-3}$ the root is 8.9 times the elevation, and a 4-km range has a root 36~km thick.  The root occupies the region between depths $T$ and $T+r$ and has the density contrast
+\begin{equation}
+    \Delta\rho = \rho_c - \rho_m < 0 ,
+\end{equation}
+a mass deficit relative to the mantle it replaces.  The reference thickness $T$ and the contrast are choices made by the analyst, not measurements, and both change the result.
+ 
+\paragraph{Gravity of the root.}
+With $z$ positive downward, as elsewhere in this book, the vertical attraction of the root at an observation point $\vb{r}=(x,y,z)$ is
+\begin{equation}
+    \Delta g_{\mathrm{root}}(\vb{r}) =
+    G \iiint
+    \frac{\Delta \rho \,(z' - z)} {|\vb{r} - \vb{r}'|^3}
+    \, \dd{V'} ,
+    \label{eq:root-integral}
+\end{equation}
+integrated over the volume of the root.  In practice the root is divided into vertical columns, one per grid cell of the topography, each a rectangular prism between depths $T$ and $T+r$, and the attraction of each prism is evaluated with Equation~\ref{eq:prism} of Section~\ref{sec:grav-pixel} and summed.  For a profile across a structure of long strike, the root can be modeled as a polygon with the 2-D method of Section~\ref{sec:grav-talwani}; this is how the root in Figure~\ref{fig:gcorr} was computed.
+ 
+\paragraph{Two limits.}
+For topography that is broad compared with the depth of the root, each column of the root acts as a Bouguer slab of contrast $-(\rho_m-\rho_c)$ and thickness $r$, and Equation~\ref{eq:airy-root} gives
+\begin{equation}
+    \Delta g_{\mathrm{root}} \;\to\; -2\pi G(\rho_m-\rho_c)\,r = -2\pi G\rho_c\, h \approx -0.112\,h~\mathrm{mGal}
+    \quad (\rho_c = 2670~\mathrm{kg\,m^{-3}},\ h~\text{in m}).
+    \label{eq:root-broad}
+\end{equation}
+The root cancels the Bouguer correction for the topography exactly: the free-air anomaly over broad compensated topography is close to zero, and the complete Bouguer anomaly is $-0.112$~mGal per meter of elevation, which is $-112$~mGal at 1~km and $-450$~mGal at 4~km.  This is the long-wavelength anomaly that the isostatic correction removes.
+ 
+For narrower topography the root is not wide compared with its depth, and its attraction is reduced.  To first order in $r/T$ the gravity of the interface at depth $T$ with relief $r(x,y)$ has the Fourier transform
+\begin{equation}
+    \Delta\hat g_{\mathrm{root}}(\vb{k}) \approx -2\pi G(\rho_m-\rho_c)\,\hat r(\vb{k})\,e^{-|\vb{k}|T}
+    = -2\pi G\rho_c\,\hat h(\vb{k})\,e^{-|\vb{k}|T},
+    \label{eq:root-fourier}
+\end{equation}
+the same attenuation by depth as in Equation~\ref{eq:pm-spectrum} of Section~\ref{sec:grav-regional}.  A load of wavelength $\lambda$ is therefore reduced by $e^{-2\pi T/\lambda}$: for $T=30$~km the factor is $1/e$ at $\lambda=2\pi T\approx 190$~km, and only 15\% at 100~km.  A range 100~km wide is thus compensated by a root that produces only a small fraction of the broad-topography anomaly, which is why the complete Bouguer anomaly over the range in Figure~\ref{fig:gcorr} reaches only $-140$~mGal rather than the $-450$~mGal of Equation~\ref{eq:root-broad}.  The approximation is accurate to a few percent for this purpose: in a test with a sinusoidal root of amplitude up to 8~km and $T=30$~km, the first-order result differed from an exact calculation by less than 4\%.
+ 
+
+
+
+
 \subsection{Conceptual basis}
 
 The method of \citet{Simpson_etal1986} assumes local Airy--Heiskanen isostatic compensation. In this formulation, surface topography is supported by a crustal root of variable thickness and constant density contrast with the mantle. Because Bouguer and terrain corrections already remove the gravitational attraction of surface topography, the isostatic correction is applied to the Bouguer gravity anomaly and accounts only for the gravitational effect of the subsurface compensating mass.
@@ -343,6 +401,8 @@ Although formulated in the spatial domain, the Simpson et~al.~(1986) isostatic c
 
 This behavior explains why isostatic residual gravity maps often resemble high-pass filtered gravity fields, while retaining a clear physical interpretation tied to crustal buoyancy rather than purely mathematical filtering.
 
+The isostatic correction is one of the methods for regional--residual separation compared in Section~\ref{sec:grav-regional}.  It differs from the polynomial and filter methods in that the regional is predicted from topography and a physical model, not estimated from the gravity field itself, so it cannot absorb a broad basin or intrusion into the regional; it can, however, only be as good as the compensation model.  If the lithosphere has appreciable strength (Section~\ref{sec:regional_compensation}), the local Airy root puts too much compensating mass directly beneath narrow topography, and the root can be replaced by the flexural root of Equation~\ref{eq:flexural-root} below.
+
 \subsection*{Summary}
 
 Isostatic residual gravity anomalies are constructed by removing the gravity effect of an assumed compensating mass from the Bouguer gravity field. The method of \citet{Simpson_etal1986} provides a practical and widely adopted framework for isolating gravity signals associated with shallow crustal density variations, while explicitly acknowledging the interpretive limitations imposed by isostatic assumptions.
@@ -400,7 +460,7 @@ Regional compensation is commonly described using thin elastic plate theory. In 
 \begin{equation}
 D \nabla^4 w + (\rho_m - \rho_c) g w = q(x,y),
 \end{equation}
-where \( w(x,y) \) is the vertical deflection of the lithosphere, \( q(x,y) \) is the applied surface load, \( \rho_c \) and \( \rho_m \) are crustal and mantle densities respectively, and \( D \) is the flexural rigidity.
+where \( w(x,y) \) is the vertical deflection of the lithosphere, positive downward like \(z\), so that a positive (downward) load produces a positive deflection, \( q(x,y) \) is the applied surface load, \( \rho_c \) and \( \rho_m \) are crustal and mantle densities respectively, and \( D \) is the flexural rigidity.
 
 The second term represents the restorative buoyancy force associated with isostatic adjustment, while the fourth-order differential operator reflects the resistance of the lithosphere to bending. In this formulation, isostatic buoyancy acts as a distributed sink or source term that tends to restore equilibrium, but does not necessarily act locally beneath the applied load.
 
@@ -536,55 +596,63 @@ Flexural models predict the surface deflection of the lithosphere in response to
 
 \subsection{Mass contributions associated with flexure}
 
-A flexural deflection \(w(x,y)\) produces two primary contributions to the gravity field:
+A topographic load of height \(h(x,y)\) deflects the plate by \(w(x,y)\).  Two symbols are needed because the two quantities are different and carry opposite signs: \(h\) is height above the datum, positive upward, while \(w\) is the flexural deflection, positive downward like \(z\).  Together they produce two contributions to the gravity field:
 
 \begin{enumerate}
-    \item A surface topographic mass associated with the deflection of the surface.
-    \item A subsurface buoyancy anomaly associated with displacement of material at the base of the plate.
+    \item the topographic load itself, a mass excess above the datum; and
+    \item the deflection of the crust--mantle boundary, which replaces denser mantle with lighter crust and so creates a mass deficit at depth.
 \end{enumerate}
 
-For simplicity, consider a lithosphere of density \(\rho_c\) overlying mantle of density \(\rho_m\). A downward deflection corresponds to thickening of the crust and replacement of lighter material by denser mantle material at depth.
+For simplicity, consider crust of density \(\rho_c\) overlying mantle of density \(\rho_m\), with the base of the crust following the deflection of the plate.
 
-\subsection{Gravity effect of surface deflection}
+\subsection{Gravity effect of the topographic load}
 
-Under the Bouguer slab approximation, the gravity anomaly associated with surface deflection is
+Under the Bouguer slab approximation, the gravity anomaly associated with the topography is
 \begin{equation}
-\Delta g_{\mathrm{surf}}(x,y) = 2\pi G \rho_c \, w(x,y),
+\Delta g_{\mathrm{top}}(x,y) = 2\pi G \rho_c \, h(x,y).
 \end{equation}
-where \(w\) is positive upward.
 
 This term represents the gravitational attraction of the surface load and is removed by the Bouguer correction when working with Bouguer gravity anomalies.
 
 \subsection{Gravity effect of flexural compensation}
 
-Flexural deflection also produces a subsurface mass anomaly due to displacement of the crust--mantle boundary. If the Moho is assumed to follow the flexural deflection with reduced amplitude, the gravity contribution of this deep interface is
+Flexural deflection also produces a subsurface mass anomaly due to displacement of the crust--mantle boundary.  The gravity contribution of this deep interface is
 \begin{equation}
-\Delta g_{\mathrm{root}}(x,y)
-=
-2\pi G (\rho_c - \rho_m)\, w(x,y)\, e^{-|\mathbf{k}|T_0}
-\quad \text{(Fourier domain)} ,
+    \Delta \hat{g}_{\mathrm{root}}(\mathbf{k})
+    =
+    -2\pi G (\rho_m - \rho_c)\, \hat{w}(\mathbf{k})\, e^{-|\mathbf{k}|T_0}
+    \quad \text{(Fourier domain)} ,
+    \label{eq:flexural-root}
 \end{equation}
-where \(T_0\) is the mean depth to the compensating interface and the exponential term accounts for attenuation of short wavelengths with depth.
+where \(T_0\) is the mean depth to the compensating interface and the exponential term accounts for attenuation of short wavelengths with depth.  The minus sign is the mass deficit: a downward deflection (\(w > 0\)) puts crust where mantle was.
+
+The deflection follows from the flexure equation.  Taking the load as the weight of the topography, \(q = \rho_c g h\), and Fourier transforming (so that \(\nabla^4 \to |\mathbf{k}|^4\)),
+\begin{equation}
+    \hat{w}(\mathbf{k}) = \frac{\rho_c}{\rho_m - \rho_c}\, \Phi(\mathbf{k})\, \hat{h}(\mathbf{k}),
+    \qquad
+    \Phi(\mathbf{k}) = \left[ 1 + \frac{D|\mathbf{k}|^4}{(\rho_m - \rho_c) g} \right]^{-1} .
+\end{equation}
+The flexural response function \(\Phi\) approaches 1 at long wavelengths, where the plate offers no resistance and the deflection is the Airy root, \(\rho_c h/(\rho_m - \rho_c)\).  It approaches 0 at short wavelengths, where the plate supports the load elastically and no root forms.
 
 This expression highlights a crucial difference between local isostasy and flexure: under flexural support, subsurface mass redistribution is spread laterally and attenuated at short wavelengths.
 
 \subsection{Net gravity anomaly from flexural support}
 
-The total gravity anomaly associated with flexural deformation is the sum of surface and subsurface contributions:
+The total gravity anomaly associated with flexural deformation is the sum of the topographic and subsurface contributions:
 \begin{equation}
-\Delta g(\mathbf{k})
+\Delta \hat{g}(\mathbf{k})
 =
-2\pi G \rho_c \hat{w}(\mathbf{k})
+2\pi G \rho_c \hat{h}(\mathbf{k})
 \left[
-1 -
-\frac{\rho_m - \rho_c}{\rho_c}
-e^{-|\mathbf{k}|T_0}
+1 - \Phi(\mathbf{k})\, e^{-|\mathbf{k}|T_0}
 \right].
 \end{equation}
 
-If the Bouguer correction has already removed the surface contribution, the remaining gravity signal reflects only the subsurface flexural compensation.
-
-At long wavelengths (\(|\mathbf{k}| \to 0\)), the compensation term approaches the Airy isostatic limit. At short wavelengths, the exponential term suppresses subsurface contributions, and surface loads dominate.
+The total anomaly in the preceding equation is the free-air anomaly, which contains both the topography and its compensation.  At long wavelengths ($|\mathbf{k}| \to 0$), $\Phi\, e^{-|\mathbf{k}|T_0} \to 1$ and the free-air anomaly vanishes: the root cancels the topography, which is the Airy isostatic limit of full local compensation.  If the Bouguer correction has removed the topographic contribution, what remains is the root alone,
+\begin{equation}
+    \Delta\hat g_{\mathrm{CB}}(\mathbf{k}) = -2\pi G\rho_c\, \Phi(\mathbf{k})\, e^{-|\mathbf{k}|T_0}\, \hat{h}(\mathbf{k}),
+\end{equation}
+which tends to $-2\pi G\rho_c\hat h$ at long wavelengths, the $-0.112$~mGal per meter of Equation~\ref{eq:root-broad}.  At short wavelengths both factors go to zero, the root contribution is suppressed, the plate supports the load elastically, and the uncompensated surface load dominates the free-air anomaly.
 
 \subsection{Wavelength dependence and lithospheric strength}
 
@@ -592,7 +660,7 @@ Because flexural deflection depends on the flexural parameter
 \[
 \alpha = \left( \frac{4D}{(\rho_m - \rho_c) g} \right)^{1/4},
 \]
-the resulting gravity anomaly inherits the same wavelength dependence.
+the resulting gravity anomaly inherits the same wavelength dependence.  In terms of \(\alpha\), the response function is \(\Phi = \left[1 + (|\mathbf{k}|\alpha)^4/4\right]^{-1}\), so the transition from compensated to elastically supported loads occurs near \(|\mathbf{k}| \sim 1/\alpha\).
 
 Strong lithosphere (large \(T_e\)) produces:
 \begin{itemize}
@@ -612,11 +680,11 @@ Weak lithosphere (small \(T_e\)) produces:
 
 In the Fourier domain, the ratio of gravity to topography,
 \begin{equation}
-Z(|\mathbf{k}|) = \frac{\hat{g}(|\mathbf{k}|)}{\hat{w}(|\mathbf{k}|)},
+Z(|\mathbf{k}|) = \frac{\Delta\hat{g}(|\mathbf{k}|)}{\hat{h}(|\mathbf{k}|)} = 2\pi G \rho_c \left[ 1 - \Phi\, e^{-|\mathbf{k}|T_0} \right],
 \end{equation}
 is known as the gravity admittance.
 
-For a flexural plate, \(Z(|\mathbf{k}|)\) decreases with decreasing wavelength, reflecting the diminishing role of subsurface compensation at short wavelengths. Observed admittance curves therefore provide a powerful means of estimating elastic thickness and distinguishing between local and regional compensation.
+For a flexural plate, \(Z(|\mathbf{k}|)\) increases with decreasing wavelength, from zero at long wavelengths, where loads are compensated, toward \(2\pi G\rho_c \approx 0.11\)~mGal~m\(^{-1}\) at short wavelengths, where the plate supports them, reflecting the diminishing role of subsurface compensation at short wavelengths. Observed admittance curves therefore provide a powerful means of estimating elastic thickness and distinguishing between local and regional compensation.
 
 \subsection{Interpretive implications}
 
@@ -669,7 +737,7 @@ This temporal distinction parallels the contrast between steady-state heat flow 
 
     Consider a load of characteristic horizontal scale \(\lambda\) (e.g., an ice sheet) that is applied rapidly and later removed. The lithosphere responds elastically, while the underlying mantle behaves as a linear viscous medium with viscosity \(\eta\). Following unloading, buoyancy provides a restoring force that drives vertical motion toward a new isostatic equilibrium.
 
-    In this simplified framework, the vertical displacement \(w(t)\) at a representative point evolves as
+    In this simplified framework, the vertical displacement \(w(t)\) at a representative point (here taken positive upward, as uplift, the opposite of the flexural deflection) evolves as
     \begin{equation}
     w(t) = w_\infty \left(1 - e^{-t/\tau}\right),
     \end{equation}

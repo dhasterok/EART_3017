@@ -1,0 +1,77 @@
+% Offset layer: a layer of thickness h and density contrast Delta-rho displaced by a vertical
+% fault with throw t.  Cover and basement share the same neutral background density.
+% z is positive down.
+% Needs: \usepackage{tikz}, \usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns}
+\begin{tikzpicture}[
+    font=\small,
+    dim/.style={{Stealth[length=2mm,width=1.6mm]}-{Stealth[length=2mm,width=1.6mm]}, thin},
+    ext/.style={thin, gray},
+    brk/.style={decorate, decoration={zigzag, segment length=5pt, amplitude=0.8pt}, gray}
+]
+% ---- geometry (units arbitrary; y = -z so depth increases downward) ----
+\def\fd{1.0}     % depth to top of the layer on the right (upthrown) side
+\def\fh{0.7}     % layer thickness
+\def\ft{0.9}     % throw
+\pgfmathsetmacro{\fdt}{\fd+\ft}        % depth to top of the layer on the left (downthrown) side
+\pgfmathsetmacro{\frb}{\fd+\fh}        % depth to base of the layer on the right
+\pgfmathsetmacro{\flb}{\fd+\ft+\fh}    % depth to base of the layer on the left
+\def\xl{-4.2}    % left edge of drawing
+\def\xr{4.2}     % right edge of drawing
+\def\zb{3.6}     % bottom edge of drawing
+\def\xp{1.8}     % observer position
+
+% ---- neutral background (cover and basement have the same density) ----
+\fill[gray!12] (\xl,0) rectangle (\xr,-\zb);
+
+% ---- the layer, offset by the fault ----
+\fill[blue!20] (0,-\fd)  rectangle (\xr,-\frb);
+\fill[blue!20] (\xl,-\fdt) rectangle (0,-\flb);
+\fill[pattern=north east lines, pattern color=blue!55] (0,-\fd)  rectangle (\xr,-\frb);
+\fill[pattern=north east lines, pattern color=blue!55] (\xl,-\fdt) rectangle (0,-\flb);
+\draw[thick] (\xl,-\fdt) -- (0,-\fdt) -- (0,-\fd)  -- (\xr,-\fd);      % top of the layer
+\draw[thick] (\xl,-\flb) -- (0,-\flb) -- (0,-\frb) -- (\xr,-\frb);     % base of the layer
+
+% ---- surface and fault ----
+\draw[very thick] (\xl,0) -- (\xr,0);
+\draw[very thick] (0,-0.45) -- (0,-3.2);
+\node[right=2pt] at (0,-0.7) {fault};
+
+% ---- throw: dashed continuation of the upthrown top, then t ----
+\draw[dashed, gray] (-1.7,-\fd) -- (0,-\fd);
+\draw[dim] (-1.1,-\fd) -- (-1.1,-\fdt) node[midway, left=2pt] {$t$};
+
+% ---- open edges (the body continues) ----
+\draw[brk] (\xr,0) -- (\xr,-\zb);
+\draw[brk] (\xl,0) -- (\xl,-\zb);
+\draw[brk] (\xl,-\zb) -- (\xr,-\zb);
+
+% ---- labels ----
+\node at (-2.7,-0.5)  {cover};
+\node at (-2.7,-3.2)  {basement};
+\pgfmathsetmacro{\yr}{\fd+\fh/2}
+\pgfmathsetmacro{\yl}{\fd+\ft+\fh/2}
+\node[fill=white, inner sep=2pt] at (2.4,-\yr)  {$\Delta\rho$};
+\node[fill=white, inner sep=2pt] at (-2.4,-\yl) {$\Delta\rho$};
+
+% ---- observer and its horizontal position ----
+\fill (\xp,0) circle (2.2pt);
+\node[above right=1pt] at (\xp,0) {$P$};
+\draw[ext] (0,0.1) -- (0,0.95);
+\draw[ext] (\xp,0.3) -- (\xp,0.95);
+\draw[dim] (0,0.85) -- (\xp,0.85) node[midway, above=1pt] {$x$};
+
+% ---- depth dimensions ----
+\draw[ext] (\xr,0)     -- (4.95,0);
+\draw[ext] (\xr,-\fd)  -- (4.95,-\fd);
+\draw[ext] (\xr,-\frb) -- (4.95,-\frb);
+\draw[dim] (4.8,0)    -- (4.8,-\fd)  node[midway, right=2pt] {$d$};
+\draw[dim] (4.8,-\fd) -- (4.8,-\frb) node[midway, right=2pt] {$h$};
+
+\draw[ext] (\xl,0)    -- (-4.95,0);
+\draw[ext] (\xl,-\fdt)-- (-4.95,-\fdt);
+\draw[dim] (-4.8,0) -- (-4.8,-\fdt) node[midway, left=2pt] {$d + t$};
+
+% ---- coordinate axes ----
+\draw[-{Stealth[length=2mm]}] (-3.8,1.5) -- (-2.9,1.5) node[right] {$x$};
+\draw[-{Stealth[length=2mm]}] (-3.8,1.5) -- (-3.8,0.65) node[below] {$z$};
+\end{tikzpicture}

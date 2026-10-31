@@ -110,8 +110,13 @@
 	title after break={Box~\thetcbcounter:\; continued.},
 	borderline={0pt}{0pt}{#2},
 	segmentation style={solid, #2},
+	% make \label inside the box body refer to the box (number and title)
+	% (also saved globally so a \label placed right after \ntextbox works)
+	before upper={\parskip=0.8em\protected@edef\@currentlabel{\thetcbcounter}\def\@currentlabelname{#1}%
+		\global\let\ntb@label\@currentlabel\global\let\ntb@href\@currentHref\gdef\ntb@name{#1}},
 }
-\newcommand{\ntextbox}[3]{\begin{ntextboxenv}{#1}{#3}#2\end{ntextboxenv}}
+\newcommand{\ntextbox}[3]{\begin{ntextboxenv}{#1}{#3}#2\end{ntextboxenv}%
+	\let\@currentlabel\ntb@label\let\@currentHref\ntb@href\let\@currentlabelname\ntb@name}
 
 % Produce a answer box with white background and black frame.
 % First (optional) argument is the height of the box.
@@ -219,7 +224,11 @@
 % ---------- TikZ labeled math boxes ----------
 % Creates the ability to add boxes and labels on parts of equations
 \RequirePackage{tikz}
-\usetikzlibrary{calc,shapes.geometric,arrows,positioning}
+\usetikzlibrary{calc,shapes.geometric,arrows,arrows.meta,positioning,patterns,fit,backgrounds}
+
+% pgfplots (axis environment for plotted curves inside TikZ figures)
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \newif\ifclipme\clipmetrue
 \tikzset{
     labelstyle/.style={LabelStyle/.append style={#1}},

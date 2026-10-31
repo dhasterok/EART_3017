@@ -185,9 +185,15 @@ def compute_temperature(z, T0, q0, ztop, k, A):
             T0 = T[iend]
             q0 = q0 - A[i] * dz[-1]
         else:
+            # Layer boundary falls between grid points. T0 (temperature at
+            # the boundary) must be computed with the heat flow at the TOP
+            # of this layer, not the already-decremented value -- otherwise
+            # the seed temperature for the next layer doesn't match the
+            # value this layer's own profile extrapolates to at the
+            # boundary, producing a spurious discontinuity in the geotherm.
             dz_layer = ztop[i + 1] - ztop[i]
-            q0 = q0 - A[i] * dz_layer
             T0 = T0 + (q0 * dz_layer - 0.5 * A[i] * dz_layer**2) / k[i]
+            q0 = q0 - A[i] * dz_layer
 
         istart = iend + 1
 

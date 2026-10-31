@@ -1,0 +1,56 @@
+% Semi-infinite slab: thickness h, top at depth d, density contrast Delta-rho,
+% extending from the edge (x = 0) to x -> infinity.  z is positive down.
+% Needs: \usepackage{tikz}, \usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns}
+\begin{tikzpicture}[
+    font=\small,
+    dim/.style={{Stealth[length=2mm,width=1.6mm]}-{Stealth[length=2mm,width=1.6mm]}, thin},
+    ext/.style={thin, gray},
+    brk/.style={decorate, decoration={zigzag, segment length=5pt, amplitude=0.8pt}, gray}
+]
+% ---- geometry (units arbitrary; y = -z so depth increases downward) ----
+\def\fd{1.2}     % depth to top of the slab
+\def\fh{0.9}     % slab thickness
+\pgfmathsetmacro{\fb}{\fd+\fh}    % depth to base of the slab
+\def\xl{-4.2}    % left edge of drawing
+\def\xr{4.2}     % right edge of drawing
+\def\zb{3.0}     % bottom edge of drawing
+\def\xp{1.8}     % observer position
+
+% ---- neutral background and the slab ----
+\fill[gray!12] (\xl,0) rectangle (\xr,-\zb);
+\fill[blue!20] (0,-\fd) rectangle (\xr,-\fb);
+\fill[pattern=north east lines, pattern color=blue!55] (0,-\fd) rectangle (\xr,-\fb);
+\draw[thick] (0,-\fb) -- (0,-\fd) -- (\xr,-\fd);
+\draw[thick] (0,-\fb) -- (\xr,-\fb);
+\node[below=2pt] at (0,-\fb) {edge};
+
+% ---- surface ----
+\draw[very thick] (\xl,0) -- (\xr,0);
+
+% ---- open edges (the body continues) ----
+\draw[brk] (\xr,0) -- (\xr,-\zb);
+\draw[brk] (\xl,0) -- (\xl,-\zb);
+\draw[brk] (\xl,-\zb) -- (\xr,-\zb);
+
+% ---- label ----
+\pgfmathsetmacro{\ym}{\fd+\fh/2}
+\node[fill=white, inner sep=2pt] at (2.4,-\ym) {$\Delta\rho$};
+
+% ---- observer and its horizontal position ----
+\fill (\xp,0) circle (2.2pt);
+\node[above right=1pt] at (\xp,0) {$P$};
+\draw[ext] (0,0.1) -- (0,0.95);
+\draw[ext] (\xp,0.3) -- (\xp,0.95);
+\draw[dim] (0,0.85) -- (\xp,0.85) node[midway, above=1pt] {$x$};
+
+% ---- depth dimensions ----
+\draw[ext] (\xr,0)    -- (4.95,0);
+\draw[ext] (\xr,-\fd) -- (4.95,-\fd);
+\draw[ext] (\xr,-\fb) -- (4.95,-\fb);
+\draw[dim] (4.8,0)    -- (4.8,-\fd) node[midway, right=2pt] {$d$};
+\draw[dim] (4.8,-\fd) -- (4.8,-\fb) node[midway, right=2pt] {$h$};
+
+% ---- coordinate axes ----
+\draw[-{Stealth[length=2mm]}] (-3.8,1.5) -- (-2.9,1.5) node[right] {$x$};
+\draw[-{Stealth[length=2mm]}] (-3.8,1.5) -- (-3.8,0.65) node[below] {$z$};
+\end{tikzpicture}

@@ -1,0 +1,41 @@
+% Flowchart: from magnetic survey to interpretable anomaly (left), and from source to predicted anomaly (right).
+\begin{tikzpicture}[node distance=5.2mm]
+  \node[fchead] at (0,1.75) {Data};  \node[fchead] at (8.4,1.75) {Model};
+  
+  \node[fcdata]  (m1) at (0,0)  {\textbf{1. Measure total field:} $T=|\mathbf{F}+\mathbf{B}|$\\[-1pt]\fcassume{record field at stations, lines, or heights; scalar magnetometer; direction is not recorded (\fcref{sec:mag-magnetometers})}};
+  \node[fcdata]  (m2) [below=of m1] {\textbf{2. Remove temporal variations}\\[-1pt]\fcassume{record a base station during the survey and subtract diurnal and storm variations, which are external to the crust}};
+  \node[fcdata]  (m3) [below=of m2] {\textbf{3. Remove the main field:} $\Delta T=T-|\mathbf{F}_{\rm IGRF}|$\\[-1pt]\fcassume{core field is smooth; $\Delta T\approx\vu{f}\!\cdot\!\mathbf{B}$ (\fcref{sec:mag-igrf-main}, \fcref{sec:mag-total-field})}};
+  \node[fcdata]  (m4) [below=of m3] {\textbf{4. Level survey lines:} (airborne surveys) \\[-1pt]\fcassume{field values at line and tie-line intersections should agree; tie lines allow level corrections to be applied}};
+  \node[fcproc]  (m5) [below=12mm of m4] {\textbf{5. Grid irregular data}\\[-1pt]\fcassume{interpolate data onto a regular mesh; required for Fourier methods (Box~\ref{box:gridding}); equivalent sources can be used to grid and change height in one step}};
+  \node[fcproc]  (m6) [below=of m5] {\textbf{6. Continue to a common height} (if needed)\\[-1pt]\fcassume{to merge or compare surveys flown at different heights}};
+  \node[fcproc]  (m7) [below=of m6] {\textbf{7. Transform:} reduction to the pole (RTP), derivatives, filters\\[-1pt]\fcassume{induced magnetization; linearized $\Delta T$ (\fcref{sec:mag-rtp})}};
+  \node[fcproc]  (m8) [below=of m7] {\textbf{8. Regional--residual separation} (optional)\\[-1pt]\fcassume{separates short and long-wavelength contributions, intrinsically assumes wavelength corresponds to depth (\fcref{sec:grav-regional})}};
+  \foreach \a/\b in {m1/m2,m2/m3,m3/m4,m4/m5,m5/m6,m6/m7,m7/m8} \draw[fcarrow] (\a) -- (\b);
+
+  \node[fcmodel] (d1) at ($(m2)+(8.4,0)$) {\textbf{a. Source model}\\[-1pt]\fcassume{build a geologic model of the subsurface geometry (prisms, voxels, etc.) with assigned susceptibility, $\chi$ to estimate induced magnetization, $\mathbf{M}=\chi\mathbf{F}/\mu_0$, optionally adding remanence}};
+  \node[fcmodel] (d2) at ($(m3)!0.62!(m4)+(8.4,0)$) {\textbf{b. Compute field of the body,} $\mathbf{B}$\\[-1pt]\fcassume{compute magnetic field for individual sources and combine by superposition}};
+  \node[fcmodel, text width=3.7cm] (d3) at ($(m6)+(7.7,0)$) {\textbf{c. Project onto Earth's field:} $\Delta T=\vu{f}\!\cdot\!\mathbf{B}$\\[-1pt]\fcassume{$\vu{f}$ enters twice: in $\mathbf{M}$ and in the projection; compare in data space when RTP is invalid (remanence, low inclination)}};
+  \node[fcmodel] (d4) at ($(m8)+(8.4,0)$) {\textbf{d. Pole-reduced model:} vertical magnetic field, $B_z$\\[-1pt]\fcassume{equals RTP of (c.) for induced $\mathbf{M}$ (\fcref{sec:mag-rectangle}); compare with the residual, or with the transformed data if no regional is removed}};
+  \draw[fcarrow] (d1) -- (d2); \draw[fcarrow] (d2.south -| d3.north) -- (d3.north);
+
+  \draw[fccompare] (m6.east) -- node[above,font=\sffamily\scriptsize,text=red!60!black]{compare} (d3.west);
+  \draw[fcarrow] ([xshift=-6mm]d2.south east) -- node[midway,sloped,below,font=\sffamily\scriptsize]{assume $\vu{m}$ and $\vu{f}$ aligned and vertical} ([xshift=-6mm]d4.north east);
+  \draw[fccompare] (m8.east) -- node[above,font=\sffamily\scriptsize,text=red!60!black]{compare} (d4.west);
+  \node[fcgoal, text width=5.2cm] (it) at ($(m8)+(8.4,-3.0)$) {\textbf{Interpret:} depth, geometry, susceptibility\\[-1pt]\fcassume{pole-reduced anomaly $\approx B_z$ of a vertically magnetized source}};
+
+  % background groups
+  \coordinate (padA) at ($(m1.west)+(-7mm,0)$);
+  \coordinate (padB) at ($(m5.west)+(-7mm,0)$);
+  \coordinate (padC) at ($(d1.east)+(7mm,0)$);
+  \begin{scope}[on background layer]
+    \node[fcgrpdata,  fit=(m1)(m2)(m3)(m4)(padA)] (gA) {};
+    \node[fcgrpproc,  fit=(m5)(m6)(m7)(m8)(padB)] (gB) {};
+    \node[fcgrpmodel, fit=(d1)(d2)(d3)(d4)(padC)] (gC) {};
+  \end{scope}
+  \node[fcgrplab, rotate=90, text=blue!50!black]  at ([xshift=3.6mm]gA.west) {Data reduction};
+  \node[fcgrplab, rotate=90, text=green!40!black, text width=6.5cm] at ([xshift=3.6mm]gB.west) {Data conditioning and transformation};
+  \node[fcgrplab, rotate=90, text=orange!70!black] at ([xshift=-3.6mm]gC.east) {Modeling};
+  \draw[fcarrow] (gC.south -| it.north) -- (it.north);
+  \draw[fcarrow] (m8.south) |- (it.west);
+  \draw[fcarrow, dashed] (it.east) -| node[pos=0.8,sloped,above,font=\sffamily\scriptsize]{revise $\boldsymbol{\chi}$ and geometry} ([xshift=9mm]gC.east |- d1.east) -- (d1.east);
+\end{tikzpicture}

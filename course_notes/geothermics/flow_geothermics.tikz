@@ -1,0 +1,107 @@
+% Flowchart: from borehole measurements to corrected heat flow (left), and from external constraints and a source model to a predicted geotherm (right).
+% Left: only measurement-based corrections are applied (drilling disturbance, topography and slope/aspect, and rarely T-P effects on k).
+% Data with non-conductive effects (e.g., hydrothermal circulation, groundwater flow) are removed during reduction.
+% Right, shallow: effects that need external inputs with real uncertainty (paleoclimate, sedimentation/erosion, refraction) are forward
+% modeled or inverted in parallel, compared with the observed T(z), and combined into a temperature anomaly that corrects q to the
+% corrected heat flow q_c. First exit: interpret q_c and the inferred histories. Right, deep: a source model gives the geotherm,
+% which is compared with q_c, interpreted (second exit), and revised.
+% Gray section numbers give where each step is developed in the two geothermics chapters.
+\providecommand{\fcsec}[1]{\\[-1pt]\textcolor{black!55}{#1}}
+\begin{tikzpicture}[node distance=5.2mm, every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}]
+  \node[fchead] at (0,1.9) {Data};
+
+  % measurement streams, staggered in time
+  \node[fcdata, text width=2.75cm, anchor=north] (t1) at (-1.65,1.2) {\textbf{1a. Temperature,} $T(z)$\\[-1pt]\fcassume{equilibrium logs, bottom-hole temperatures, or marine probes}};
+  \node[fcdata, text width=2.75cm] (t2) [below=of t1] {\textbf{2a. Correct temperatures}\\[-1pt]\fcassume{drilling disturbance (e.g., Horner correction of bottom-hole temperatures); topography and slope/aspect}\fcsec{\S\ref{sec:geo-topo}}};
+
+  \node[fcdata, text width=2.75cm, anchor=north] (k1) at (1.65,0.2) {\textbf{1b. Conductivity,} $k$\\[-1pt]\fcassume{core or cuttings; in situ with marine probes}\fcsec{\S\ref{sec:geo-k}}};
+  \node[fcdata, text width=2.75cm] (k2) [below=of k1] {\textbf{2b. Correct conductivity}\\[-1pt]\fcassume{to in-situ pressure and temperature (rarely applied)}\fcsec{\S\ref{sec:geo-k}}};
+
+  \draw[fcarrow] (t1) -- (t2);  \draw[fcarrow] (k1) -- (k2);
+
+  % reduction, continued: remove data affected by non-conductive transport (placed below whichever stream ends lower)
+  \node[fit=(t1)(t2)(k1)(k2), inner sep=0pt] (dataBB) {};
+  \node[fcdata, text width=6.05cm, anchor=north] (p1) at ($(0,0 |- dataBB.south)+(0,-12mm)$) {\textbf{3. Remove non-conductive data}\\[-1pt]\fcassume{e.g., hydrothermal circulation and groundwater flow}\fcsec{\S\ref{sec:geo-advection}}};
+
+  % heat production enters beside the screened temperatures, and is used when heat flow is computed
+  \node[fcdata, text width=2.75cm, anchor=north] (a1) at ($(-1.65,0 |- p1.south)+(0,-6mm)$) {\textbf{1c. Heat production,} $A$\\[-1pt]\fcassume{geochemistry or gamma-ray spectrometry; deep-borehole correction rarely applied}\fcsec{\S\ref{sec:geo-hp}}};
+
+  % preparation: uncorrected and corrected heat flow (full-width boxes)
+  \node[fcproc, text width=6.05cm, anchor=north] (p2) at ($(0,0 |- a1.south)+(0,-12mm)$) {\textbf{4. Uncorrected heat flow,} $q = k\,\mathrm{d}T/\mathrm{d}z$\\[-1pt]\fcassume{over a conductive interval, or from a Bullard plot of $T$ against $\sum h/k$; before the paleoclimate, burial, and refraction corrections}\fcsec{\S\ref{sec:geo-theory}, \S\ref{sec:thermresist}}};
+
+  \draw[fcarrow] (t2.south) -- (t2.south |- p1.north);
+  \draw[fcarrow] (k2.south) -- (k2.south |- p1.north);
+  \draw[fcarrow] (p1.south) -- (p1.south |- p2.north);
+  \draw[fcarrow] (a1.south) -- (a1.south |- p2.north);
+
+  % shallow modeling: three parallel streams, each an external constraint and the effect it predicts
+  \node[fcmodel, text width=2.0cm, anchor=north] (c1) at (5.64,0.8) {\textbf{a1. Surface temperature history}\\[-1pt]\fcassume{ground, not air, temperature}};
+  \node[fcmodel, text width=2.0cm, anchor=north] (c2) at (8.12,0.8) {\textbf{a2. Burial and exhumation history}\\[-1pt]\fcassume{rates, with ages}};
+  \node[fcmodel, text width=2.0cm, anchor=north] (c3) at (10.60,0.8) {\textbf{a3. Structure}\\[-1pt]\fcassume{geometry and conductivity contrasts}};
+  \node[fit=(c1)(c2)(c3), inner sep=0pt] (cBB) {};
+  \node[fcmodel, text width=2.0cm, anchor=north] (e1) at ($(c1 |- cBB.south)+(0,-5.2mm)$) {\textbf{b1. Paleoclimate}\\[-1pt]\fcassume{forward modeled, or inverted for the history}\fcsec{\S\ref{sec:geo-climate}}};
+  \node[fcmodel, text width=2.0cm, anchor=north] (e2) at ($(c2 |- cBB.south)+(0,-5.2mm)$) {\textbf{b2. Sedimentation or erosion}\\[-1pt]\fcassume{advection of heat with the moving surface}\fcsec{\S\ref{sec:geo-sed}}};
+  \node[fcmodel, text width=2.0cm, anchor=north] (e3) at ($(c3 |- cBB.south)+(0,-5.2mm)$) {\textbf{b3. Refraction}\\[-1pt]\fcassume{heat focused into high-$k$ bodies}\fcsec{\S\ref{sec:geo-sphere}}};
+  \node[fit=(e1)(e2)(e3), inner sep=0pt] (eBB) {};
+  \draw[fcarrow] (c1) -- (e1);  \draw[fcarrow] (c2) -- (e2);  \draw[fcarrow] (c3) -- (e3);
+
+  % the three effects merge into one full-width box
+  \coordinate (mrg) at ($(e2 |- eBB.south)+(0,-4mm)$);
+  \draw[line width=0.7pt] (e1.south) -- (e1.south |- mrg) -- (e3.south |- mrg) -- (e3.south);
+  \draw[line width=0.7pt] (e2.south) -- (e2.south |- mrg);
+  \node[fcmodel, text width=6.96cm, anchor=north] (dT) at ($(8.12,0 |- mrg)+(0,-5mm)$) {\textbf{Temperature anomaly,} $\Delta T(z)$\\[-1pt]\fcassume{sum of the three effects; its gradient corrects the measured heat flow}};
+  \draw[fcarrow] (mrg -| dT.north) -- (dT.north);
+
+  % corrected heat flow: uncorrected heat flow corrected with the modeled temperature anomaly
+  \node[fcproc, text width=6.05cm, anchor=north] (qr) at ($(p2.south)+(0,-5.2mm)$) {\textbf{5. Corrected heat flow,} $q_c$\\[-1pt]\fcassume{$q$ corrected with the gradient of $\Delta T$; uncertainty in the constraints carries into $q_c$}};
+  \draw[fcarrow] (p2) -- (qr);
+  \coordinate (xg) at ($(p2.east)+(5.5mm,0)$);
+  \coordinate (xg2) at ($(xg)+(2.5mm,0)$);
+  \coordinate (jog) at ($(dT.south)+(0,-6.5mm)$);
+  \draw[fcarrow] (dT.south) |- (xg |- jog) |- ($(qr.east)+(0,2.5mm)$);
+  \coordinate (cy) at ($(p1.north)!0.5!(dT.south)$);
+  \draw[fccompare] (p1.east |- cy) -- node[above,font=\sffamily\scriptsize,text=red!60!black]{compare} (dT.west |- cy);
+
+  % first exit: interpret the corrected heat flow and the inferred histories
+  \node[fcgoal, text width=4.0cm, anchor=north] (it2) at ($(dT.south)+(0,-12mm)$) {\textbf{Interpret:} corrected heat flow, surface temperature and burial history\\[-1pt]\fcassume{valid if the external constraints hold}\fcsec{\S\ref{sec:geo-nonunique}}};
+  \draw[fcarrow] (dT.south) -- (it2.north);
+  \draw[fcarrow] (qr.east) -- (xg2 |- qr.east) |- (it2.west);
+
+  % deep modeling: source model and geotherm, compared with the corrected heat flow
+  \node[fcmodel, text width=6.96cm, anchor=west] (m4) at ($(4.535,0 |- qr.east)+(0,-2.5mm)$) {\textbf{d. Compute the geotherm}\\[-1pt]\fcassume{predicts surface heat flow; steady state, or transient if the history matters; intersect with the mantle adiabat for the LAB}\fcsec{\S\ref{sec:ss}, \S\ref{sec:geo-transient}, \S\ref{sec:geo-lab}}};
+  \node[fcmodel, text width=6.96cm, anchor=south west] (m3) at ($(m4.north west)+(0,5.2mm)$) {\textbf{c. Source model}\\[-1pt]\fcassume{large-scale geometry, $k(z,T)$, $A(z)$, and a basal condition; near-surface heterogeneity is handled in b3}\fcsec{\S\ref{sec:ss}, \S\ref{sec:layeredT}}};
+  \node[fcgoal, text width=4.8cm] (it) [below=8mm of m4] {\textbf{Interpret:} geotherm, heat production, lithospheric thickness\\[-1pt]\fcassume{valid if the heat flow is conductive and the external constraints hold}\fcsec{\S\ref{sec:geo-nonunique}}};
+
+  \draw[fcarrow] (m3) -- (m4);
+  \draw[fccompare] ($(qr.east)+(0,-2.5mm)$) -- node[below,font=\sffamily\scriptsize,text=red!60!black]{compare} (m4.west);
+
+  \coordinate (padA) at ($(t1.west)+(-6mm,0)$);
+  \coordinate (padB) at (padA |- p2.west);
+  \coordinate (padS) at ($(c3.east)+(7mm,0)$);
+  \coordinate (padT) at ($(c1.north)+(0,5mm)$);
+  \coordinate (padD) at ($(m3.east)+(7mm,0)$);
+  \begin{scope}[on background layer]
+    \node[fcgrpdata,  fit=(t1)(t2)(k1)(k2)(p1)(a1)(padA)] (gA) {};
+    \node[fcgrpproc,  fit=(p2)(qr)(padB)] (gB) {};
+    \node[fcgrpmodel, fit=(padT)(c1)(e1)(dT)(padS)] (gS) {};
+    \node[fcgrpmodel, fit=(m3)(m4)(padD)] (gD) {};
+  \end{scope}
+  \node[fchead] at ($(gS.north)+(0,6mm)$) {Model};
+  \node[font=\sffamily\scriptsize\itshape, text=orange!70!black, anchor=north] at (gS.north) {requires external inputs};
+  \node[fcgrplab, rotate=90, text=blue!50!black]  at ([xshift=3.6mm]gA.west) {Data reduction};
+  \node[fcgrplab, rotate=90, text=green!40!black, text width=3.1cm] at ([xshift=3.6mm]gB.west) {Data preparation};
+  \node[fcgrplab, rotate=90, text=orange!70!black, text width=3.1cm] at ([xshift=-3.6mm]gS.east) {Shallow modeling};
+  \node[fcgrplab, rotate=90, text=orange!70!black, text width=3.1cm] at ([xshift=-3.6mm]gD.east) {Deep modeling};
+
+  % revise loop for the first exit: back to the external constraints
+  \coordinate (lp2) at ([xshift=2.5mm]gS.east |- it2.east);
+  \draw[fcarrow, dashed] (it2.east) -- (lp2) |- (c3.east);
+  \node[anchor=south east, font=\sffamily\scriptsize, align=left, text width=2.0cm, inner sep=1pt] at ($(lp2)+(-1mm,0.6mm)$) {revise the external constraints};
+
+  % second exit: interpret the geotherm; revise the source model
+  \draw[fcarrow] (m4.south) -- (it.north);
+  \coordinate (lp) at ([xshift=2.5mm]gD.east |- it.east);
+  \coordinate (lt) at ($(m3.north east)+(-10mm,0)$);
+  \draw[fcarrow, dashed] (it.east) -- (lp) |- ($(lt)+(0,6mm)$) -- (lt);
+  \node[anchor=north east, font=\sffamily\scriptsize, align=left, text width=2.0cm, inner sep=1pt] at ($(lp)+(-1mm,-0.6mm)$) {revise geometry, $k$, $A$, and boundary conditions};
+\end{tikzpicture}

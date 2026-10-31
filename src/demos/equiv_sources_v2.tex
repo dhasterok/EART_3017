@@ -1,0 +1,46 @@
+% Insert as \subsection{Equivalent sources} at the end of the Forward Modeling section (after Vertical columns).
+% v2: revised after deciding that the general gridding discussion lives in the Fourier chapter (sec:gridding).
+% Keep as \subsection{Equivalent sources} at the end of Forward Modeling, and add the one-sentence pointer
+% (given at the bottom of this file) in the regional--residual section, before the Fourier filtering methods.
+
+\subsection{Equivalent sources}\label{sec:grav-equivalent}
+Gravity stations are rarely on a regular grid, yet the Fourier methods used to separate regional and residual fields and to continue the field need one.  Gridding irregular data is interpolation with an assumed kernel (Section~\ref{sec:gridding}), and for a gravity field the natural kernel is the gravity of a source.  This is the idea of \emph{equivalent sources}.  Because the field outside a source is the same for many different mass distributions (Section~\ref{sec:grav-nonunique}), we are free to choose the most convenient one: a set of point masses, or a layer of prisms, at fixed positions (a regular grid, or one beneath each station) at a depth $d$ below the survey, so that only the amplitudes are unknown,
+\begin{equation}
+    g_z(\vb{r}_i) \approx \sum_{j=1}^{M} a_j\, G_{ij},
+    \qquad
+    G_{ij} = \frac{G\,(z'_j - z_i)}{|\vb{r}_i - \vb{r}'_j|^3},
+    \label{eq:equiv-forward}
+\end{equation}
+where $a_j$ is the mass of source $j$ and $G_{ij}$ is the Green's function, the attraction at station $i$ of a unit mass at $\vb{r}'_j$.  Equation~\ref{eq:equiv-forward} is linear in the $a_j$ because the source positions are fixed, so the unknown masses follow from the data $\vb{d}$ by linear least squares, $\vb{d} = \mathbf{K}\vb{a}$ with $K_{ij}=G_{ij}$.  Fitting the data exactly is a mistake, because the sources are a smooth, deep representation of a field that contains noise.  The damped solution
+\begin{equation}
+    \vb{a} = \left(\mathbf{K}^{\mathsf T}\mathbf{K} + \mu\,\mathbf{I}\right)^{-1}\mathbf{K}^{\mathsf T}\vb{d}
+    \label{eq:equiv-solution}
+\end{equation}
+trades fit for stability, with the damping $\mu$ chosen so that the residual is comparable to the noise (as for the columns in Section~\ref{sec:grav-columns}).  Once $\vb{a}$ is known, Equation~\ref{eq:equiv-forward} can be evaluated at any point above the sources: on a regular grid (gridding), at another height (continuation), or for the derivative of the field, by differentiating $G_{ij}$.  Figure~\ref{fig:fwd-equiv} shows this for a 2-D case in which the sources are line masses and the data are 70 irregularly spaced, noisy stations with a gap.  The fitted field interpolates across the gap, and the same masses continue the field up by 1~km and down by 0.5~km to within 0.02 and 0.08~mGal, against a noise of 0.03~mGal.
+
+\paragraph{Connection to continuation.}
+Equivalent sources and Fourier continuation (Section~\ref{sec:grav-continuation}) are the same operation expressed in two domains.  A thin layer of surface density $\sigma$ at depth $d$ produces the field
+\begin{equation}
+    \hat g(\vb{k}) = 2\pi G\,\hat\sigma(\vb{k})\,e^{-|\vb{k}|d},
+    \label{eq:equiv-layer}
+\end{equation}
+the same attenuation as the root in Equation~\ref{eq:root-fourier}.  An infinite layer that reproduces the data therefore has $\hat\sigma = \hat g\,e^{|\vb{k}|d}/(2\pi G)$, and continuing the field to any height $h$ above the data multiplies by $e^{-|\vb{k}|(d+h)}$.  The growth of $e^{|\vb{k}|d}$ with wavenumber is the instability of downward continuation, and the damping $\mu$ in Equation~\ref{eq:equiv-solution} is what suppresses it.  The spatial formulation does not require a regular grid, so irregular stations are used directly, and it does not require periodic padding, so there is no edge wrap-around.  Its cost is the $N\times M$ matrix, which grows quickly for large surveys.  Because each station has its own height in $G_{ij}$, the method can also reduce data collected at varying heights, such as airborne or draped surveys, to a common level; this matters little for ground gravity reduced to a datum (Section~\ref{sec:grav-corrections}) and more for magnetics (Section~\ref{sec:mag-equivalent}).
+
+\paragraph{Choosing the source depth.}
+The depth $d$ plays the role of the polynomial order or cutoff wavelength in the regional--residual methods.  If the sources are too shallow, each produces a narrow spike under a station, the fit follows the noise, and the field between stations is poor; if they are too deep, the fields of neighboring sources are nearly identical, the problem is ill conditioned, and only the broad features are fit.  In Figure~\ref{fig:fwd-equiv}b the error against the true field has a distinct minimum at $d\approx3$ times the mean station spacing, where it matches the noise.  In practice $d$ and the damping are chosen by cross-validation (Equation~\ref{eq:loo}); depths of a few times the station spacing are a common starting point.  In the two-dimensional map example of Section~\ref{sec:gridding}, equivalent sources performed about as well as kriging and better than minimum-curvature or tension splines.  The sources are not to be interpreted: the masses $a_j$ are not densities of anything in the ground, and sources at another depth fit the data equally well.  Continuation below the source layer is not possible, because the sources are not a valid description of the field inside them.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{gravity/figures/forward_equiv_demo.pdf}
+    \caption{Equivalent sources for a 2-D example.
+    The true field is that of two horizontal cylinders, sampled at 70 irregular stations with 0.03~mGal noise and a gap at 6.5--8.5~km (shaded).
+    (a)~Field reconstructed on a regular grid from line-mass sources at depth $d=3\bar{\Delta x}$, where $\bar{\Delta x}=384$~m is the mean station spacing.
+    (b)~Root-mean-square error against the true field as a function of source depth in units of station spacing; the minimum is at $d\approx 3\bar{\Delta x}$.
+    (c)~The same sources continued up 1~km and down 0.5~km (dashed), compared with the true fields at those levels.  Downward continuation is the more sensitive to noise.}
+    \label{fig:fwd-equiv}
+\end{figure}
+
+% ----------------------------------------------------------------------
+% Pointer sentence for the regional--residual section, before the Fourier filtering methods:
+% ----------------------------------------------------------------------
+% The Fourier methods below require data on a regular grid.  Irregularly spaced stations must therefore be gridded first, and the gridding method is itself a filter (Section~\ref{sec:gridding}); equivalent sources (Section~\ref{sec:grav-equivalent}) do this with the gravity kernel.

@@ -1,0 +1,106 @@
+% Plan views of one thin layer of the semi-infinite slab (observer P at the center).
+% (a) observer beyond the edge, x < 0;  (b) observer over the slab, x > 0.  Observer P(x,0,0); source (x',y',z').   Black and white.
+% Needs: \usepackage{tikz}, \usetikzlibrary{arrows.meta,patterns}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    dim/.style={{Stealth[length=1.8mm,width=1.4mm]}-{Stealth[length=1.8mm,width=1.4mm]}, thin},
+    ax/.style={-{Stealth[length=2mm]}, thin},
+    lab/.style={font=\scriptsize, fill=white, fill opacity=0.85, text opacity=1, inner sep=1.2pt}
+]
+\colorlet{slabgray}{black!15}     % light grey: the slab
+\colorlet{wedgegray}{black!45}    % darker grey: thin wedge swept by one ray
+\colorlet{stripe}{black!30}       % medium grey stripes: the strip between P and the edge
+\newcommand{\dvelement}[4]{% phi1, phi2, r1, r2
+    \fill[black!60] (#1:#3) arc[start angle=#1, end angle=#2, radius=#3]
+        -- (#2:#4) arc[start angle=#2, end angle=#1, radius=#4] -- cycle;}
+
+% ================= (a) x < 0 : observer beyond the edge =================
+\begin{scope}[scale=1.3]
+    \def\pc{1.0}
+    \def\xw{-1.0}
+    \def\xe{4.1}
+    \def\yw{2.3}
+
+    \begin{scope}
+        \clip (\xw,-\yw) rectangle (\xe,\yw);
+
+        % slab
+        \fill[slabgray] (\pc,-\yw) rectangle (\xe,\yw);
+        % strip, outside the slab (white)
+        \fill[pattern=north east lines, pattern color=stripe] (0,-\yw) rectangle (\pc,\yw);  
+
+        % wedge
+        \fill[wedgegray] (\pc,{\pc*tan(28)}) -- (\xe,{\xe*tan(28)}) -- (\xe,{\xe*tan(40)}) -- (\pc,{\pc*tan(40)}) -- cycle;
+        % dv
+        \dvelement{28}{40}{1.9}{2.25}
+
+        \draw[dotted] ({2.075*cos(34)},{2.075*sin(34)}) -- ({2.075*cos(34)},-0.2);
+        \draw[dim] (0,-0.2) -- ({2.075*cos(34)},-0.2) node[right=1pt, lab] {$x'-x$};
+        \draw[very thick] (\pc,-\yw) -- (\pc,\yw);
+        \draw[thin, dashed] (0,0) -- (\pc,{\pc*tan(34)}) node[pos=0.5, above, sloped, inner sep=1pt, lab] {\scriptsize $r_{\min}$};
+        \fill (\pc,{\pc*tan(34)}) circle (1.5pt);
+        \draw[-{Stealth[length=1.8mm]}] (\pc,{\pc*tan(34)}) -- (2.7,{2.7*tan(34)});
+        \draw[thin, ->] (0.3,0) arc[start angle=0, end angle=34, radius=0.3];
+        \node at (12:0.52) {\scriptsize $\phi$};
+        \node[anchor=east, lab] at (2.95,1.05) {$r\to\infty$};
+        \node[align=center, lab] at (0.5,-0.95) {strip:\\removed};
+        \draw[dim] (0,-1.7) -- (\pc,-1.7) node[midway, above=0pt] {$|x|$};
+    \end{scope}
+    \draw[ax] (\xw,0) -- (\xe-0.08,0) node[above left=-1pt] {$x'$};
+    \draw[ax] (0,-\yw) -- (0,\yw-0.08) node[left=1pt] {$y'$};
+    \node[lab, anchor=west] at (0.05,2.05) {$\phi\to\pi/2$};
+    \node[lab, anchor=west] at (0.05,-2.05) {$\phi\to -\pi/2$};
+    \fill (0,0) circle (1.8pt);
+    \node[anchor=north east, lab] at (-0.04,-0.06) {$P\,(x,0,0)$};
+    \node[align=center, below, lab] at (\pc,-\yw) {edge\\$x'=0$};
+    \node[anchor=south west] at (\xw,\yw+0.1) {\textbf{(a)} plan view, $x<0$};
+\end{scope}
+
+% ================= (b) x > 0 : observer over the slab =================
+\begin{scope}[shift={(8.45,0)}, scale=1.3]
+    \def\px{1.5}
+    \def\xw{-2.1}
+    \def\xe{3.0}
+    \def\yw{2.3}
+    \def\ye{0.9}
+
+    \begin{scope}
+        \clip (\xw,-\yw) rectangle (\xe,\yw);
+
+        % slab
+        \fill[slabgray] (-\px,-\yw) rectangle (\xe,\yw);                                    
+        % strip, inside the slab
+        \fill[pattern=north east lines, pattern color=stripe] (-\px,-\yw) rectangle (0,\yw);  
+
+        % thin wedges (one ray swept through dphi)
+        \fill[wedgegray] (0,0) -- (-\px,{-\px*tan(143)}) -- (-\px,{-\px*tan(155)}) -- cycle;
+        \fill[wedgegray] (0,0) -- (\xe,{\xe*tan(28)}) -- (\xe,{\xe*tan(40)}) -- cycle;
+        % single volume elements dv = r dr dphi
+        \dvelement{28}{40}{1.5}{1.85}
+        \dvelement{143}{155}{0.7}{1.0}
+
+        \draw[dotted] ({1.675*cos(34)},{1.675*sin(34)}) -- ({1.675*cos(34)},-0.2);
+        \draw[dim] (0,-0.2) -- ({1.675*cos(34)},-0.2) node[right=1pt, lab] {$x'-x$};
+        \draw[very thick] (-\px,-\yw) -- (-\px,\yw);
+        \draw[thin] (0,0) -- (-\px,\ye) node[pos=0.62, above, sloped, inner sep=1pt, lab] {\scriptsize $r_{\max}$};
+        \fill (-\px,\ye) circle (1.5pt);
+        \draw[thin, ->] (0.45,0) arc[start angle=0, end angle=149, radius=0.45];
+        \node at (80:0.7) {\scriptsize $\phi$};
+        \draw[-{Stealth[length=1.8mm]}] (0,0) -- (2.7,{2.7*tan(34)});
+        \node[anchor=east, lab] at (2.95,1.05) {$r\to\infty$};
+        \node[align=center, lab] at (-0.75,-1.0) {strip:\\added};
+        \draw[dim] (-\px,-1.7) -- (0,-1.7) node[midway, above=0pt] {$x$};
+    \end{scope}
+    \draw[ax] (\xw,0) -- (\xe-0.08,0) node[above left=-1pt] {$x'$};
+    \draw[ax] (0,-\yw) -- (0,\yw-0.08) node[left=1pt] {$y'$};
+    \draw[dim] (-\px-0.22,0) -- (-\px-0.22,\ye) node[midway, left=-1pt, font=\scriptsize] {$y'$};
+    \draw[thin] (-\px-0.3,\ye) -- (-\px,\ye);
+    \draw[-{Stealth[length=1.8mm]}, thin] (-\px-0.22,1.35) -- (-\px-0.22,2.05) node[midway, left=-1pt, rotate=90, anchor=south, font=\scriptsize] {$y'\to\infty$};
+    \node[lab, anchor=west] at (0.05,2.05) {$\phi\to\pi/2$};
+    \node[lab, anchor=west] at (0.05,-2.05) {$\phi\to 3\pi/2$};
+    \fill (0,0) circle (1.8pt);
+    \node[anchor=north east, lab] at (-0.04,-0.06) {$P\,(x,0,0)$};
+    \node[align=center, below, lab] at (-\px,-\yw) {edge\\$x'=0$};
+    \node[anchor=south west] at (\xw,\yw+0.1) {\textbf{(b)} plan view, $x>0$};
+\end{scope}
+\end{tikzpicture}

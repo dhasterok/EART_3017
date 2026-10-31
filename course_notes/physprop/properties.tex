@@ -66,9 +66,9 @@ The estimation of physical properties for various minerals in this section are d
 \input{physprop/empirical_constants}
 
 \ntextbox{Standard Temperature and Pressure (STP)}{
+    \label{box:stp}
     Standard temperature and pressure (STP) is a state convention for laboratory measurements.  These may vary from study to study depending on which convention they are using.  The most commonly used standard pressure is $\SI{1}{atm} \approx \SI{0.1}{MPa}$.  Standard temperature tends be less consistent but is typically \SI{298}{K}\ (25~\degC), though is often \SI{273}{K} (\SI{0}{\degC})
-
-}{alert}\label{box:stp}
+}{alert}
 
 \subsection{Density, $\rho$ [kg~m$^{-3}$]} \label{sec:density}
 Density is the ratio of a unit mass to a specified volume.  The density at
@@ -100,33 +100,22 @@ Bulk Modulus below).
 % Expansivity
 \subsection{Expansivity, $\alpha$ [K$^{-1}$]} \label{sec:expansivity}
 
-Expansivity also known as the coefficient of thermal expansion, represents the
-change in volume in response to changes in temperature.  Thermal expansivity plays
-a central role in buoyancy, isostasy, lithospheric stability, and thermally driven
-deformation, even though its numerical values are small.
+Expansivity also known as the coefficient of thermal expansion, represents the change in volume in response to changes in temperature.  Thermal expansivity plays a central role in buoyancy, isostasy, lithospheric stability, and thermally driven deformation, even though its numerical values are small.
 
-The temperature-dependent volumetric expansivity, $\alpha$,
-is estimated by
+The temperature-dependent volumetric expansivity, $\alpha$, is estimated by
 \begin{equation}
     \alpha(T) = a_{0} + a_{1}T + a_{2}T^{-2},
 \end{equation}
-where $a_{i}$ are empirical constants \citep{Fei1995}. The $P$- and
-$T$-dependent thermal expansion is computed by
+where $a_{i}$ are empirical constants \citep{Fei1995}. The $P$- and $T$-dependent thermal expansion is computed by
 \begin{equation}
     \alpha(T,P) =
     \alpha(T)\left( \frac{\rho(P)}{\rho^\circ} \right)^{-\delta_{T}},
 \end{equation}
-where $\rho^\circ$ and $\rho(P)$ are the densities at $0$~GPa and at the
-pressure $P$, and $\delta_{T}$ is the Anderson-Gr{\"u}nison parameter.
+where $\rho^\circ$ and $\rho(P)$ are the densities at $0$~GPa and at the pressure $P$, and $\delta_{T}$ is the Anderson--Gr{\"u}nison parameter.
 
-Note that in order to compute the pressure dependence of expansivity, you will
-need the isothermal bulk modulus corrected for pressure.  This would ordinarily
-require an iterative or root finding method, but we will simplify it for our
-purposes since the error introduced with our approximations are small enough for
-our purposes.
+Note that in order to compute the pressure dependence of expansivity, you will need the isothermal bulk modulus corrected for pressure.  This would ordinarily require an iterative or root finding method, but we will simplify it for our purposes since the error introduced with our approximations are small enough for our purposes.
 
-To estimate several parameters, we need the integral of the thermal expansion
-with respect to temperature, i.e.,
+To estimate several parameters, we need the integral of the thermal expansion with respect to temperature, i.e.,
 \begin{equation}
     A(T) = \int_{T^\circ}^T \alpha(T) \dd{T}.
     \label{eq:ialpha}
@@ -139,8 +128,7 @@ Since our expression for thermal expansion is relatively simple,
 \end{equation}
 where $T^\circ$ is the reference temperature, which is defined as 298~K.
 
-Likewise, the derivative of expansivity is necessary to estimates some
-parameters,
+Likewise, the derivative of expansivity is necessary to estimates some parameters,
 \begin{equation}
     \pdv{\alpha(T)}{T} = a_{1} - 2 a_{2} T^{-3} .
 \end{equation}
@@ -148,15 +136,9 @@ parameters,
 
 % Bulk modulus
 \subsection{Bulk Modulus, $K_T$ \& $K_S$ [GPa]} \label{sec:bulk_modulus}
-The bulk modulus is the inverse of compressibility---a measure of the
-change in volume in 3-dimensions in response to a change in pressure.  The bulk
-modulus is defined in two ways depending upon the whether the volume change
-occurs at constant temperature (isothermal) or at constant entropy (isentropic).
-The isothermal bulk modulus appears most often in density and thermal calculations,
-while the isentropic bulk modulus is appropriate for seismic wave propagation.
+The bulk modulus is the inverse of compressibility---a measure of the change in volume in 3-dimensions in response to a change in pressure.  The bulk modulus is defined in two ways depending upon the whether the volume change occurs at constant temperature (isothermal) or at constant entropy (isentropic).  The isothermal bulk modulus appears most often in density and thermal calculations, while the isentropic bulk modulus is appropriate for seismic wave propagation.
 
-We can approximate the change in isothermal bulk modulus with respect to
-temperature as
+We can approximate the change in isothermal bulk modulus with respect to temperature as
 \begin{equation}
     K_T(T) = K_T^\circ e^{-\delta_T A} ,
 \end{equation}
@@ -164,12 +146,9 @@ and with pressure, we can approximate the bulk modulus as
 \begin{equation}
     K_T(T,P) = K_T(T,P^\circ) + K_T'(P - P^\circ),
 \end{equation}
-where $P^\circ$ is atmospheric pressure.  The pressure dependence above is
-overly simplistic for higher pressures, where the Birch-Murnaghan equation of
-state is used as a more accurate approximation.
+where $P^\circ$ is atmospheric pressure.  The pressure dependence above is overly simplistic for higher pressures, where the Birch-Murnaghan equation of state is used as a more accurate approximation.
 
-The isentropic bulk modulus, $K_S$, is related to the isothermal bulk modulus,
-$K_T$, by
+The isentropic bulk modulus, $K_S$, is related to the isothermal bulk modulus, $K_T$, by
 \begin{equation}
     K_S = K_T(T,P) [1 + T \gamma_{th} \alpha(T,P)].
 \end{equation}
@@ -177,75 +156,51 @@ $K_T$, by
 
 % Shear modulus
 \subsection{Shear Modulus, $\mu$ [GPa]} \label{sec:shear_modulus}
-The shear modulus is a measure of the resistance of a material to deform under
-shear.  The temperature response to the shear modulus is given by
+The shear modulus is a measure of the resistance of a material to deform under shear.  The temperature response to the shear modulus is given by
 \begin{equation}
     \mu(T) = \mu^\circ e^{-\Gamma A},
 \end{equation}
-where $\Gamma = \left( \pdv{\ln \mu}{\ln \rho} \right)_P$ (see
-Table~\ref{tab:physprop}).  Just as the bulk modulus, we can estimate the shear
-modulus with a pressure effect as
+where $\Gamma = \left( \pdv{\ln \mu}{\ln \rho} \right)_P$ (see Table~\ref{tab:physprop}).  Just as the bulk modulus, we can estimate the shear modulus with a pressure effect as
 \begin{equation}
     \mu(T,P) = \mu(T,P^\circ) + \mu'(P - P^\circ) .
 \end{equation}
 
 % Seismic velocity
 \subsection{Seismic Velocity, $V_P$ \& $V_S$ [km~s$^{-1}$]} \label{sec:velocity}
-Seismic velocity is the speed at which sound travels through a medium.  There
-are several different types of seismic waves.  Two that we'll discuss most
-often.  The compressional wave velocity is generally referred to as $V_P$, and
-the shear wave velocity is generally written $V_S$.  Seismic velocities are
-derived quantities, dependent upon the bulk and shear moduli, and density.  Once
-these parameters have been adjusted for pressure and temperature,
+Seismic velocity is the speed at which sound travels through a medium.  There are several different types of seismic waves.  Two that we'll discuss most often.  The compressional wave velocity is generally referred to as $V_P$, and the shear wave velocity is generally written $V_S$.  Seismic velocities are derived quantities, dependent upon the bulk and shear moduli, and density.  Once these parameters have been adjusted for pressure and temperature,
 \begin{align}
     V_P &= \left( \frac{K_S + \frac{4}{3} \mu}{\rho} \right)^{1/2} \\
     V_S &= \left( \frac{\mu}{\rho} \right)^{1/2} .
 \end{align}
-Because seismic velocities depend on both elastic moduli and density, they encode
-multiple aspects of rock physics simultaneously, which is both their strength and a
-source of ambiguity in interpretation.
+Because seismic velocities depend on both elastic moduli and density, they encode multiple aspects of rock physics simultaneously, which is both their strength and a source of ambiguity in interpretation.
 
 
 % Specific heat capacity
 \subsection{Specific Heat Capacity, $C_P$ [J~kg$^{-1}$~K$^{-1}$]} \label{sec:heat_cap}
-Specific heat capacity is the amount of additional heat required to raise a unit
-mass one kelvin.  The specific heat capacity can be approximated as
+Specific heat capacity is the amount of additional heat required to raise a unit mass one kelvin.  The specific heat capacity can be approximated as
 \begin{equation}
     C_{P}(T,P) = c_{0} + c_{1}T^{-0.5} + c_{2}T^{-2} + c_{3}T^{-3}
     + \frac{dC_{P}}{dP}(P - P^\circ),
     \label{eq-cp}
 \end{equation}
-with empirically derived constants, $c_{i}$ \citep{Fei&Saxena1987}.  The change
-in specific heat capacity with respect to temperature is significantly greater
-than the change with respect to pressure.  Hence we can often ignore the
-pressure effects.  The pressure contribution is computed using the thermodynamic
-identity \citep{Osako_etal2004},
+with empirically derived constants, $c_{i}$ \citep{Fei&Saxena1987}.  The change in specific heat capacity with respect to temperature is significantly greater than the change with respect to pressure.  Hence we can often ignore the pressure effects.  The pressure contribution is computed using the thermodynamic identity \citep{Osako_etal2004},
 \begin{equation}
     \left( \pdv{C_{P}}{P} \right)_{T} =
     - \frac{T}{\rho(T,P)}
     \left( \alpha^2 + \pdv{\alpha}{T} \right)_{P}.
 \end{equation}
-In practice, the temperature dependence of heat capacity dominates over pressure
-effects for most crustal applications.  The bulk heat capacity of the rock matrix
-is computed as the mean heat capacity of all phases weighted by their volume
-fractions.
+In practice, the temperature dependence of heat capacity dominates over pressure effects for most crustal applications.  The bulk heat capacity of the rock matrix is computed as the mean heat capacity of all phases weighted by their mass fractions.
 
 
 % Thermal conductivity
 \subsection{Thermal Conductivity, $k$ [W~m$^{-1}$~K$^{-1}$]} \label{sec:thermal_cond}
-Thermal conductivity is the rate of heat transfer per unit length per degree and
-represents the efficiency with which heat is transferred.  There are two types
-of thermal conductivity: lattice and radiative.  Radiative conductivity is only
-relevant at high temperatures and may not be significant compared to lattice
-conductivity so we'll just focus on the latter.  The lattice conductivity for a
-given mineral is estimated by
+Thermal conductivity is the rate of heat transfer per unit length per degree and represents the efficiency with which heat is transferred.  There are two types of thermal conductivity: lattice and radiative.  Radiative conductivity is only relevant at high temperatures and may not be significant compared to lattice conductivity so we'll just focus on the latter.  The lattice conductivity for a given mineral is estimated by
 \begin{equation}
     k(T,P) = k^{\circ}
     \left( \frac{298}{T} \right)^n
     \left( 1 + \frac{K'_{T}}{K_{T}}(P - P^\circ) \right).
 \end{equation}
-Since most minerals are solid solutions of multiple end-members, the
-conductivity estimated between two end members can often be approximated by
+Since most minerals are solid solutions of multiple end-members, the conductivity estimated between two end members can often be approximated by
 \begin{equation}
     k(T,P) = \left( k_{0} + k_{1} X + k_{2} X^{2} \right)
     \left( \frac{298}{T} \right)^n
@@ -256,11 +211,8 @@ Estimates of these empirical constants are given for several common minerals in 
 
 
 % Thermal diffusivity
-\subsection{Thermal Diffusivity, $k$ [mm$^{2}~s^{-1}$]} \label{sec:diffusivity}
-Thermal diffusivity is the rate at which heat is transferred.  Computing thermal
-diffusivity is relatively simple once the other properties have been estimated
-because it is a derivative quantity.  That is to say that it is determined from
-other properties, in this case
+\subsection{Thermal Diffusivity, $\kappa$ [mm$^{2}~s^{-1}$]} \label{sec:diffusivity}
+Thermal diffusivity is the rate at which heat is transferred.  Computing thermal diffusivity is relatively simple once the other properties have been estimated because it is a derivative quantity.  That is to say that it is determined from other properties, in this case
 \begin{equation}
     \kappa = \frac{k}{\rho C_P} .
 \end{equation}
@@ -268,28 +220,15 @@ other properties, in this case
 Thermal diffusivity governs \emph{how fast temperature changes propagate}, whereas thermal conductivity governs \emph{how much heat is transported}.
 
 
-\section{Mixing Formulae}
+\section{Mixing Formulae}\label{sec:mixing}
 
-Most geologic materials are mixtures of either multiple minerals and/or fluids.
-However, when we make geological observations and model the fields, we find that
-it is not possible to resolve these individual phases.  Instead, we are
-sensitive to the `average' or `effective' properties creating or modifying
-geophysical fields.  Average is a bit of a dangerous word because it can
-indicate different things in different situations.  So when someone says the
-computed the average always I want you to ask, ``What kind?''
+Most geologic materials are mixtures of either multiple minerals and/or fluids.  However, when we make geological observations and model the fields, we find that it is not possible to resolve these individual phases.  Instead, we are sensitive to the `average' or `effective' properties creating or modifying geophysical fields.  Average is a bit of a dangerous word because it can indicate different things in different situations.  So when someone says the computed the average always I want you to ask, ``What kind?''
 
-The typical person refers to the arithmetic mean when they use the term average.
-However, there are multiple types of averages that are mathematically defined.
-There is a mean, median and mode that you may remember from statistics.  There
-are also an arithmetic, geometric, and harmonic means.  Means can be weighted or
-unweighted.  This section focuses on each of these averages and when they may
-be appropriately applied to Earth's materials.
+The typical person refers to the arithmetic mean when they use the term average.  However, there are multiple types of averages that are mathematically defined.  There is a mean, median and mode that you may remember from statistics.  There are also an arithmetic, geometric, and harmonic means.  Means can be weighted or unweighted.  This section focuses on each of these averages and when they may be appropriately applied to Earth's materials.
 
-Mixing laws are approximations whose validity depends on geometry, connectivity,
-and scale. Different geophysical methods may be sensitive to different effective
-averages of the same material.
+Mixing laws are approximations whose validity depends on geometry, connectivity, and scale. Different geophysical methods may be sensitive to different effective averages of the same material.
 
-\subsection{Pythagorean Means}
+\subsection{Pythagorean Means}\label{sec:pythagorean-means}
 
 Arithmetic
 \begin{align}
@@ -309,13 +248,7 @@ Geometric
 \end{align}
 Use: effective thermal conductivity for randomly oriented mixtures
 
-The arithmetic and geometric means are mathematically related.  Suppose we have
-a set of numbers, $x = (x_1, x_2, \ldots, x_n)$.  We can define a transform of
-$x \mapsto y$ by $y = \log x$.  Arithmetic means
-are often appropriate when the values of something are often about the same
-order of magnitude, but geometric means make a bit more sense when the range of
-a property may span orders of magnitude as the do for many types of conductivity
-(e.g., electrical and hydraulic conductivity).
+The arithmetic and geometric means are mathematically related.  Suppose we have a set of numbers, $x = (x_1, x_2, \ldots, x_n)$.  We can define a transform of $x \mapsto y$ by $y = \log x$.  Arithmetic means are often appropriate when the values of something are often about the same order of magnitude, but geometric means make a bit more sense when the range of a property may span orders of magnitude as the do for many types of conductivity (e.g., electrical and hydraulic conductivity).
 
 Harmonic
 \begin{align}
@@ -359,27 +292,50 @@ Seismologists often use the Voigt (arithmetic) average as an upper bound and the
     \sum_{i = 1}^n \Psi_i v_i +
     \left( \sum_{i = 1}^n \frac{v_i}{\Psi_i} \right)^{-1}
     \right],
+    \label{eq:vrh}
 \end{align}
 where $n$ is the number of constituent minerals and $v_i$ is the volume fraction
 of the $i$-th component.
 
 Use: moduli
 
-\subsubsection{Hashin-Strikman bounds}
-The Hashin-Shtrikman bounds are commonly quoted as a mixing relation for
-electrical conductivity and occasionally seismic velocity; however, the bounds
-often over- or under-predict the conductivity, but that is what they are
-designed to do.  The bounds are
+\subsubsection{Hashin--Shtrikman bounds}
+The Hashin--Shtrikman (HS) bounds are commonly quoted as a mixing relation for
+electrical conductivity and, less often, for elastic moduli. For an isotropic
+mixture of $N$ phases, the bounds share a common form,
 \begin{equation}
-    \sigma_{\mathrm{HS}}^- = \mathcal{S}(\sigma_{\mathrm{min}}) \leq \sigma \leq
-    \mathcal{S}(\sigma_{\mathrm{max}}) = \sigma_{\mathrm{HS}}^+,
+    \mathcal{B}(x) = \Biggl( \sum_{i=1}^{N} \frac{v_i}{p_i + c\,x} \Biggr)^{-1} - c\,x ,
+    \label{eq:hs_general}
 \end{equation}
-where $\mathcal{S}$ is defined as
+where $p_i$ and $v_i$ are the property value and volume fraction of the $i$-th
+component and $c$ is a constant that depends on the property
+(Table~\ref{tab:hs_const}). The upper bound is obtained by evaluating
+Eq.~\eqref{eq:hs_general} at the ``stiffest'' value of the bounding argument $x$
+and the lower bound at the ``softest.'' For conductivity, $x$ is simply the
+largest or smallest conductivity among the phases. For the elastic moduli, $x$
+is not the extreme value of the property being bounded: the bulk-modulus bounds
+depend on the extreme \emph{shear} moduli, and the shear-modulus bounds depend on
+the combination
 \begin{equation}
-    \mathcal{S}(x) =
-    \Biggl( \sum_{i=1}^N \frac{\phi_i}{\sigma_i + 2x} \Biggr)^{-1} - 2x ,
+    \zeta(K,\mu) = \frac{\mu}{6}\,\frac{9K + 8\mu}{K + 2\mu}.
 \end{equation}
-and $\phi_i$ is the volume fraction of the $i$-th component.
+
+\begin{table}
+    \caption{Constants and bounding arguments for the Hashin--Shtrikman bounds
+    (Eq.~\ref{eq:hs_general}) in three dimensions.}
+    \label{tab:hs_const}
+    \begin{tabular}{@{}l c c c c@{}}
+        \toprule
+        \textbf{Property} & $p$ & $c$ & $x$ (upper) & $x$ (lower) \\
+        \midrule
+        electrical conductivity & $\sigma$ & $2$ & $\sigma_{\max}$ & $\sigma_{\min}$ \\
+        bulk modulus & $K$ & $\tfrac{4}{3}$ & $\mu_{\max}$ & $\mu_{\min}$ \\
+        shear modulus & $\mu$ & $1$ & $\zeta(K_{\max},\mu_{\max})$ & $\zeta(K_{\min},\mu_{\min})$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The HS bounds are the tightest bounds possible given only volume fractions and the assumption of isotropy, and they always lie within the arithmetic (Voigt) and harmonic (Reuss) means. They are extremal by design: for conductivity, the upper bound corresponds to a fully connected conductive phase and often matches interconnected melt or brine (Figure~13.11), while the lower bound corresponds to isolated conductive inclusions. When one phase is a fluid ($\mu_{\min}=0$), the lower bound on $K$ reduces to the Reuss bound and the lower bound on $\mu$ is zero. Because the HS bounds assume a macroscopically isotropic mixture, they do not strictly apply to layered or strongly foliated rocks; the Voigt and Reuss bounds remain valid for any geometry, and the Voigt--Reuss--Hill average (Equation~\ref{eq:vrh}) is often a more practical estimate in such cases.
 
 Use: moduli, electrical conductivity
 
@@ -426,7 +382,7 @@ and similar expressions can be applied, with appropriate mixing laws, to thermal
 
 This treatment works best when porosity is: low, approximately uniform in shape and orientation, and not strongly connected in a way that dominates transport processes.
 
-Under these conditions, porosity behaves much like a dilute secondary phase, and its effects can often be incorporated using arithmetic, geometric, harmonic, or effective-medium mixing laws discussed in Section~\ref{sec:prop_eq}.
+Under these conditions, porosity behaves much like a dilute secondary phase, and its effects can often be incorporated using arithmetic, geometric, harmonic, or effective-medium mixing laws discussed in Section~\ref{sec:mixing}.
 
 \subsection{Crack porosity and geometric effects}
 Crack porosity behaves very differently. Even at extremely low volume fractions, cracks can exert a disproportionate influence on physical properties because they introduce strong geometric anisotropy and stress sensitivity. Thin cracks preferentially reduce elastic moduli, lower seismic velocities, enhance electrical and hydraulic conductivity, and introduce strong directional dependence. Unlike pore porosity, crack porosity cannot generally be treated as a simple volumetric mixture.

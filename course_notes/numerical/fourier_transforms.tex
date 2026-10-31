@@ -104,7 +104,7 @@ In geophysics, temporal waves arise naturally in seismology, electromagnetics, a
 
 An analogous expression describes a wave that varies in space,
 \[
-    f(t) = \mlbox[
+    f(x) = \mlbox[
         labelstyle={xshift=-1cm},
         linestyle={out=270,in=90, latex-}]
     {A}{amplitude}
@@ -129,6 +129,11 @@ where the wavenumber $k$ controls the spatial scale of the variation (Figure~\re
     \coreeq
     k = \frac{2\pi}{\lambda}.
 \end{equation}
+Like angular frequency, the wavenumber is an angular quantity, measured in radians per unit distance.  Its counterpart in cycles per unit distance is the \emph{spatial frequency},
+\begin{equation}
+    \nu = \frac{1}{\lambda} = \frac{k}{2\pi},
+\end{equation}
+the spatial analog of $f$.  The Fourier transforms below, and the FFT, are written in terms of $\nu$.
 
 Spatial waves are particularly important in gravity, magnetic, thermal and electromagnetic studies, where wavelength is closely linked to source depth or feature width: long wavelengths are typically associated with deeper sources, while short wavelengths reflect shallow structure.
 
@@ -141,7 +146,7 @@ Both temporal and spatial waves are fully described by three quantities:
     \item[Phase], which controls the location of features in time or space.
 \end{description}
 
-In temporal problems, frequency is commonly expressed in hertz (cycles per unit time), while in spatial problems the analogous quantity is the wavenumber, which describes cycles per unit distance. The inverse of frequency or wavenumber defines the period or wavelength, quantities that are often more intuitive in a geological context because they correspond directly to time scales or spatial scales of structure.
+In temporal problems, frequency is commonly expressed in hertz (cycles per unit time), while in spatial problems the analogous quantity is the spatial frequency, $\nu$, which describes cycles per unit distance; the wavenumber, $k = 2\pi\nu$, is its angular counterpart. The inverse of frequency or spatial frequency defines the period or wavelength, quantities that are often more intuitive in a geological context because they correspond directly to time scales or spatial scales of structure.
 
 The phase parameter determines where peaks, troughs, or zero crossings occur. Two waves may have identical amplitude and frequency but differ entirely in appearance due to differences in phase. In geophysics, phase often carries geometric information, such as the location of a source or the alignment of a signal relative to a reference point.
 
@@ -200,7 +205,7 @@ Sometimes shorthand notation for a FT is given by
 \[
     h(\xi) \overset{\mcal{F}}{\longleftrightarrow} H(\nu),
 \]
-where $h(\xi)$ is a function with the FT $H(\nu)$.  Generally, $\xi$ is either time or a spatial coordinate(s) and $\nu$ is the frequency or wavenumber(s) (spatial analog to frequency).  {\bf The forward transform} goes from left to right and {\bf inverse transform} from right to left.
+where $h(\xi)$ is a function with the FT $H(\nu)$.  Generally, $\xi$ is either time or a spatial coordinate(s) and $\nu$ is the frequency or, for spatial coordinates, the spatial frequency (cycles per unit distance, $\nu = k/2\pi$).  {\bf The forward transform} goes from left to right and {\bf inverse transform} from right to left.
 
 Forward transform
 \begin{equation}
@@ -217,7 +222,7 @@ Inverse transform
     \exp [ i 2 \pi (\nu \cdot \xi) ]\, d\nu.
 \end{equation}
 
-The complex number $i = \sqrt{-1}$ (Figure!\ref{fig-eipi}).  Note that $j$ is occasionally used as the complex number, particularly in electrical engineering texts.  Recall that $\exp( i \theta ) = \cos(\theta) + i \sin(\theta)$, hence, a FT and its inverse can be represented by a series of trigonometric functions with varying amplitudes and frequencies.
+The complex number $i = \sqrt{-1}$ (Figure~\ref{fig-eipi}).  Note that $j$ is occasionally used as the complex number, particularly in electrical engineering texts.  Recall that $\exp( i \theta ) = \cos(\theta) + i \sin(\theta)$, hence, a FT and its inverse can be represented by a series of trigonometric functions with varying amplitudes and frequencies.
 \begin{eqnarray*}
     \exp( i 2 \pi f t ) & = &\cos(2 \pi f t) + i \sin(2 \pi f t) \mbox{ and} \\
     \exp( - i 2 \pi f t ) & = &\cos(2 \pi f t) - i \sin(2 \pi f t).
@@ -227,8 +232,8 @@ FT's can be performed on temporal (i.e.  {\bf time-domain}) or spatial (i.e.  {\
 
 For example, in two spatial dimensions the Fourier transform is written as
 \[
-    H(k_x,k_y) = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty}
-    h(x,y) \exp [ -i 2 \pi (k_{x}x + k_{y} y) ]\,
+    H(\nu_x,\nu_y) = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty}
+    h(x,y) \exp [ -i 2 \pi (\nu_{x}x + \nu_{y} y) ]\,
     dx\, dy,
 \]
 
@@ -257,7 +262,7 @@ where $A(\nu)$ and $B(\nu)$ are the real and imaginary parts of $H(\nu)$, respec
     \workeq
     \abs{H(\nu)} & = & [A^{2}(\nu) + B^{2}(\nu)]^{1/2}, \mbox{ and}\\
     \phi(\nu) & = & \tan^{-1}\left[\frac{B(\nu)}{A(\nu)} \right].
-\end{eqnarray}is on derivation—focus on interpretation)
+\end{eqnarray}
 
 In geophysics, Fourier transforms are most often applied to signals or fields that are already known through observation, such as seismograms, gravity and magnetic anomaly maps, or electromagnetic time series. The Fourier domain does not introduce new information; rather, it reorganizes existing information in a way that makes scale-dependent behavior explicit.
 
@@ -321,33 +326,33 @@ which describe the contribution of discrete frequencies or wavenumbers to the si
 The forward discrete Fourier transform is defined as
 \begin{equation}
     \workeq
-    D_k = \sum_{n=0}^{N-1} d_n 
-    \exp \left[-\frac{i 2 \pi}{N} k n\right],
-    \quad k = 0, \ldots, N-1,
+    D_m = \sum_{n=0}^{N-1} d_n 
+    \exp \left[-\frac{i 2 \pi}{N} m n\right],
+    \quad m = 0, \ldots, N-1,
     \label{eq-dft}
 \end{equation}
 and the inverse transform as
 \begin{equation}
     \workeq
-    d_n = \frac{1}{N}\sum_{k=0}^{N-1} D_k 
-    \exp \left[\frac{i 2 \pi}{N} k n\right],
+    d_n = \frac{1}{N}\sum_{m=0}^{N-1} D_m 
+    \exp \left[\frac{i 2 \pi}{N} m n\right],
     \quad n = 0, \ldots, N-1.
     \label{eq-idft}
 \end{equation}
 
 Together, these equations provide a one-to-one mapping between the data sequence and its discrete frequency-domain representation.
 
-Note that within \textsc{Matlab} and many other programming languages, array indices start at 1 rather than 0. In such cases, the sums are written from $1$ to $N$, with the substitutions $n \rightarrow n-1$ and $k \rightarrow k-1$.
+Note that within \textsc{Matlab} and many other programming languages, array indices start at 1 rather than 0. In such cases, the sums are written from $1$ to $N$, with the substitutions $n \rightarrow n-1$ and $m \rightarrow m-1$.
 
 \subsubsection*{Discrete Frequencies}
 
-Equations \ref{eq-dft} and \ref{eq-idft} implicitly assume unit sample spacing. To relate the discrete index $k$ to a physical frequency or wavenumber, the sampling interval $\Delta \xi$ must be introduced.
+Equations \ref{eq-dft} and \ref{eq-idft} implicitly assume unit sample spacing. To relate the discrete index $m$ to a physical frequency or spatial frequency, the sampling interval $\Delta \xi$ must be introduced.
 
 For a record of length $N\Delta \xi$, the discrete frequencies are given by
 \begin{equation}
     \workeq
-    \nu_k = \frac{k}{N\,\Delta \xi},
-    \quad k = 0, \ldots, N-1.
+    \nu_m = \frac{m}{N\,\Delta \xi},
+    \quad m = 0, \ldots, N-1.
 \end{equation}
 
 The sampling rate controls the highest frequency that can be unambiguously represented, which we call the \textbf{Nyquist frequency},
@@ -601,14 +606,18 @@ Continuation is a fundamental operation in potential field geophysics that allow
 
 For potential fields such as gravity and magnetics, the field satisfies Laplace's equation in source-free regions. This property allows continuation to be expressed conveniently in the Fourier domain.
 
-If a field is known on a horizontal surface, its upward continuation by a height $h$ is given in the Fourier domain by
+If a field is known on a horizontal surface, its upward continuation by a height $h > 0$ (positive upward, as for continuation throughout these notes) is given in the Fourier domain by
 \[
     H(\mathbf{k}) = e^{-|\mathbf{k}|h},
 \]
 \[
     \tilde{F}(\mathbf{k}) = F(\mathbf{k})\, e^{-|\mathbf{k}|h},
 \]
-where $\mathbf{k}$ is the wavenumber vector and $|\mathbf{k}|$ represents spatial frequency.
+where $\mathbf{k} = (k_x, k_y)$ is the wavenumber vector and $|\mathbf{k}| = (k_x^2 + k_y^2)^{1/2}$.  Because the FFT returns spatial frequencies, $\boldsymbol{\nu} = \mathbf{k}/2\pi$, in cycles per unit length, the filter is often computed in the equivalent form
+\[
+    H = e^{-2\pi|\boldsymbol{\nu}|h} .
+\]
+The two forms are the same filter.
 
 This expression shows that upward continuation acts as a low-pass filter:
 \begin{itemize}
@@ -618,7 +627,7 @@ This expression shows that upward continuation acts as a low-pass filter:
 
 Geophysically, this reflects the fact that short-wavelength anomalies are produced by shallow sources, which decay rapidly with distance. Upward continuation therefore smooths the field and emphasizes deeper, regional structure.
 
-In contrast, downward continuation is given by
+In contrast, downward continuation by a distance $h$ (still above all sources) is given by
 \[
     H(\mathbf{k}) = e^{+|\mathbf{k}|h},
 \]
@@ -637,7 +646,7 @@ However, downward continuation is inherently unstable because it amplifies not o
 Derivative operators are closely related to continuation. For example,
 \[
     \mathcal{F}\left\{\frac{df}{dx}\right\}
-    = i 2 \pi k\,F(k),
+    = i 2 \pi \nu\,F(\nu) = i k\,F,
 \]
 showing that differentiation increases the contribution of high-wavenumber components.
 
@@ -761,6 +770,75 @@ In all cases, the effectiveness of deconvolution depends on how accurately the k
 
 Without Fourier transforms, deconvolution is impractical. Division in the Fourier domain replaces integral equations in the original domain, making frequency-dependent stability explicit. Regularization strategies can be designed directly by scale. Fourier transforms do not make deconvolution easy, but they make its limitations explicit, which is essential for responsible interpretation.
 
+% Place at the end of the "Sampling and Aliasing" section of fourier_transforms.tex (after "Preventing Aliasing"),
+% since it concerns how irregular samples are turned into the regular samples the DFT requires.
+% Change {core} to {mathtool} if you prefer that style.
+
+
+\ntextbox{Gridding Irregular Data}{
+    \label{box:gridding}
+    The DFT assumes sampling is performed on a regular grid, but spatial geophysical data rarely collected that way.  Gravity stations are often collected along roads and trails, airborne surveys are dense along flight lines and sparse between them, and heat-flow sites are located wherever a borehole was drilled.  So, before the FFT can be used, the data must be \emph{gridded}: estimated at the nodes of a regular mesh.
+
+    Most gridding methods have the same basic form.  The field at any point is a weighted sum of a kernel function, $\varphi$, centered on each of the $N$ data points,
+    \begin{equation}
+        f(\mathbf{x}) = \sum_{j=1}^{N} a_j\,\varphi\!\left(|\mathbf{x}-\mathbf{x}_j|\right),
+        \qquad
+        \left(\boldsymbol{\Phi} + \mu\,\mathbf{I}\right)\mathbf{a} = \mathbf{d},
+        \label{eq:gridding}
+    \end{equation}
+    where $\Phi_{ij} = \varphi(|\mathbf{x}_i - \mathbf{x}_j|)$ and the weights $a_j$ are found by requiring the surface to reproduce the data $\mathbf{d}$.  The damping $\mu$ keeps the surface from following noise ($\mu \to 0$ is exact interpolation), the same trade-off as fit and stability as in regularized deconvolution.  The kernel is distinct for each method, which encodes an assumption about how the field varies between stations.
+
+    \begin{center}
+        {\textbf Table \thetable:} Common gridding methods written as kernels (Equation~\ref{eq:rbf}) and the two-dimensional Fourier spectrum of each kernel, with $\mathbf{k}=2\pi\boldsymbol{\nu}$.  Constants are omitted.
+        \label{tab:gridding-kernels}
+        {\small
+        \begin{tabularx}{\textwidth}{@{}XXXX@{}}
+            \toprule
+            \textbf{Method} & \textbf{Kernel} $\varphi(r)$ & \textbf{Spectrum} $\Phi(\mathbf{k})$ & \textbf{Smoothness assumed} \\
+            \midrule
+            Minimum curvature &
+            $r^2\ln r$ &
+            $|\mathbf{k}|^{-4}$ &
+            least total curvature \\
+            Spline in tension &
+            $\ln(\tau r)+K_0(\tau r)$ &
+            $\left[|\mathbf{k}|^2(|\mathbf{k}|^2+\tau^2)\right]^{-1}$ &
+            as above, with tension $\tau$ limiting overshoot \\
+            Kriging (Mat\'ern 5/2) &
+            $\left(1+\tfrac{\sqrt5 r}{\ell}+\tfrac{5r^2}{3\ell^2}\right)e^{-\sqrt5 r/\ell}$ &
+            $\left(1+|\mathbf{k}|^2\ell^2/5\right)^{-7/2}$ &
+            statistics of the field, correlation length $\ell$ \\
+            Equivalent sources &
+            $d\,(r^2+d^2)^{-3/2}$ &
+            $e^{-|\mathbf{k}|d}$ &
+            a field measured a distance $d$ above its sources \\
+            \bottomrule
+        \end{tabularx}
+        }
+    \end{center}
+ 
+    The kernels in the first two rows are the Green's functions of the biharmonic equation, $\nabla^4 f=0$, and of its tensioned form, $\nabla^2(\nabla^2-\tau^2)f=0$ \citep{Briggs1974,Smith&Wessel1990}.  Kriging replaces the kernel with a covariance function fitted to the data.  The last row is the kernel of the equivalent-source method, developed for gravity and magnetics in Sections~\ref{sec:grav-equivalent} and~\ref{sec:mag-equivalent}; it is proportional to the attraction (or the heat flux) at the surface of a point source buried a depth $d$ below it \citep{Dampney1969}.  The spline kernels also carry a low-order polynomial (a constant and a plane), omitted from Equation~\ref{eq:rbf}.
+
+    \paragraph{Minimum curvature} \citep{Briggs1974}.  Imagine bending a thin elastic plate so that it passes through every data point.  The plate settles into the shape with the least total curvature, the smoothest surface that honors the data, and the kernel is $\varphi(r)=r^2\ln r$.  The method is simple, fast on large grids, and widely available, but a plate can overshoot, producing spurious highs and lows in the gaps between stations.
+
+    \paragraph{Splines in tension} \citep{Smith&Wessel1990}.  Overshoot is reduced by pulling the plate taut, as if it were also a stretched rubber sheet.  A tension parameter $\tau$ blends the two behaviors: $\tau=0$ is minimum curvature, and large $\tau$ approaches a membrane, which cannot overshoot but forms pointed peaks at the data.  The kernel is $\varphi(r)=\ln(\tau r)+K_0(\tau r)$, where $K_0$ is a modified Bessel function.  This method is common in geophysics, particularly by users of Generic Mapping Tools.
+
+    \paragraph{Kriging} \citep{Matheron1963}.  Kriging is a statistical method.  The field is treated as one outcome of a random process in which two points are more alike the closer they are, described by a covariance function with a correlation length $\ell$.  Each grid value is a weighted average of the stations, with weights chosen to minimize the expected squared error, so that clustered stations, which carry redundant information, count for less.  Kriging also returns the variance of the estimate, a map of uncertainty that is large in gaps.  The covariance must be chosen or fitted to the data, and the cost grows with the number of stations unless only nearby stations are used.
+
+    \paragraph{Equivalent sources} \citep{Dampney1969}.  Here the assumption is physical: the field was produced by sources buried below the stations.  A set of sources is placed at fixed positions a depth $d$ below the survey, and their amplitudes are fit so that the field they produce matches the data (Section~\ref{sec:grav-equivalent} for gravity).  The grid is then the field of these sources, so it is a potential field that can be evaluated at any height, which suits continuation and data collected at different heights.  The depth $d$ sets the smoothing: shallow sources fit local detail, deep ones only broad features.  The amplitudes are a mathematical device and not a model of the geology.  Equivalent sources is commonly used for gravity and magnetics data.  Even though variations in thermal conductivity and the existence of heat sources violate the physical assumptions made by equivalent sources, the method is no less justified than the above methods since they make only mathematical and statistical assumptions.
+
+    \paragraph{Gridding is a filter.}  For closely spaced stations, solving Equation~\ref{eq:gridding} is equivalent to filtering the data in the Fourier domain,
+    \begin{equation}
+        \tilde{F}(\mathbf{k}) = \frac{\Phi(\mathbf{k})}{\Phi(\mathbf{k}) + \mu'}\,D(\mathbf{k}),
+    \end{equation}
+    where $\Phi(\mathbf{k})$ is the transform of the kernel and $\mu'$ is the damping scaled by the cell area.  Every gridding method is therefore a low-pass filter whose shape is set by its kernel, and the grid contains no information at wavelengths much shorter than the station spacing, whatever the method (Section~\ref{sec:aliasing}).
+
+    \paragraph{Choosing a method.}
+    
+    No method performs best on real data consistently. The differences between grids made with different methods are usually smaller than the effect of the station spacing itself.  The choice must then be made on other grounds: the desired properties of the grid (smoothness, a field that obeys Laplace's equation, an estimate of uncertainty), the computational cost and scalability with the number of stations, and the software available.  Whichever is used, the method and its parameters are part of the processing history, because the smoothing it imposes carries through to every spectrum, filter, and derivative computed afterward.  Two practical rules apply to all of them.  Grid cells much smaller than the station spacing add samples but no information (a cell size of one half to one quarter of the typical spacing is common), and cells far from any station are extrapolations that should be flagged or masked in the final map.
+}{core}
+
+
 \section{Interpretation and Pitfalls}
 
 Fourier methods provide a powerful framework for analyzing and manipulating geophysical data, but they must be used with care. The Fourier domain makes certain properties of a signal explicit—particularly scale and frequency content—but it also obscures others, such as localization in space or time. As a result, Fourier-based analysis introduces important limitations and potential pitfalls that must be understood to avoid misinterpretation.
@@ -773,7 +851,7 @@ In practice, this means that closely spaced features may not be distinguishable 
 
 In geophysical terms, resolution limits often translate into depth limitations. Short-wavelength features associated with shallow structure may be unresolved in coarse surveys, while long-wavelength signals associated with deep structure may be poorly constrained by limited survey extent.
 
-\subsection{Noise Amplification}
+\subsection{Noise Amplification}\label{sec:ft-noise}
 
 Fourier-domain operations inevitably interact with noise. While some operations, such as low-pass filtering, tend to suppress high-frequency noise, others—particularly inverse operations—can dramatically amplify it.
 

@@ -12,7 +12,14 @@ Because magnetization is directional, magnetic anomalies are not necessarily cen
 
 In many exploration-scale applications, magnetics is treated under the assumption of induced magnetization aligned with the present-day Earth's field, allowing the magnetic field to be modeled as a steady-state potential field. This approximation enables the use of canonical source models, spectral transformations, and forward modeling approaches analogous to those used in gravity. However, it is an approximation rather than a universal truth, and its limitations must be kept in mind throughout interpretation.
 
-In this chapter, magnetics is developed as a potential-field method whose complexity arises not from the governing equations, but from the physics of its sources. We emphasize the role of magnetic material properties, the consequences of vector superposition, and the geological meaning of common magnetic transformations. Magnetics provides a natural bridge between gravity and more advanced topics such as Fourier methods and inversion, while also motivating extension topics---such as paleomagnetism (Ch.~\ref{ch:paleomag})---that address fundamentally different geological questions using magnetic principles.
+In this chapter, magnetics is developed as a potential-field method whose complexity arises not from the governing equations, but from the physics of its sources.  Figure~\ref{fig:mag-flow} lays out the workflow, and it has the same two columns as gravity (Figure~\ref{fig:grav-flow}).  On the data side, the reduction is simpler than for gravity (Section~\ref{sec:mag-corrections}): we remove the time-varying external field and the Earth's main field, and level the survey lines.  What remains is the total-field anomaly, and understanding what that quantity actually is, the projection of the body's field onto the direction of the Earth's field (Section~\ref{sec:mag-total-field}), turns out to be the key to the whole chapter.  The data are then gridded, continued, and transformed (Section~\ref{sec:mag-regional}).  On the model side, we assign susceptibilities guided by rock properties (Section~\ref{sec:mag-properties}), compute the field of the body (Sections~\ref{sec:mag-canonical} and~\ref{sec:mag-forward}), and project it onto the Earth's field.  The new feature is that there are two places to compare.  We can compare the projected model with the data directly, which always works, or, if we're willing to assume the magnetization is induced, compare a vertically magnetized model with the data reduced to the pole, which is easier to read but fails when there is strong remanence or the inclination is low.  Either way we revise the model and repeat.  Magnetics provides a natural bridge between gravity and more advanced topics such as Fourier methods and inversion, while also motivating extension topics---such as paleomagnetism (Ch.~\ref{ch:paleomag})---that address fundamentally different geological questions using magnetic principles.
+
+\begin{figure}[hbtp]
+    \centering
+    \input{magnetics/flow_magnetics.tikz}
+    \caption{Data reduction and preparation scheme for modeling and interpreting magnetic anomalies.}
+    \label{fig:mag-flow}
+\end{figure}
 
 \ntextbox{Key Concepts}{
 \begin{itemize}
@@ -82,7 +89,7 @@ In this chapter, magnetics is developed as a potential-field method whose comple
 
 \begin{table}[hbt]
     \caption{Definitions of symbols.\vspace{2pt}}
-    \label{tab:gravsym}
+    \label{tab:magsym}
     \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cll}
         \toprule
         Symbol &
@@ -108,18 +115,187 @@ The standard SI units of magnetic field strength is the tesla (T), after Nikola 
 
 Another common unit system developed within the cgs (emu, electromagnetic units) system for magnetic field strength is called the gauss (\SI{1}{gauss} = 10$^{4}$~\si{nT}).  Again, since the gauss is much to big for most geophysical applications, a unit called the gamma has been devised which is equivalent to 1~nT or 10$^{-5}$~\si{gauss}.  However, gauss and gamma usages are a bit more complex as a the magnetic permeability is different for this system, and not simply by factors of 10.  In the SI system the proportionality constant for many equations involves $\frac{\mu_0}{4\pi} = 10^{-7}$~\si{N.A^{-2}} whereas in the cgs system this proportionality constant is 1.  All of the equations in these notes are formulated in the SI system.
 
+\ntextbox{Sign Conventions}{
+Magnetics follows the conventions of \citet{Blakely1995}.  Coordinates are right-handed with $x$ north, $y$ east, and $z$ positive down, as in gravity.  The magnetic potential is the work done \emph{against} the field per unit pole, so the field is
+\[
+    \vb{B} = -\grad V, \qquad V(P) = -C_m\,\vb{m}\cdot\grad_P\frac{1}{r}, \qquad C_m = \frac{\mu_0}{4\pi},
+\]
+for a dipole of moment $\vb{m}$.  This is the opposite sign to gravity, where $\vb{g} = +\grad U$: like masses attract, but like poles repel.  The vertical component $B_z$ is positive downward, inclination is positive below the horizontal, and declination is positive east of north.  Conventions for the other fields are compared in Table~\ref{tab:sign-conventions}.
+}{alert}
 
-\section{Magnetization and Magnetic Fields}
+\section{Theory}
 
 Magnetic surveying in geophysics is typically treated in the \emph{static limit}, in which the magnetic field is assumed not to vary with time. This approximation is appropriate for most geological problems because variations in the Earth's magnetic field occur on timescales that are long compared to the duration of a survey, and because induction effects associated with electrical conductivity are usually small. Under this assumption, magnetic anomalies can be interpreted as arising from fixed distributions of magnetization within the crust.
 
-In this section, we introduce magnetization as the fundamental source of magnetic fields. Although many practical interpretations are expressed in terms of magnetic susceptibility, it is the distribution of magnetization that ultimately generates the observed magnetic field.  The connection between these two quantities is provided by induced magnetization, in which magnetization is proportional to the Earth's magnetic field through susceptibility. We will therefore proceed as follows:
+We'll build the field of a magnetized body much as we did for gravity.  We start with the simplest source, which for magnetics is a dipole rather than a point mass, find its potential and field, and then add up dipoles to describe a magnetized body.  The last step is one gravity didn't need: a magnetometer does not measure the field of the body directly, so we need to work out what it does measure, the total-field anomaly.
+
+\subsection{Monopoles and Dipoles}
+
+In our discussion on gravity, we described the potential due to mass.  We only have positive masses which create gravitational fields.  The fields are always directed towards the center of mass and are radially symmetric.  As a result, the equipotential surfaces form spheres about the source.  This behavior can be described as a monopole.
+
+In magnetism, however, monopoles do not exist (at least so far as we currently know---the search goes on).  The processes which generate magnetic fields result in dipolar fields: fields that are axially symmetric (symmetric about a single axis), but vary with orientation.  An example of monopole and dipole fields are shown in Fig.~\ref{fig:poles}. So, unlike gravity, magnetics introduces an additional complexity: the direction of magnetization plays a fundamental role in determining the observed field.
+
+\begin{figure}[hbt]
+    \centering
+    \includegraphics[]{magnetics/figures/poles.pdf}
+    \caption{Field lines (solid) and equipotential surfaces (dashed) due to a (a) monopole and (b) dipole.}
+    \label{fig:poles}
+\end{figure}
+
+\subsection{The Dipole Field}\label{sec:mag-dipolar-field}
+
+\subsubsection{Magnetic Potential}
+
+There are multiple ways to derive the magnetic field due to a dipole.  We'll conceptualize the problem by starting with two monopoles---which don't exist in nature as far as we know.  Imagine two monopoles of equal magnitude and opposite sign, $\pm q$, separated by a small distance, $\Delta z$ (Figure~\ref{fig:dipole}).  Using superposition, the total potential of these two monopoles is expressed as
+\begin{equation*}
+    V(P) = V_1(P) + V_2(P).
+\end{equation*}
+Because the two monopoles are opposite sign and separated by a small distance, $\Delta z$ (Fig.~\ref{fig:dipole}; moving the observer by $+\Delta z$ is the same as moving the source by $-\Delta z$), we can write the total potential as
+\begin{equation*}
+    V(P) = -[V_1(P + \Delta z) - V_1(P)] .
+\end{equation*}
+\begin{figure}[hbtp]
+    \centering
+    \includegraphics[]{magnetics/figures/two_poles.pdf}
+    \caption{Two monopoles of opposite sign in proximity result in a dipolar field. After \citet{Blakely1995}.}
+    \label{fig:dipole}
+\end{figure}
+
+Taking the limit as the separation becomes small, the potential reduces to a derivative
+\begin{equation*}
+    V(P) = - \Delta z \dv{V_1(P)}{z}.
+\end{equation*}
+We can write the potential at $P$ for one monopole, by analogy with gravity, as the product of a fundamental constant relevant to the problem with the pole strength and divided by the distance to the pole,
+\begin{align}
+    U(P) &= G \frac{m}{r} \quad \text{(gravity)} \\
+    V_1(P) &= \frac{\mu_0}{4 \pi} \frac{q}{r} \quad \text{(magnetics)},
+\end{align}
+we then obtain the potential
+\begin{equation*}
+    V(P) = - \frac{\mu_0}{4 \pi} q \Delta z \dv{}{z} \frac{1}{r}.
+\end{equation*}
+Generalizing to arbitrary orientation,
+\begin{equation*}
+    V(P) = - \frac{\mu_0}{4 \pi} q \dd{\vb{s}} \cdot \grad \frac{1}{r},
+\end{equation*}
+where $\cdot$ denotes the inner product between two vectors and $\dd{\vb{s}}$ is the vector separation pointing from $-q$ to $q$.  We define the dipole moment,
+\begin{equation}
+    \vb{m} = q \dd{\vb{s}}, \qquad \vb{m} = m \vu{m},
+\end{equation}
+where $m$ is the dipole magnitude and $\vu{m}$ is the unit vector indicating the dipole direction.  A point dipole is the limit $|\dd{\vb{s}}| \to 0$, $q \to \infty$ with $m$ fixed.  Inserting into the above yields the magnetic potential of a dipole,
+\begin{equation}
+    V(P) = -\frac{\mu_0}{4 \pi} \vb{m} \cdot \grad \frac{1}{r}.
+    \label{eq:mag-dipole-potential}
+\end{equation}
+
+\subsubsection{Magnetic Field}
+
+The magnetic field is obtained from the potential,
+\begin{equation}
+    \vb{B} = - \grad V.
+\end{equation}
+\ntextbox{Gradient of Magnetic Potential}{
+    \label{box:grad-mag-potential}
+    This next step is a little messy and a little long, so I've put it in a box.
+
+    We want to find $\vb{B} = -\grad V = \frac{\mu_0}{4 \pi} \grad{\left(\vb{m} \cdot \grad \frac{1}{r}\right)}$.  
+     Focusing only on the outer gradient term,
+    \[
+        \grad{\left( \vb{m} \cdot \grad \frac{1}{r} \right)} = - m \grad{\left( \frac{\vu{m} \cdot \vu{r}}{r^2} \right)} .
+    \]
+    because $m$ is a scalar independent of the observation position.  Using the product rule,
+    \[
+        - m \grad{\left( \vu{m} \cdot \grad \frac{1}{r} \right)} = - \biggl[ \underbrace{\frac{m}{r^2}\grad{\left( \vu{m} \cdot \vu{r} \right)}}_{\text{\ding{202}}} + \underbrace{m (\vu{m} \cdot \vu{r})\grad \frac{1}{r^2}}_{\text{\ding{203}}} \biggr],
+    \]
+    we can evaluate these two independently.  Taking the second term first,
+    \[
+        \text{\ding{203}}:\quad m (\vu{m} \cdot \vu{r}) \grad \frac{1}{r^2} =  - \frac{2 m}{r^3}(\vu{m} \cdot \vu{r}) \vu{r} .
+    \]
+    Now for the first term we need to apply a vector identity $\grad{(\vu{m} \cdot \vu{r})} = (\vu{r} \cdot \grad)\vu{m} + (\vu{m} \cdot \grad)\vu{r} + \vu{m} \times (\curl{\vu{r}}) + \vu{r} \times (\curl{\vu{m}})$ \citep{Schey1997}. We can simplify because $\vu{m}$ is constant, $(\vu{r} \cdot \grad)\vu{m} = 0$ and $\curl{\vu{m}} = 0$.  Additionally, $\vu{r} = \grad{r}$, so $\curl{\vu{r}} = \curl{\grad{r}} = 0$.  This reduces the first term to
+    \[
+        \text{\ding{202}}:\quad \frac{m}{r^2} \grad{(\vu{m} \cdot \vu{r})} = \frac{m}{r^2} (\vu{m} \cdot \grad) \vu{r},
+    \]
+    Using $\vb{r} = r \vu{r}$, the gradient becomes
+    \[
+        \grad \vu{r} = \grad{\frac{\vb{r}}{r}} = \frac{\grad{\vb{r}}}{r} + \vb{r}\grad{\frac{1}{r}}
+    \]
+    and evaluating,
+    \[
+        \grad \vu{r} = \frac{\vb{I}}{r} - \vb{r}\vb{r}\T/r^3 = \frac{\vb{I}}{r} - \frac{\vu{r}\vu{r}\T}{r} .
+    \]
+    Substituting back into \ding{202},
+    \[
+        \text{\ding{202}}:\quad \frac{m}{r^2} \grad{(\vu{m} \cdot \vu{r})} = -\frac{m}{r^3}\left[ (\vu{m} \cdot \vu{r}) \vu{r} - \vu{m} \right] 
+    \]
+    Combining both \ding{202} and \ding{203},
+    \[
+        - m \grad{\left( \vu{m} \cdot \grad \frac{1}{r} \right)} =
+        \frac{m}{r^3}\left[ 3(\vu{m} \cdot \vu{r})\vu{r} - \vu{m} \right]
+    \]
+}{aside}
+
+The resulting magnetic field of a dipole is given by
+\begin{equation}
+    \vb{B} = \frac{\mu_0}{4 \pi} \frac{m}{r^3}
+    [3(\vu{m} \cdot \vu{r})\vu{r} - \vu{m}].
+\end{equation}
+The inner product of two vectors can be expressed as the product of their magnitude and the cosine of the angle between them.  This allows us to replace $\vu{m} \cdot \hat{\vb{r}} = \cos \theta$,
+\[
+    \vb{B}(r,\theta) = \frac{\mu_0}{4 \pi} \frac{m}{r^3}
+    [3\cos \theta\, \vu{r} - \vu{m}].
+\]
+This results in the spherical components:
+\begin{align}
+    \workeq
+    B_r &= -\pdv{V}{r} = \frac{\mu_0}{2 \pi} \frac{m \cos \theta}{r^3}\qquad \text{(radial)} \\
+    \workeq
+    B_\theta &= -\frac{1}{r}\pdv{V}{\theta} = \frac{\mu_0}{4 \pi}\frac{m \sin \theta}{r^3} \qquad \text{(polar)} ,
+\end{align}
+and field magnitude,
+\begin{equation}
+    \workeq
+    |\vb{B}| = \frac{\mu_0}{4 \pi}\frac{m}{r^3}[3 \cos^2 \theta + 1]^{1/2} \qquad \text{(magnitude)} .
+\end{equation}
+These results highlights three important features:
 \begin{itemize}
-    \item first, define magnetization and show how it produces magnetic fields,
-    \item then introduce the relationship between magnetic field quantities ($\vb{B}$ and $\vb{H}$),
-    \item and finally return to susceptibility as the practical parameter used in most geological interpretations.
+    \item The field decays as $1/r^3$, more rapidly than gravity ($1/r^2$).
+    \item The field depends explicitly on the orientation of the dipole. This point is particularly important: unlike gravity, the orientation of the source affects the shape of the observed anomaly.
+    \item The radial field on the axis ($\theta = 0$) is twice the strength as the polar field along the equator ($\theta = pi/2$).
 \end{itemize}
-The physical origin and variability of susceptibility depend on the mineralogical properties of rocks, which are discussed in Section~\ref{sec:susceptibility}. Readers who prefer a geological introduction to magnetic materials may wish to consult that section before continuing.
+
+Now in geophysics, we often work in a Cartesian system on the surface.  We can make this transformation using a matrix,
+\[
+    \begin{bmatrix}
+        B_x \\ B_y \\ B_z
+    \end{bmatrix}
+    =
+    \begin{bmatrix}
+       \sin \theta \cos \phi & \cos \theta \cos \phi & -\sin \phi \\
+       \sin \theta \sin \phi & \cos \theta \sin \phi & \cos \phi \\
+       \cos \theta & -\sin \theta &  0 
+    \end{bmatrix}
+    \begin{bmatrix}
+        B_r \\ B_{\theta} \\ B_{\phi} = 0
+    \end{bmatrix} ,
+\]
+where
+\begin{align*}
+    r &= (x^2 + y^2 + z^2)^{1/2} \\
+    \theta &= \cos^{-1} \frac{z}{r} = \sin^{-1} \frac{(x^2 + y^2)^{1/2}}{r} \\
+    \phi &= \tan^{-1} \frac{y}{x}
+\end{align*}
+
+For a dipole oriented vertically, the vertical and horizontal fields are given as
+\begin{align*}
+    B_z &= \frac{\mu_0 m}{4 \pi} \frac{2z_c^2 - (x^2 + y^2)}{r^5} \\
+    B_h &= -\frac{\mu_0 m}{4 \pi} \frac{3 (x\vu{x} + y\vu{y}) z_c}{r^5} ,
+\end{align*}
+where $z_c$ is the depth to the dipole, and $r = (x^2 + y^2 + z_c^2)^{1/2}$.  For a horizontal dipole with its axis aligned with the $x$-axis, the expressions are
+\begin{align*}
+    B_z &= -\frac{\mu_0 m}{4 \pi} \frac{3 x z_c}{r^5} \\
+    B_x &= \frac{\mu_0 m}{4 \pi} \frac{2x^2 - y^2 - z_c^2}{r^5} \\
+    B_y &= \frac{\mu_0 m}{4 \pi} \frac{3 x y}{r^5} .
+\end{align*}
 
 \subsection{Magnetization}
 
@@ -136,7 +312,7 @@ where $\vb{m_i}$ are individual magnetic dipole moments within a volume $V$ (Fig
     \label{fig:magnetization}
 \end{figure}
 
-\subsection{The $B$-field and $H$-field}
+\subsubsection{The $B$- and $H$-fields}
 
 There are two quantities that are often referred to as the magnetic field, $\vb{B}$ and $\vb{H}$. We will discuss their relationship shortly, but it is useful to clarify the terminology first, as it can be a source of confusion even among practitioners.
 
@@ -159,16 +335,16 @@ or equivalently,
 \end{equation}
 This relationship shows that the presence of magnetic materials modifies the total magnetic field.
 
-\subsection{Induced magnetization (primary approximation)}
+\subsubsection{Induced magnetization}\label{sec:mag-induced}
 
 In many geological situations, the magnetization of a material is approximately proportional to the ambient magnetic field,
 \begin{equation}
     \vb{M} = \chi \vb{H},
     \label{eq-sus}
 \end{equation}
-where $\chi$ is the (dimensionless) magnetic susceptibility introduced in the previous section.
+where $\chi$ is the (dimensionless) magnetic susceptibility, a rock property we discuss in Section~\ref{sec:mag-susceptibility}.
 
-Here, $\vb{H}$ represents the Earth's magnetic field, which has a typical magnitude of order $10^4$--$10^5$ \si{A.m^{-1}}. This observation implies that induced magnetization is controlled directly by susceptibility and the strength of the ambient field.
+Here, $\vb{H}$ is the Earth's magnetic field, $\vb{H} = \vb{F}/\mu_0$, where $\vb{F}$ is the main field we measure (25\,000 to 65\,000~nT, or about 20 to 50~\si{A.m^{-1}}) and $\vu{f} = \vb{F}/F$ is its direction.  So induced magnetization, $\vb{M} = \chi\vb{F}/\mu_0$, is controlled by just two things: the susceptibility of the rock and the strength of the Earth's field where the rock sits.
 
 Substituting Equation~\ref{eq-sus} into the previous expression gives
 \begin{equation}
@@ -186,30 +362,116 @@ Under the induced magnetization approximation:
 \end{itemize}
 This approximation is the standard assumption used in many magnetic interpretations and forward models.
 
-\subsection{Remanent magnetization (limitations of the approximation)}
+\subsection{From Dipoles to Magnetized Bodies}
 
-In addition to induced magnetization, rocks may carry a remanent magnetization that reflects a past magnetic field. In general,
+Magnetized geologic bodies, while more complex in geometry, can be viewed as a collection of dipoles.  Taking an approach similar to gravity where we reformulated the equations to use density instead of mass, we will view bodies in terms of magnetization instead of dipole moments.  For a material with uniform magnetization $\vb{M}$, each small volume element behaves like a dipole with moment $\vb{m} = \vb{M} \dd{v}$.
+
+Integrating over the body gives
 \begin{equation}
-    \vb{M} = \vb{M}_{\mathrm{induced}} + \vb{M}_{\mathrm{remanent}}.
+    \vb{B} = - \frac{\mu_{0}}{4\pi} \nabla_{P} \int_{V} 
+    \vb{M}(Q) \cdot \nabla_{Q} \frac{1}{r} \dd{v}.
+    \label{eq-mag}
 \end{equation}
 
-Remanent magnetization may differ in both magnitude and direction from the present-day Earth's field. When it is significant, it can produce anomalies that deviate from the induced-only assumption.  In particular:
-\begin{itemize}
-    \item anomaly maxima may be displaced from the source,
-    \item anomaly shapes may become asymmetric,
-    \item transformations such as reduction to the pole may be inaccurate.
-\end{itemize}
+While analogous to the gravitational field equation, the vector nature of magnetization with both magnitude and direction influence the magnetic field.
 
-Despite these limitations, induced magnetization is often assumed as a first-order approximation. The origin and stability of remanent magnetization will be discussed in detail in the Paleomagnetism (Chapter~\ref{ch:paleomag}).  In practice, this is why magnetic modelling and inversion are commonly expressed in terms of susceptibility rather than magnetization, even though magnetization is the quantity that directly generates the magnetic field.
+There are three equivalent ways to picture a magnetized body (Fig.~\ref{fig:magfields}): as a collection of dipoles, as magnetic poles on the surfaces where the magnetization ends, or as electric currents circulating around its edges.  All three give the same field outside the body, so we'll use whichever is most convenient.  Dipoles are best for building intuition, surface poles give the field of a dike or sill in a few lines (Section~\ref{sec:mag-rectangle}), and current loops explain why the edges of a wide body stand out.
+\begin{figure}[hbt]
+  \centering
+  \includegraphics[]{magnetics/figures/magnetic_fields.pdf}
+  \caption{Conceptual representations of magnetic fields.}
+  \label{fig:magfields}
+\end{figure}
 
+\subsection{The Total-Field Anomaly}\label{sec:mag-total-field}
 
-\section{Magnetic Properties of Rocks and Minerals}
+The equations above give the magnetic field, $\vb{B}$, of a magnetized body, but that is not what a magnetometer reports.  The magnetometers used in most surveys (Section~\ref{sec:mag-magnetometers}) measure only the \emph{magnitude} of the total field, and what we interpret is that magnitude with the Earth's main field removed.  This section connects the two.
+
+\paragraph{Definition.}  The field at the sensor is the sum of the Earth's main field, $\vb{F}$, and the field of the crustal magnetization, $\vb{B}$, after temporal variations have been removed.  The main field, $\vb{F}$, is the reference field evaluated at the time and place of the survey (Section~\ref{sec:mag-igrf-main}).  The instrument records $T=|\vb{F}+\vb{B}|$, and the \emph{total-field anomaly} is
+\begin{equation}
+    \Delta T \;=\; |\vb{F}+\vb{B}| \;-\; |\vb{F}|\,.
+    \label{eq:mag-dT-exact}
+\end{equation}
+This is a difference of magnitudes, and it is \emph{not} the magnitude of the difference $|\vb{B}|$.  A magnetometer does not measure the direction of the field, so it cannot tell us $\vb{B}$ itself.
+
+\paragraph{Linearization.}  Crustal fields are small compared with the main field, $|\vb{B}|\ll F=|\vb{F}|$, which is usually $25\,000$ to $65\,000$~nT while crustal anomalies range from a fraction of a nanotesla to a few thousand.  Squaring the total field,
+\begin{equation}
+    T^2 = F^2 + 2\,\vb{F}\cdot\vb{B} + B^2
+    \quad\Longrightarrow\quad
+    T = F\left[1 + \frac{2\,\vu{f}\cdot\vb{B}}{F} + \frac{B^2}{F^2}\right]^{1/2},
+\end{equation}
+where $\vu{f}=\vb{F}/F$.  Expanding the square root, $\sqrt{1+\epsilon}\approx 1+\epsilon/2-\epsilon^2/8$, and keeping terms through $B^2/F$,
+\begin{equation}
+    \boxed{\;\Delta T \;\approx\; \vu{f}\cdot\vb{B} \;+\; \frac{B_\perp^{\,2}}{2F}\;\approx\;\vu{f}\cdot\vb{B}\;}
+    \qquad
+    B_\perp^{\,2}=B^2-(\vu{f}\cdot\vb{B})^2 ,
+    \label{eq:mag-dT-linear}
+\end{equation}
+where $B_\perp$ is the part of the anomaly field perpendicular to $\vu{f}$.  The result has a simple geometric meaning: adding a small vector to a large one changes the length of the large vector by the component of the small vector \emph{along} it.  A component perpendicular to $\vb{F}$ only rotates the total field and changes its length at second order.  A total-field magnetometer is therefore, to first order, blind to the part of the anomaly field that is perpendicular to the Earth's field, and it measures $\vb{B}$ projected onto $\vu{f}$.
+
+\paragraph{How good is the approximation?}  The error of the projection is the second term in Equation~\ref{eq:mag-dT-linear}, which is at most $B^2/2F$ and is a fraction $B/2F$ of the anomaly.  Table~\ref{tab:mag-dT-error} gives the bound for $F=50\,000$~nT.  For anomalies of a few hundred nanotesla or less the error is about 1~nT or smaller, and the approximation is excellent.  Over very magnetic rocks, such as banded iron formations, it is not: an anomaly of $5000$~nT has an error of up to a few percent.  Figure~\ref{fig:mag-total-field} shows an example, where the exact and linearized anomalies over a dike differ by nearly 600~nT at a peak of 8000~nT.  For such cases the exact Equation~\ref{eq:mag-dT-exact} should be used in forward modelling and inversion.
+
+\paragraph{Field of the body versus total-field anomaly.}  Figure~\ref{fig:mag-total-field}b,c shows how different the two quantities look for the same source.  The anomaly field $\vb{B}$ of the dike is a vector with two components: $B_z$ is mainly a single trough and $B_x$ is a high--low pair, and the magnitude $|\vb{B}|$ has a single broad peak over the body.  None of these has the shape of $\Delta T$.  The total-field anomaly is a different combination of the two components, $\Delta T\approx f_xB_x+f_zB_z$, so it takes its shape from both.  Here the inclination is negative, as in southern Australia, so $\vu{f}$ points up as well as north: a \emph{negative} $B_z$ over the dike produces a \emph{positive} contribution to $\Delta T$, and the anomaly is an asymmetric high on the equator side of the body with its low on the pole side.  The peak of $\Delta T$ (8000~nT) is also smaller than the peak of $|\vb{B}|$ (about 9500~nT), because $\Delta T$ keeps only the projection onto $\vu{f}$.  The position of the body relative to the anomaly is not obvious from $\Delta T$ alone: the dike lies beneath the steep gradient between the high and the low, not beneath the peak.  Removing this offset is the purpose of reduction to the pole (Section~\ref{sec:mag-rtp}).
+
+\begin{table}[htb]
+    \centering
+    \caption{Largest error of the linearized total-field anomaly, $\Delta T\approx\vu{f}\cdot\vb{B}$, for a main field of $F=50\,000$~nT.  The error is at most $B^2/2F$, a fraction $B/2F$ of the anomaly.}
+    \label{tab:mag-dT-error}
+    \begin{tabular}{@{}rrr@{}}
+        \toprule
+        Anomaly field $B$ (nT) & Error bound $B^2/2F$ (nT) & Fraction $B/2F$ \\
+        \midrule
+        100    & 0.1  & 0.1\% \\
+        1\,000 & 10   & 1\% \\
+        5\,000 & 250  & 5\% \\
+        10\,000 & 1\,000 & 10\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{magnetics/figures/mag_fig_total_field.pdf}
+    \caption{The field of a body and its total-field anomaly.
+    (a)~Geometry: a vertical dike (width $w=0.5$, top at depth $z_1=1$, bottom at depth $z_2=9$ in arbitrary length units, striking east--west), magnetized by induction parallel to a main field of $F=58\,000$~nT with inclination $I=-65^\circ$, and a profile along the magnetic meridian.  The shaded band marks the dike in all panels.
+    (b)~The field of the dike alone, $\vb{B}$: its north and down components and its magnitude.  The magnetization has been scaled so that the peak anomaly is 8000~nT.
+    (c)~The total-field anomaly: linearized, $\vu{f}\cdot\vb{B}$ (solid), and exact, $|\vb{F}+\vb{B}|-|\vb{F}|$ (dashed).
+    (d)~The largest difference between the exact and linearized anomalies for the same dike as its amplitude changes, compared with the bound $B_{\max}^2/2F$, where $B_{\max}$ is the largest magnitude of $\vb{B}$.  The error grows as the square of the amplitude: about 10~nT for a peak of 1000~nT and 240~nT for 5000~nT.}
+    \label{fig:mag-total-field}
+\end{figure}
+
+\paragraph{A potential field.}  The linearized anomaly is also a potential field.  Outside the sources $\vb{B}=-\nabla V$ with $\nabla^2V=0$, so $\vu{f}\cdot\vb{B}=-\vu{f}\cdot\nabla V$ is a derivative of a harmonic function along a fixed direction, and since the derivative commutes with $\nabla^2$ it is harmonic as well.  The exact anomaly of Equation~\ref{eq:mag-dT-exact} is not harmonic, because of the square root.  This is why Fourier-domain methods such as continuation (Section~\ref{sec:grav-continuation}) and reduction to the pole can be applied to total-field data: they use the linearized anomaly.
+
+\paragraph{The Earth's field enters twice.}  For a body with induced magnetization $\vb{M}=(\chi F/\mu_0)\,\vu{f}$ (Section~\ref{sec:mag-induced}) (low susceptibility, so self-demagnetization is neglected), write the field of each volume element in terms of the dipole-field tensor,
+\begin{equation}
+    \vb{B}(\vb{r}) = \frac{\mu_0}{4\pi}\int_V \mathbf{G}(\vb{r}-\vb{r}')\,\vb{M}\,dv',
+    \qquad
+    \mathbf{G}(\vb{r}) = \frac{3\,\vu{r}\vu{r}^{\mathsf T}-\mathbf{I}}{r^3},
+\end{equation}
+which is the dipole field of the previous section for $\vb{m}=\vb{M}\,dv'$.  Projecting onto $\vu{f}$,
+\begin{equation}
+    \Delta T(\vb{r}) \;=\; \frac{\chi F}{4\pi}\int_V \vu{f}^{\mathsf T}\,\mathbf{G}(\vb{r}-\vb{r}')\,\vu{f}\;dv' .
+    \label{eq:mag-dT-induced}
+\end{equation}
+Two things follow.  First, $\Delta T$ is proportional to $F$: the same body has a larger anomaly at high latitude than near the equator.  Second, $\vu{f}$ appears \emph{twice}, once as the direction in which the body is magnetized and once as the direction in which we measure.  The anomaly of a given body is therefore a quadratic function of the direction cosines of the Earth's field, and its shape changes with inclination (Section~\ref{sec:mag-direction-effect}).  At the magnetic pole $\vu{f}$ is vertical and $\Delta T=B_z$ exactly, which is why we can start with vertical magnetization and the vertical field when we build the canonical models (Section~\ref{sec:mag-canonical}).  If the rocks also carry remanent magnetization, $\vb{M}_r$, then $\Delta T$ has the induced part above plus $\vu{f}\cdot\vb{B}[\vb{M}_r]$, in which $\vu{f}$ enters only once, as the measurement direction.
+
+\noindent{\bf Key observation.} A total-field magnetometer measures the Earth's-field component of the anomaly field.  The properties of $\Delta T$ that make magnetic interpretation harder than gravity, the dependence on direction and the high--low pairs, come from projecting a dipolar field onto a direction that is also the direction of magnetization, not from any difference in the physics of the sources.
+
+\subsection{Poisson's Equation}\label{sec:mag-poisson}
+
+Like gravity, the magnetic potential satisfies Poisson's equation.  The field has no divergence anywhere, $\div\vb{B} = 0$, and with $\vb{B} = \mu_0(\vb{H}+\vb{M})$ and $\vb{H} = -\grad V/\mu_0$ we get
+\begin{equation}
+    \laplacian V = \mu_0 \div \vb{M} ,
+\end{equation}
+which reduces to Laplace's equation outside the magnetized rock.  Notice that the source is the \emph{divergence} of the magnetization, not the magnetization itself.  Inside a uniformly magnetized body $\div\vb{M} = 0$, so the sources sit on its surfaces, where the magnetization ends.  This is the surface-pole picture we'll use for the dike and sill (Section~\ref{sec:mag-rectangle}).
+
+Under induced magnetization in a uniform Earth's field, $\div\vb{M} = (F/\mu_0)\,\vu{f}\cdot\grad\chi$, so anomalies come from changes in susceptibility measured along the direction of the Earth's field.  This is the key distinction from gravity: even when susceptibility is the only thing we model, the field depends on both geometry and the direction of the Earth's field.
+
+\section{Magnetic Properties of Rocks and Minerals}\label{sec:mag-properties}
 
 Magnetic anomalies differ from gravity anomalies in one crucial respect: the sources are not ubiquitous. Most rocks contain little magnetic material, and the magnetic response is often controlled by trace amounts of specific minerals. As a result, magnetic anomalies are highly sensitive to mineralogy and alteration rather than bulk composition.
 
-In this chapter, we will primarily assume that magnetization is induced and aligned with the Earth's magnetic field. This assumption greatly simplifies interpretation and is often reasonable, but it is not always valid. We will return to its limitations in later sections and in the Paleomagnetism chapter.
-
-\subsection{Magnetic minerals and trace-element control}
+\subsection{Magnetic minerals}
 
 The elements iron (Fe), nickel (Ni), and cobalt (Co) are magnetic, as are many of their oxides.  Iron oxides are the dominant source of magnetism, whereas Ni and Co are generally negligible because they are often orders of magnitude less abundant than Fe.  However, ores of Ni, and Co as well as in mafic and ultramafic rocks high in olivine, serpentinized peridotites, and komatiites may be sufficiently high in Ni that it contributes to the bulk magnetism, though still generally less than Fe.
 
@@ -237,7 +499,7 @@ In continental crust, magnetite and hematite are the dominant magnetic minerals.
 
 These minerals are generally in low abundance.  Hence, magnetic properties are often controlled by accessory mineral phases. A rock containing a small amount of magnetite may produce a stronger magnetic response than a rock composed primarily of weakly and non-magnetic minerals.
 
-\subsection{Magnetic behavior and susceptibility}
+\subsection{Susceptibility}\label{sec:mag-susceptibility}
 
 There is no universal mixing law for susceptibility because it depends not only on mineral proportions, but also on grain size, shape, and crystallographic orientation. As a result, susceptibility can vary by many orders of magnitude, even within a single rock type.
 
@@ -355,21 +617,18 @@ Magnetic minerals can sustain spontaneous magnetization only below a critical te
 
 Curie temperature varies significantly between minerals and within mineral series. For example, titanomagnetite shows a strong decrease in $T_C$ with increasing titanium content, consistent with Figure~\ref{fig:fetiox}.  From a magnetic perspective, heating a rock above its Curie temperature will erase any prior magnetization. Upon cooling, the rock may acquire a new magnetization depending on the magnetic field at that time.
 
-We will later return to the implications of Curie temperature at the crustal scale, where it provides a link between magnetic data and temperature structure.
+We will return to Curie temperature at the crustal scale, where it links magnetic data to temperature structure (Section~\ref{sec:mag-curie-depth}).
 
-\subsection{Induced and remanent magnetization (conceptual overview)}
+\subsection{Remanence and the K{\"o}nigsberger ratio}\label{sec:mag-induced-remanent}\label{sec:mag-remanence}
 
-There are two sources of magnetization: (1) induced magnetization is proportional to the present-day Earth's magnetic field and is controlled by susceptibility; and (2) remanent magnetization reflects a magnetic field that existed in the past and is retained by the rock.  The total magnetization of a rock can be expressed as the sum of these components,
+So far we've assumed the magnetization is induced by the present-day field (Section~\ref{sec:mag-induced}).  But many magnetic minerals can also hold a \emph{remanent} magnetization, a record of the field when the rock last cooled through its Curie temperature, which is retained as long as the rock stays below it.  The total magnetization is the sum of the two,
 \begin{equation}
     \coreeq
-    \mathbf{M} = \mathbf{M}_{\mathrm{induced}} + \mathbf{M}_{\mathrm{remanent}}.
+    \vb{M} = \vb{M}_{\mathrm{induced}} + \vb{M}_{\mathrm{remanent}} .
 \end{equation}
-
-In many magnetic surveys, it is assumed that induced magnetization dominates and is aligned with the Earth's field. This approximation simplifies interpretation and underlies many standard processing methods. However, this is not always accurate.
-
-The total magnetization of a rock is the sum of induced and remanent components. The relative importance of these is commonly expressed using the K\"onigsberger ratio,
+The relative importance of the two is commonly expressed using the K{\"o}nigsberger ratio,
 \begin{equation}
-Q = \frac{|\mathbf{M}_{\mathrm{remanent}}|}{|\mathbf{M}_{\mathrm{induced}}|}.
+    Q = \frac{|\vb{M}_{\mathrm{remanent}}|}{|\vb{M}_{\mathrm{induced}}|}.
 \end{equation}
 Typical values include:
 \begin{itemize}
@@ -379,195 +638,268 @@ Typical values include:
     \item $Q \sim 30$--40: rapidly quenched basalts (e.g., oceanic crust).
 \end{itemize}
 
-Many of these minerals can acquire a permanent magnetization that is retained so long as the temperature remains below the Curie temperature. Above $T_C$, thermal agitation destroys long-range magnetic ordering and the material becomes paramagnetic.
+For magnetic surveys, the details of how remanence is acquired matter less than its magnitude and direction.  Remanence can differ from the present-day field in both, and when $Q$ is large it can dominate the anomaly.  Then anomaly maxima are displaced from the source, the shapes become asymmetric in ways an induced model can't reproduce, and transformations such as reduction to the pole give misleading results.  This is one of the primary sources of ambiguity in magnetic interpretation, and we'll come back to it in Section~\ref{sec:mag-nonunique}.
 
-For magnetic surveys, the details of how remanent magnetization is acquired are usually less important than its magnitude and direction.  When $Q$ is large, remanent magnetization may dominate the observed anomaly and produce directions that differ significantly from the Earth's present-day field.  This is one of the primary sources of ambiguity in magnetic interpretation and will be revisited later.
+Despite this, we usually start by assuming the magnetization is induced.  In practice, that's why magnetic modelling and inversion are commonly expressed in terms of susceptibility rather than magnetization, even though magnetization is the quantity that actually generates the field.  The origin and stability of remanence are the subject of the Paleomagnetism chapter (Chapter~\ref{ch:paleomag}).
 
-The origin and stability of remanent magnetization are central topics in paleomagnetism and will be discussed in detail in the Paleomagnetics chapter (Chapter~\ref{ch:paleomag}).
+\section{Canonical Models}\label{sec:mag-canonical}
 
+The theory developed earlier in the chapter gives a complete mathematical description of the field of any magnetized body.  Interpretation, however, relies on knowing in advance what a simple body ought to look like.  Here we build that intuition by treating a magnetized body as a collection of dipoles and adding their fields, a method of \emph{superposition}.  We start with the field of one dipole, add dipoles into a line, and then add lines into a rectangle.  The rectangle has a closed-form field that contains, as limiting cases, the two most common simple models in magnetic interpretation: the vertical \emph{dike} and the horizontal \emph{sill}.
 
+\subsection{A single dipole}
 
-5. Magnetic Sources and Canonical Models
-This parallels gravity, but with a clear warning label.
-5.1 Dipoles and prisms
-- Direction matters
-- Source-anomaly offset
-- Comparison to gravity bodies
-- Mostly as-is
-5.2 Geometry vs direction
-- Why magnetics is harder to “eyeball”
-- Latitude dependence
-- Non-intuitive anomaly shapes
-- New interpretive emphasis
+Everything below is built from one element, so we start by looking at it.  Figure~\ref{fig:mag-dipole}a shows the field lines of a dipole at depth $d$, magnetized downward.  Below the dipole the lines run downward through it and above it they emerge and curve outward and back around, as for a bar magnet.  At the observation surface the vertical component is positive directly above the dipole, where the lines are vertical, and changes sign where the lines meet the surface at the \emph{magic angle} of $\theta=\cos^{-1}(1/\sqrt{3})=54.7^\circ$ from the dipole axis,
+\begin{equation}
+    B_z \;\propto\; \frac{2d^2 - x^2}{\left(x^2+d^2\right)^{5/2}}\,,
+    \qquad B_z = 0 \ \text{ at } \ |x|=\sqrt{2}\,d .
+    \label{eq:mag-dipole-profile}
+\end{equation}
+Beyond this distance the field lines return upward through the surface and $B_z$ is negative (Figure~\ref{fig:mag-dipole}b).  The negative flanks are weak, because the field falls off as $1/r^3$, but they are present for every compact source and matter when many dipoles are added.  The width of the central high, about $2\sqrt{2}\,d$ between zero crossings, depends only on the depth of the source.
 
-\section{Theory}
-
-\subsection{Monopole versus Dipole}
-
-In our discussion on gravity, we described the potential due to mass.  We only have positive masses which create gravitational fields.  The fields are always directed towards the center of mass and are radially symmetric.  As a result, the equipotential surfaces form spheres about the source.  This behavior can be described as a monopole.
-
-In magnetism, however, monopoles do not exist (at least so far as we currently know---the search goes on).  The processes which generate magnetic fields result in dipolar fields: fields that are axially symmetric (symmetric about a single axis), but vary with orientation.  An example of monopole and dipole fields are shown in Fig.~\ref{fig:poles}. So, unlike gravity, magnetics introduces an additional complexity: the direction of magnetization plays a fundamental role in determining the observed field.
-
-\begin{figure}[hbt]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[]{magnetics/figures/poles.pdf}
-    \caption{Field lines (solid) and equipotential surfaces (dashed) due to a (a) monopole and (b) dipole.}
-    \label{fig:poles}
+    \includegraphics[width=\textwidth]{magnetics/figures/mag_fig_dipole.pdf}
+    \caption{A single vertically magnetized dipole at depth $d$.
+    (a)~Field lines (arrows give the direction of $\vb{B}$).  The dashed lines mark the cone of half-angle $54.7^\circ$ about the dipole axis that separates the region where $B_z>0$ at the surface (shaded red) from the region where $B_z<0$.
+    (b)~The vertical component along the surface, normalized to its peak.  Red is positive and blue is negative, and the zero crossings are at $|x|=\sqrt{2}\,d$ (Equation~\ref{eq:mag-dipole-profile}).}
+    \label{fig:mag-dipole}
 \end{figure}
 
-This distinction is fundamental for interpretation. In gravity, anomaly shapes are largely controlled by geometry. In magnetics, the dipolar nature of the field introduces an additional dependence on direction, which makes anomaly shapes more complex and less intuitive.
+\subsection{A line of dipoles}\label{sec:mag-line-dipole}
 
-\subsection{Dipolar Field}
+Many geological bodies (dikes, sills, faulted blocks, and the edges of basins) are much longer in one direction, the strike, than they are wide or deep, and the field across them does not vary along strike.  Such bodies are \emph{two-dimensional}.  The element from which we build them is a line of dipoles along the strike direction $y$, and its field follows from the field of a point pole in three steps.
 
-\subsubsection{Magnetic Potential}
+\paragraph{Step 1: a line of poles.}  A point pole of strength $p$ produces the field $\vb{B}=(\mu_0 p/4\pi)\,\hat{\vb{r}}/r^2$.  Distribute poles along the $y$-axis with strength $\lambda$ per unit length.  At a perpendicular distance $\rho$ from the line, the $y$-components cancel in pairs, and the component along $\rho$ is
+\begin{equation}
+    B_\rho = \frac{\mu_0\lambda}{4\pi}\int_{-\infty}^{\infty}\frac{\rho\,dy}{(\rho^2+y^2)^{3/2}}
+    = \frac{\mu_0\lambda}{4\pi}\cdot\frac{2}{\rho}
+    = \frac{\mu_0\lambda}{2\pi\rho}\,,
+    \label{eq:mag-line-pole}
+\end{equation}
+where we used $\int_{-\infty}^{\infty}dy\,(\rho^2+y^2)^{-3/2}=2/\rho^2$.  The field of a line pole falls off as $1/\rho$, compared with $1/r^2$ for a point pole, because there is more source nearby.
 
-There are multiple ways to derive the field due to a dipole. One involves modeling two current loops, and while more technically accurate, it is more cumbersome. A simpler conceptual approach is to consider two monopoles of equal and opposite sign separated by a small distance. Although magnetic monopoles are a useful conceptual tool, the fundamental source of magnetic fields is the dipole. A dipole may be viewed as two equal and opposite poles separated by a small distance (Figure~\ref{fig:dipole}), or equivalently as a small current loop.
+\paragraph{Step 2: a line of dipoles.}  A dipole is a positive pole and a negative pole a small distance $\boldsymbol{\delta}$ apart, with moment (per unit length of the line) $\vb{m}=\lambda\boldsymbol{\delta}$.  Taking the difference of the line-pole field in Equation~\ref{eq:mag-line-pole} for the two poles, which is a derivative along $\boldsymbol{\delta}$,
+\begin{equation}
+    \vb{B}(\boldsymbol{\rho}) = -\frac{\mu_0}{2\pi}\,(\vb{m}\cdot\nabla)\frac{\boldsymbol{\rho}}{\rho^{2}}
+    = \frac{\mu_0}{2\pi}\,\frac{2(\vb{m}\cdot\hat{\boldsymbol{\rho}})\hat{\boldsymbol{\rho}}-\vb{m}}{\rho^{2}}\,,
+    \label{eq:mag-line-dipole}
+\end{equation}
+where we used $(\vb{m}\cdot\nabla)(\boldsymbol{\rho}/\rho^2)=\vb{m}/\rho^2-2(\vb{m}\cdot\boldsymbol{\rho})\boldsymbol{\rho}/\rho^4$.  Compare with the point dipole, $\vb{B}=(\mu_0/4\pi)\,[\,3(\vb{m}\cdot\hat{\vb{r}})\hat{\vb{r}}-\vb{m}\,]/r^3$: the structure is the same, with the factor 3 replaced by 2 and the power $r^{-3}$ by $\rho^{-2}$.
 
-Using superposition,
-\begin{equation*}
-    V(P) = V_1(P) + V_2(P),
-\end{equation*}
-we examine two monopoles of opposite sign and separated by a small distance, $\Delta z$ (Fig.~\ref{fig:dipole}),
-\begin{equation*}
-    V(P) = -[V_1(P + \Delta z) - V_1(P)] .
-\end{equation*}
+\paragraph{Step 3: components.}  Put the dipole at depth $z$ below the origin and let the observer be at $(x,0)$, so that $\boldsymbol{\rho}=(x,-z)$ points from the source to the observer.  For a dipole magnetized downward, $\vb{m}=(0,m)$, Equation~\ref{eq:mag-line-dipole} gives
+\begin{equation}
+    B_z=\frac{\mu_0 m}{2\pi}\,\frac{z^2-x^2}{(x^2+z^2)^2}\,,
+    \qquad
+    B_x=-\frac{\mu_0 m}{2\pi}\,\frac{2xz}{(x^2+z^2)^2}\,.
+    \label{eq:mag-line-dipole-components}
+\end{equation}
+The vertical component is positive directly above the source and changes sign at $|x|=z$, which is a $45^\circ$ cone in two dimensions compared with $54.7^\circ$ in three, and the profile decays as $1/x^2$ instead of $1/x^3$.  The 2-D dipole is therefore a broader and slower-decaying anomaly than the 3-D dipole of Figure~\ref{fig:mag-dipole} for the same depth, a difference that matters when a 2-D model is applied to a body of finite strike length.
 
-\begin{figure}[hbt]
+Equation~\ref{eq:mag-line-dipole} is the building block for everything below.  A body that is uniformly magnetized and long in the strike direction is a continuous distribution of line dipoles, and its field is the integral of Equation~\ref{eq:mag-line-dipole} over the cross-section.  For a rectangle, this integral can be done in closed form.
+
+\subsection{A rectangular body: the dike and the sill}\label{sec:mag-rectangle}
+
+Consider a body of rectangular cross-section, infinite along strike, with sides at $x=\pm w/2$ and with its top and bottom at depths $z_1$ and $z_2=z_1+h$ (Figure~\ref{fig:mag-rect-angles}a).  It is uniformly magnetized with $\vb{M}=(M_x,M_z)$, where the component along strike has no effect in two dimensions and is omitted.  A tall, narrow body ($h\gg w$) is a \emph{dike}, and a wide, thin body ($w\gg h$) is a \emph{sill} or sheet.  Rather than integrating Equation~\ref{eq:mag-line-dipole} over the area, we use the equivalent description of a uniformly magnetized body as a distribution of poles, because magnetic charge appears only where the magnetization ends: the interior has $\nabla\cdot\vb{M}=0$ and carries none, and the boundary carries a surface pole density $\sigma=\vb{M}\cdot\hat{\vb{n}}$, with $\hat{\vb{n}}$ the outward normal.
+
+\paragraph{Vertical magnetization.}  Take $\vb{M}=(0,M)$ downward.  The top face has $\hat{\vb{n}}$ pointing up, so $\sigma=-M$, the bottom face has $\sigma=+M$, and the sides have none.  A strip of poles at depth $z$ is a set of line poles, each contributing the field of Equation~\ref{eq:mag-line-pole}.  With the vector from a source at $(x',z)$ to the observer at $(x,0)$ equal to $(x-x',\,-z)$,
+\begin{equation}
+    B_z^{\rm face} = -\frac{\mu_0\sigma}{2\pi}\int_{-w/2}^{w/2}\frac{z\,dx'}{(x-x')^2+z^2},
+    \qquad
+    B_x^{\rm face} = \frac{\mu_0\sigma}{2\pi}\int_{-w/2}^{w/2}\frac{(x-x')\,dx'}{(x-x')^2+z^2}.
+\end{equation}
+With $u=(x-x')/z$ the first integral is $\int du/(1+u^2)$, an arctangent, and the second is $\tfrac{1}{2}\ln$ of a ratio of squared distances.  Define the angle that a face at depth $z$ subtends at the observer, and the corner distances,
+\begin{equation}
+    \theta(z)=\arctan\frac{x+w/2}{z}-\arctan\frac{x-w/2}{z}\,,
+    \qquad
+    r_{ij}^2=\left(x-x_i\right)^2+z_j^2\,,
+    \quad x_{1,2}=\mp\frac{w}{2}\,.
+\end{equation}
+Then each face gives $B_z^{\rm face}=-(\mu_0\sigma/2\pi)\,\theta(z)$ and $B_x^{\rm face}=(\mu_0\sigma/2\pi)\ln(r_{1j}/r_{2j})$.  Adding the top face ($\sigma=-M$, $z=z_1$) and bottom face ($\sigma=+M$, $z=z_2$),
+\begin{equation}
+    \boxed{\;
+    B_z=\frac{\mu_0 M}{2\pi}\,\Delta\theta\,,\quad
+    B_x=\frac{\mu_0 M}{2\pi}\,\ell\,,\qquad
+    \Delta\theta=\theta(z_1)-\theta(z_2)\,,\quad
+    \ell=\ln\frac{r_{12}\,r_{21}}{r_{11}\,r_{22}}\;}
+    \label{eq:mag-rect-vertical}
+\end{equation}
+
+\paragraph{Horizontal magnetization.}  For $\vb{M}=(M,0)$ the poles are on the side faces ($\sigma=\pm M$ at $x=x_{2,1}$), and the same integrals, now along the faces, give
+\begin{equation}
+    B_z=\frac{\mu_0 M}{2\pi}\,\ell\,,\qquad
+    B_x=-\frac{\mu_0 M}{2\pi}\,\Delta\theta\,.
+    \label{eq:mag-rect-horizontal}
+\end{equation}
+The same two functions appear.  Because the equations are linear, a general magnetization is the sum of the two, which can be written compactly as
+\begin{equation}
+    B_z=\frac{\mu_0}{2\pi}\left(M_z\,\Delta\theta+M_x\,\ell\right),
+    \qquad
+    B_x=\frac{\mu_0}{2\pi}\left(M_z\,\ell-M_x\,\Delta\theta\right).
+    \label{eq:mag-rect-general}
+\end{equation}
+The entire anomaly of a rectangular body is built from only two functions: $\Delta\theta$, a difference of two angles, and $\ell$, the logarithm of a ratio of four corner distances.  The fact that the cross term $B_z(M_x)$ equals $B_x(M_z)$, and that $B_x(M_x)=-B_z(M_z)$, is the symmetry of the dipole field (the tensor in Equation~\ref{eq:mag-line-dipole} is symmetric and traceless).
+
+\begin{figure}[htbp]
     \centering
-    \includegraphics[]{magnetics/figures/two_poles.pdf}
-    \caption{Two monopoles of opposite sign in proximity result in a dipolar field. After \citet{Blakely1995}.}
-    \label{fig:dipole}
+    \includegraphics[width=\textwidth]{magnetics/figures/mag_fig_rect_angles.pdf}
+    \caption{The vertical field of a rectangular body magnetized downward.
+    (a)~Cross-section ($w=4$, $z_1=1$, $z_2=2.5$).  The poles on the top face (negative) and bottom face (positive) produce fields at the observer set by the angles $\theta_1$ and $\theta_2$ that the faces subtend there.
+    (b)~$B_z\propto\theta_1-\theta_2$ (solid) as the observer moves along the surface.  The two dashed curves are the contributions of the top and bottom faces.  The difference is positive over the body and negative beyond its edges, where the bottom face subtends nearly as large an angle as the top.}
+    \label{fig:mag-rect-angles}
 \end{figure}
 
-Taking the limit as the separation becomes small,
-\begin{equation*}
-    V(P) = - \Delta z \dv{V_1(P)}{z}.
-\end{equation*}
+\paragraph{Reading the result geometrically.}  Equation~\ref{eq:mag-rect-vertical} says that \emph{$B_z$ is the difference between the angles subtended by the top and bottom faces}, and this accounts for nearly everything about the shape (Figure~\ref{fig:mag-rect-angles}b).  Directly above the center, the top face subtends the largest angle and the deeper bottom face a smaller one, so $B_z>0$.  Far from the body both faces subtend small angles that are nearly equal, so the difference is small and negative: the field is that of a dipole, a positive pole at the bottom and a negative pole at the top that nearly cancel.  The difference vanishes at the zero crossings, where the two angles are equal.
 
-Using the magnetic potential of a monopole,
-\begin{align}
-    U(P) &= G \frac{m}{r} \quad \text{(gravity)} \\
-    V_1(P) &= \frac{\mu_0}{4 \pi} \frac{q}{r} \quad \text{(magnetics)},
-\end{align}
-we obtain
-\begin{equation*}
-    V(P) = - \frac{\mu_0}{4 \pi} q \Delta z \dv{}{z} \frac{1}{r}.
-\end{equation*}
+The limits are instructive (Figure~\ref{fig:mag-dikesill}):
+\begin{itemize}
+    \item \emph{Dike} ($h\to\infty$, $z_2\to\infty$).  The bottom face subtends no angle, $\theta(z_2)\to0$, and $B_z$ is the angle subtended by the top face alone: a single pole.  For a narrow dike $\theta(z_1)\approx w z_1/(x^2+z_1^2)$, a symmetric peak of width $\sim z_1$ and a peak amplitude proportional to $w/z_1$.  The anomaly says little about how deep the dike extends, as long as it is deeper than a few times $z_1$.
+    \item \emph{Sill} ($h\ll w$).  Both faces subtend almost the same angle, and the difference is proportional to the thickness, $\Delta\theta\approx-h\,\partial\theta/\partial z$, so that
+    \begin{equation}
+        B_z\approx\frac{\mu_0 M h}{2\pi}\left[\frac{x+w/2}{(x+w/2)^2+z_1^2}-\frac{x-w/2}{(x-w/2)^2+z_1^2}\right],
+        \label{eq:mag-sill}
+    \end{equation}
+    the field of a strip of line dipoles (Section~\ref{sec:mag-line-dipole}), with a moment per unit width of $Mh$.  The amplitude is proportional to the thickness, so thin sills are weak, and the peaks of this anomaly are at the edges.
+    \item \emph{Block} ($h\sim w$).  Intermediate between the two, with a single large peak because both sets of edges are within $\sim z_1$ of the observer.
+\end{itemize}
+For the horizontal component, the sill has a $B_x$ that is nearly zero over the center and has opposite-sign extrema at the two edges, because it is the sum of the two edge terms, and the dike has a steep antisymmetric profile with its zero crossing over the dike, a useful location diagnostic.
 
-Generalizing to arbitrary orientation,
-\begin{equation*}
-    V(P) = - \frac{\mu_0}{4 \pi} q \dd{\vb{s}} \cdot \grad \frac{1}{r}.
-\end{equation*}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{magnetics/figures/mag_fig_dikesill.pdf}
+    \caption{Anomalies of three rectangular bodies, magnetized downward, from Equation~\ref{eq:mag-rect-vertical} (units of $\mu_0M/2\pi$; all with top at $z_1=1$).
+    (a)~A dike ($w=0.5$, $z_2=9$): a single narrow peak in $B_z$ and a steep antisymmetric $B_x$ whose zero crossing is over the body.
+    (b)~A block ($w=2$, $z_2=3$): the largest amplitude, from nearby faces.
+    (c)~A sill ($w=8$, $z_2=1.5$): $B_z$ has a plateau with peaks at the edges, and $B_x$ has opposite extrema at the edges.  The vertical scales are shared across each row.}
+    \label{fig:mag-dikesill}
+\end{figure}
 
-Defining the dipole moment,
-\begin{equation}
-    \vb{m} = q \dd{\vb{s}},
-\end{equation}
-gives
-\begin{equation}
-    V(P) = -\frac{\mu_0}{4 \pi} \vb{m} \cdot \grad \frac{1}{r}.
-\end{equation}
+\subsection{Superposition: narrow and wide bodies}
 
-\subsubsection{Magnetic Field}
+Equation~\ref{eq:mag-rect-vertical} is exact, but it does not show how neighboring dipoles add or cancel.  The dipole picture does.  Return to a body of vertically magnetized line dipoles of width $w$ (the thin limit above) and ask what each dipole contributes at a given observation point.  The profile of Figure~\ref{fig:mag-dipole}b, now for line dipoles, is the contribution of one dipole as a function of its horizontal offset from the observer: positive within $|x'-x|<z_1$ and a weak, slowly decaying negative tail beyond.  The anomaly is the sum of these contributions, Figure~\ref{fig:mag-contrib}.
 
-The magnetic field is obtained from the potential,
-\begin{equation}
-    \vb{B} = - \grad V.
-\end{equation}
+\subsubsection{A narrow body}
 
-Applying the vector identity yields
-\begin{equation}
-    \vb{B}(r,\theta) = \frac{\mu_0}{4 \pi} \frac{m}{r^3}
-    [3(\hat{\vb{m}} \cdot \hat{\vb{r}})\hat{\vb{r}} - \hat{\vb{m}}].
-\end{equation}
+If the width is small compared with the depth, all dipoles are within the positive part of each other's field, and they add in phase.  The body acts as one dipole, and the anomaly is that of Figure~\ref{fig:mag-dipole}b: symmetric, with a single peak and weak negative flanks.  The left column of Figure~\ref{fig:mag-superposition} shows the field lines of such a strip with $w=0.5d$.
 
-This expression highlights two important features:
+\subsubsection{A wide body}
+
+As the width increases, the dipoles at the two ends are no longer in the positive region of those at the center.  Figure~\ref{fig:mag-superposition}b shows the field lines of a strip with $w=5d$.  Over the interior the lines are nearly vertical and parallel, because the fields of neighboring dipoles reinforce one another, while outside the body the lines loop around the ends as around the poles of a long magnet.  A thin, uniformly magnetized sheet is equivalent to a loop of current around its perimeter, so its field is that of its edges, and that is why the edges stand out in the anomaly.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{magnetics/figures/mag_fig_superposition.pdf}
+    \caption{A strip of vertically magnetized line dipoles at depth $d$ for increasing width $w$.
+    Field lines of (a)~a narrow body ($w=0.5d$) and (b)~a wide body ($w=5d$); solid and dashed contours distinguish the two directions of circulation of the field.  The body is the thick bar, with its dipoles shown as arrows.
+    (c)~The vertical component at the surface for $w/d=0.5$, 1, 2, 5, and 10.  As the body widens the central peak first broadens and increases, then splits into two peaks near the edges, with a plateau between them and negative flanks outside.  The amplitudes are on the same scale.}
+    \label{fig:mag-superposition}
+\end{figure}
+
+To see this in detail, we examine the contributions of the individual dipoles to $B_z$ at three observation points (Figure~\ref{fig:mag-contrib}).  Each curve is the profile of one dipole, reflected about the observer, read as a function of the position of the source dipole.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{magnetics/figures/mag_fig_contrib.pdf}
+    \caption{Contribution of each dipole in a wide strip ($w=5d$) to $B_z$ at three observation points (dotted lines): (a)~above the center, (b)~near the edge, and (c)~beyond the edge.  Red is a positive contribution and blue is negative.  The net value is the area under the curve, in units where a dipole directly beneath the observer contributes 1 at its peak.  The net field is $0.69$ over the center and $0.73$ near the edge, but $-0.31$ beyond the edge.}
+    \label{fig:mag-contrib}
+\end{figure}
+
+\paragraph{Observation above the center}
 
 \begin{itemize}
-    \item The field decays as $1/r^3$, more rapidly than gravity ($1/r^2$).
-    \item The field depends explicitly on the orientation of the dipole.
+    \item The dipole directly beneath the observer makes the largest positive contribution.
+    \item Dipoles within about $d$ also contribute positively, but less, because their fields reach the observer at an angle.
+    \item More distant dipoles contribute negatively, because their lines come back up through the surface (the blue tails in Figure~\ref{fig:mag-contrib}a, from both sides).
 \end{itemize}
 
-The second point is particularly important: unlike gravity, the direction of the source affects the shape of the observed anomaly.
+The center is therefore high but is partly cancelled by negative contributions from \emph{both} sides.
 
-\subsection{From Dipoles to Magnetized Bodies}
-
-Magnetized geologic bodies, while more complex in geometry, can be viewed as a collection of dipoles.  Taking an approach similar to gravity where we reformulated the equations to use density instead of mass, we will view bodies in terms of magnetization instead of dipole moments.  For a material with uniform magnetization $\vb{M}$, each small volume element behaves like a dipole with moment $\vb{m} = \vb{M} \dd{v}$.
-
-Integrating over the body gives
-\begin{equation}
-    \vb{B} = - \frac{\mu_{0}}{4\pi} \nabla_{P} \int_{V} 
-    \vb{M}(Q) \cdot \nabla_{Q} \frac{1}{r} \dd{v}.
-    \label{eq-mag}
-\end{equation}
-
-While analogous to the gravitational field equation, the vector nature of magnetization with both magnitude and direction influence the magnetic field.
-
-\subsection{Constitutive Relationship and Poisson Analogy}
-
-In the induced magnetization approximation,
-\begin{equation}
-    \vb{M} = \chi \vb{H}.
-\end{equation}
-
-Substituting this into Equation~\ref{eq-mag} shows that the magnetic field is controlled by the spatial distribution of susceptibility, much like density in gravity.
-
-The magnetic potential satisfies a Poisson-type equation,
-\begin{equation}
-    \laplacian V = \div \vb{M}.
-\end{equation}
-
-Under induced magnetization,
-\begin{equation}
-    \laplacian V = \div (\chi \vb{H}),
-\end{equation}
-which demonstrates that magnetic anomalies arise from spatial variations in susceptibility and from the direction of the inducing field.
-
-This is a key distinction from gravity: even when susceptibility is the parameter being modeled, the resulting field depends on both geometry and field direction.
-
-\subsection{Conceptual Representations of Magnetic Fields}
-
-There are three equivalent conceptual models:
-
-\begin{enumerate}
-    \item Magnetic poles
-    \item Current loops
-    \item Uniformly magnetized bodies
-\end{enumerate}
-
-\begin{figure}[hbt]
-  \centering
-  \includegraphics[]{magnetics/figures/magnetic_fields.pdf}
-  \caption{Conceptual representations of magnetic fields.}
-  \label{fig:magfields}
-\end{figure}
-
-These representations all produce equivalent dipole fields and are used interchangeably.
-
-\subsection{Geometry versus Direction}
-
-In gravity, anomaly shapes are largely controlled by source geometry. In magnetics, both geometry and direction matter.  And while all magnetic models reduce to dipoles at sufficient distance, the observable anomalies differ strongly from gravity.
-
-As shown in Fig.~\ref{fig:monodi},
-\begin{figure}[hbt]
-  \centerline{
-    \includegraphics[]{magnetics/figures/monodipole.pdf}
-  }
-  \caption{Dipole versus monopole responses.}
-  \label{fig:monodi}
-\end{figure}
+\paragraph{Observation near the edge}
 
 \begin{itemize}
-    \item Magnetic anomalies are typically asymmetric.
-    \item The anomaly peak is often offset from the source.
-    \item The anomaly shape depends on the direction of the Earth's field (i.e., latitude).
+    \item The positive peak of the nearby dipoles is the same as at the center.
+    \item On the outer side there are no dipoles, so there is no negative tail on that side.
+    \item The inner tail is still present, but the net is larger than at the center.
 \end{itemize}
 
-This directional dependence makes magnetic anomalies significantly more difficult to interpret by inspection than gravity anomalies.
+The anomaly is therefore largest near the edges, not at the center, where there are two negative tails.  For $w\gg d$ the maximum is inside the edge, by about the depth $d$ (Figure~\ref{fig:mag-superposition}c).
+
+\paragraph{Observation beyond the edge}
+
+\begin{itemize}
+    \item Every dipole lies on one side of the observer.
+    \item Each contributes a negative value, and none makes the positive contribution of a dipole directly below.
+    \item The net is negative (Figure~\ref{fig:mag-contrib}c), and approaches zero from below with distance, as $1/x^2$ for this 2-D body.
+\end{itemize}
+
+The anomaly is mirrored on both sides of the body, giving two peaks near the edges, a lower plateau over the center, negative flanks outside, and decay to zero far away.
+
+\subsection{Depth extent: from a dipole to a pole}
+
+The dike and the sill differ in how much of the body is deep.  Here we isolate depth extent with the simplest three-dimensional body, a vertical rod, because the same ideas apply and the result is a one-line formula.  A vertical rod of vertically magnetized material is a stack of dipoles, and stacking dipoles end to end cancels all of the internal poles except the two at the ends (Figure~\ref{fig:mag-depth}a).  The field of the rod is that of a positive pole at its top, at depth $z_1$, and a negative pole at its bottom, at depth $z_2$:
+\begin{equation}
+    B_z \;\propto\; \frac{z_1}{\left(x^2+z_1^2\right)^{3/2}} \;-\; \frac{z_2}{\left(x^2+z_2^2\right)^{3/2}}\,.
+    \label{eq:mag-rod}
+\end{equation}
+For a short rod, $L=z_2-z_1\ll z_1$, the two poles are close together and the field is that of a dipole.  For a long rod the bottom pole is far from the observer, its field is negligible, and the body behaves as a \emph{single pole} at the top of the rod.  Figure~\ref{fig:mag-depth}b shows this progression.  The anomaly is largest for a long body, approaches a limiting amplitude and shape, and has no negative flanks, because there is no nearby negative pole.  The peak amplitude relative to a single pole is $1-1/(1+L/d)^2$ for a rod with its top at depth $d$, which increases as $2L/d$ for short rods and saturates at the single-pole value once $L\geq 4d$ (Figure~\ref{fig:mag-depth}c).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{magnetics/figures/mag_fig_depth.pdf}
+    \caption{A vertically magnetized rod with its top at depth $d$ and length $L$.
+    (a)~Rods of four lengths, with the positive (top) and negative (bottom) poles.
+    (b)~The vertical component at the surface, relative to the peak of a single pole at depth $d$.  As $L/d$ increases the profile changes from that of a dipole (Figure~\ref{fig:mag-dipole}b) to that of a single pole, with no negative flanks.
+    (c)~The peak amplitude against $L/d$ (solid) compared with the dipole approximation $2L/d$ (dashed) and the single-pole limit (dotted).}
+    \label{fig:mag-depth}
+\end{figure}
+
+
+\subsection{Summary: width and depth effects}
+
+\begin{itemize}
+    \item A body that is narrow and short, compared with its depth, acts as a single \emph{dipole}: a symmetric peak with weak negative flanks.
+    \item Increasing the \emph{depth extent} makes a body act like a \emph{single pole} at its top: the anomaly grows to a limiting amplitude, and the negative flanks disappear.  For the 2-D rectangle this is the dike limit, where only the angle subtended by the top face remains.
+    \item Increasing the \emph{lateral extent} broadens the anomaly and moves the maxima toward the edges, with a lower plateau over the center and negative flanks outside.
+    \item The field at any point is the sum of competing positive and negative contributions, with the sign set by the direction from each source to the observer.  For a rectangle the sum is a difference of the angles subtended by its top and bottom faces.
+\end{itemize}
+
+These effects follow from the dipolar nature of the sources: nearby parts of a body add to the field and more distant parts subtract from it, so that only the ends and edges of a uniformly magnetized body are visible.
+
+\subsection{Effect of magnetization direction}\label{sec:mag-direction-effect}
+
+The examples above assumed vertical magnetization.  If the magnetization is not vertical, the geometry of Figure~\ref{fig:mag-dipole}a is rotated, and the contributions of the different parts of a body change with it.  A magnetometer measures the component of the field along the Earth's field direction, so the quantity observed is the total-field anomaly $\Delta T\approx\vb{B}\cdot\vu{f}$, with $\vu{f}=(f_x,f_z)=(\cos I\cos A,\ \sin I)$, where $I$ is the inclination and $A$ is the angle between the profile and magnetic north.  For induced magnetization, $\vb{M}=M\vu{f}$, and Equation~\ref{eq:mag-rect-general} gives
+\begin{equation}
+    \Delta T=\frac{\mu_0 M}{2\pi}\Big[\,2f_xf_z\;\ell\;-\;\left(f_x^2-f_z^2\right)\Delta\theta\,\Big].
+    \label{eq:mag-rect-dT}
+\end{equation}
+For a profile along the magnetic meridian ($A=0$) this is $\Delta T=(\mu_0M/2\pi)\,[\,\sin2I\,\ell-\cos2I\,\Delta\theta\,]$.  This is the key to the effect of inclination, because the two functions have opposite symmetry: $\Delta\theta$ is an even function of $x$ (a symmetric peak or trough) and $\ell$ is odd (an antisymmetric high--low pair).  The anomaly of any rectangular body at any inclination is therefore a blend of the same two shapes, weighted by $-\cos 2I$ and $\sin 2I$:
+\begin{itemize}
+    \item At the magnetic pole ($I=90^\circ$) the weights are $(+1,\,0)$: the symmetric anomaly of Figures~\ref{fig:mag-rect-angles} and~\ref{fig:mag-dikesill}.
+    \item At the magnetic equator ($I=0^\circ$) the weights are $(-1,\,0)$: the \emph{same} shape inverted, a low over the body with positive flanks, provided the profile is along the meridian.
+    \item At $I=\pm45^\circ$ the weights are $(0,\,\pm1)$: the anomaly is purely antisymmetric, and its zero crossing is over the body, not its high.
+    \item At other inclinations the anomaly is a mixture, and it is asymmetric.  The maximum is displaced from the center of the body, so the position of a peak is not the position of the source.
+\end{itemize}
+Figure~\ref{fig:mag-dikesill-dir} shows this for the dike and the sill.  The sill is the more complicated, since at an intermediate inclination the two edge anomalies have opposite signs, so that the body has a high at one edge and a low at the other, a pair that can be mistaken for two separate sources.  Figure~\ref{fig:mag-direction} shows the same blending for a single line dipole.  If the profile is not along the meridian, the same equation applies with $f_x=\cos I\cos A$, which is equivalent to a smaller, \emph{apparent} inclination, $\tan I'=\tan I/\cos A$ (with the amplitude reduced by the factor $f_x^2+f_z^2$), so that profiles crossing structures at oblique azimuths have the anomaly shape of a lower latitude.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{magnetics/figures/mag_fig_dikesill_dir.pdf}
+    \caption{Total-field anomaly of (a)~a dike ($w=0.5$, $z_1=1$, $z_2=9$) and (b)~a sill ($w=8$, $z_1=1$, $z_2=1.5$) magnetized parallel to the Earth's field, from Equation~\ref{eq:mag-rect-dT}, for $I=90^\circ$, $60^\circ$, $30^\circ$, and $0^\circ$ along the magnetic meridian (shading is the body).  Over the dike, the symmetric peak at the pole is inverted at the equator, and the intermediate inclinations are asymmetric.  Over the sill, the plateau with edge peaks becomes a high at one edge and a low at the other.}
+    \label{fig:mag-dikesill-dir}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{magnetics/figures/mag_fig_direction.pdf}
+    \caption{Total-field anomaly of one line dipole at depth $d$ magnetized parallel to the Earth's field, for inclinations $I=90^\circ$, $60^\circ$, $30^\circ$, and $0^\circ$ along the magnetic meridian.  The inset in each panel shows the direction of the field and magnetization.  The anomaly is symmetric with negative flanks at the pole ($I=90^\circ$), a symmetric trough with positive flanks at the equator ($I=0^\circ$), and asymmetric at intermediate inclinations, with the low shifted toward the pole in the northern hemisphere.}
+    \label{fig:mag-direction}
+\end{figure}
+
+For extended bodies the same blending changes which edge is enhanced, so that the anomalies of the two edges are unequal.  We return to this in the discussion of reduction to the pole, which is the operation of undoing the weights in Equation~\ref{eq:mag-rect-dT}.
 
 \emph{Key point:} Magnetic anomalies are controlled by both the geometry of the source and the direction of magnetization. This dual dependence is the primary reason magnetics is less intuitive than gravity.
 
 \ntextbox{Practical perspective}{
+    \label{box:mag_adv}
     Magnetics is often described as more complex than gravity because magnetization is a vector quantity and anomaly shapes depend on direction. However, this does not necessarily make magnetic modelling more difficult.
 
     In practice, magnetized bodies are represented using simple geometric elements (e.g., prisms), and their fields are computed by superposition, just as in gravity. Once the direction of magnetization is specified or approximated (for example, using reduction to the pole), magnetic modelling becomes comparable in complexity to gravity modelling.
@@ -577,9 +909,195 @@ This directional dependence makes magnetic anomalies significantly more difficul
         \item Magnetic anomalies are largely confined to the crust because most mantle temperatures exceed the Curie temperature.
         \item Magnetic fields decay more rapidly with distance ($B \propto 1/r^3$) than gravitational fields ($g \propto 1/r^2$), producing sharper anomalies for the same source.
     \end{itemize}
-}{core}\label{box:mag_adv}
+}{core}
 
-\subsection{Magnetic Field of a Rectangular Prism}
+\subsection{Non-uniqueness}\label{sec:mag-nonunique}
+
+All potential field methods are inherently non-unique: many different subsurface models can produce the same observed field. However, magnetics departs from gravity in a fundamental way, as ambiguity arises not only from source geometry, but also from the direction and nature of magnetization.
+
+In gravity, anomalies are controlled primarily by the geometry of density contrasts. In magnetics, the situation is more complex because magnetization is a vector quantity. A single body may produce very different anomalies depending on the direction of magnetization, leading to asymmetry in anomaly shapes and offsets between anomaly maxima and the true source location (Figure~\ref{fig:mag-dikesill-dir}); a single sill can even look like two separate sources. Consequently, different combinations of geometry and magnetization direction can yield similar observed fields, making interpretation by inspection significantly more difficult than in gravity.
+
+A further source of ambiguity arises from the distinction between induced and remanent magnetization. In many applications, it is assumed that magnetization is induced and aligned with the present-day Earth's magnetic field. While this assumption simplifies interpretation, it is not always valid. When remanent magnetization is present and significant, the direction of the total magnetization vector may differ substantially from that of the Earth's field. This can result in anomaly shapes that are inconsistent with induced-only models and can cause transformations such as reduction to the pole to fail or produce misleading results. Because remanent magnetization is often poorly constrained, it is difficult to separate its effects from those of geometry.
+
+Magnetic data are frequently interpreted in terms of susceptibility, particularly under the assumption of induced magnetization. However, the observed field is produced by the total magnetization, not susceptibility alone. This introduces another level of ambiguity. A strong anomaly may reflect high susceptibility, strong remanent magnetization, or some combination of both. Similarly, rocks with low susceptibility may still generate significant anomalies if remanence is large. In practice, different combinations of susceptibility and remanent magnetization can give rise to similar magnetic fields, complicating attempts to infer material properties directly from the data.
+
+Taken together, these factors mean that ambiguity in magnetics arises from both geometry and magnetization. In practice, this requires a more cautious approach to interpretation than in gravity. Multiple models should be considered, underlying assumptions about magnetization should be stated explicitly, and additional constraints—such as geological information, petrophysical measurements, or other geophysical data—are often necessary to reduce uncertainty. Despite these challenges, magnetics remains a powerful tool, particularly because of its sensitivity to small amounts of magnetic minerals. With appropriate assumptions and supporting information, it can provide high-resolution insight into the distribution and history of magnetized materials in the crust.
+
+\section{Magnetic Corrections}\label{sec:mag-corrections}\label{sec:mag-magnetometers}
+
+Magnetic data need fewer corrections than gravity, which makes data reduction a good deal simpler.  Most surveys use alkali-vapor (optically pumped) or proton-precession magnetometers, hand-held or mounted on a car, aircraft, or ship.  Both record only the magnitude of the total field, $T = |\vb{F}+\vb{B}|$, not its direction (Section~\ref{sec:mag-total-field}).  Fluxgate magnetometers, used in sets of three, record the vector field and are common on aircraft, ships, satellites, and base stations.
+
+What a magnetometer records is dominated by the Earth's main field, generated in the core, which varies smoothly in space and time.  Superimposed on it are external fields from the ionosphere and magnetosphere, which vary on timescales of minutes to days, and the much smaller fields of magnetized rocks in the crust, which are what we are after.  Following the gravity decomposition, we can think of the measurement as
+\begin{eqnarray*}
+    \mbox{observed total field}
+    & = & \mbox{ main (core) field (IGRF)} \\
+    & & + \mbox{ external, time-varying fields (diurnal and storms)} \\
+    & & + \mbox{ field of crustal magnetization (`geology')} .
+\end{eqnarray*}
+The corrections remove the first two, and as in gravity, each one assumes something about what Earth is like: that the core field is smooth at the scale of the survey, and that external fields are the same at the base station as at the survey.
+
+\subsection{Temporal variations}
+
+The Earth's magnetic field is warped by the solar wind, compressing magnetic field lines in the direction of the sun and stretching out the field lines away from the sun (Fig.~\ref{fig:solarwind}).  Additionally, the intensity of the solar wind varies due to normal solar processes causing the magnetic field to pulse as it pushes back.  The intensity of these pulsations and compression of field lines can be particularly large during solar storms.  However, we can account for these variations by continuously recording the magnetic field at a base station somewhere within or nearby the field site.
+\begin{figure}[hbt]
+  \centerline{
+    \includegraphics[]{magnetics/figures/solar_wind.pdf}
+  }
+  \caption{The Earth's magnetic field is distorted by the solar wind.}
+  \label{fig:solarwind}
+\end{figure}
+
+\subsection{The main field (IGRF)}\label{sec:mag-igrf-main}
+
+The dominant contribution to the measured field is the Earth's main field, generated by dynamo processes in the liquid outer core.  The International Geomagnetic Reference Field (IGRF) describes it as the gradient of a potential expanded in spherical harmonics to degree 13, the same global basis used for gravity models (Section~\ref{sec:grav-global}), with Gauss coefficients $g_n^m$ and $h_n^m$ in place of $C_l^m$ and $S_l^m$.  It is updated every five years to keep up with secular variation.  From it, the total intensity $F$, inclination $I$, and declination $D$ can be computed anywhere on or above Earth's surface (Figure~\ref{fig:mag-igrf}), and these define $\vb{F}$ and its direction $\vu{f}$ for modelling.
+
+Three features of the present field matter for magnetic surveying.  First, $F$ roughly doubles from the magnetic equator to the poles, from about 25 to more than 60\,$\mu$T, so the same body produces a larger induced anomaly at high latitude.  Second, the inclination controls anomaly shape: a body at the magnetic equator ($I=0$, heavy contour in Figure~\ref{fig:mag-igrf}b) produces a negative anomaly directly above it, which is why reduction to the pole (Section~\ref{sec:mag-rtp}) is unstable at low latitudes.  Third, the declination departs from zero by tens of degrees over much of the globe, so survey lines and interpretation must be referenced to magnetic rather than geographic north.  The largest departure from a dipole field is the South Atlantic Anomaly, a region of weak field centered over South America and the South Atlantic.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{magnetics/figures/mag_igrf_maps.pdf}
+\caption{The IGRF-14 main field at 2025.0: (a) total intensity $F$, (b) inclination $I$, with the magnetic equator ($I=0$) as a heavy contour, and (c) declination $D$, with the agonic line ($D=0$) as a heavy contour. $D$ is masked poleward of 75$^\circ$, where it becomes poorly defined near the magnetic poles.}
+\label{fig:mag-igrf}
+\end{figure}
+
+Subtracting the IGRF from the measured total field gives the total-field anomaly, $\Delta T = T - |\vb{F}_{\mathrm{IGRF}}|$, which isolates the contribution of crustal magnetization.  For a small survey, the main field barely changes across the area, and subtracting a constant (or nothing at all) is often good enough.  For larger surveys we need the spatially varying reference field.
+
+\subsection{Height, terrain, and line levelling}
+
+Because the magnetic field varies with height above the Earth's surface, small elevation differences can introduce variations in the measured field.  These effects are typically small ($<0.03$~nT~m$^{-1}$) and are often neglected.  A topographic correction is generally not applied either, but may be needed where there is significant topography and the rocks are highly magnetic (e.g., lava flows and intrusions).
+
+Airborne surveys raise two practical issues.  First, surveys flown at different heights can be combined only after continuing one or both to a common height (Section~\ref{sec:mag-continuation}).  Second, flight lines are flown at different times, so small errors in the temporal and main-field corrections leave each line slightly offset from its neighbors.  Surveys therefore include tie lines flown across the main lines, and the lines are \emph{levelled} by adjusting them so that values agree where the two cross.
+
+\section{Regional--Residual Separation and Transformations}\label{sec:mag-regional}
+
+Magnetic anomalies are strongly influenced by the direction of magnetization and the spatial distribution of sources, so raw magnetic maps can be difficult to interpret directly.  Beyond the regional--residual separation we used for gravity, magnetics leans on a set of transformations that simplify anomaly shapes, enhance particular features, or extract information about source depth.
+
+Most of these are naturally expressed in the Fourier domain, where filtering, differentiation, and continuation become simple multiplications.  Here we focus on what each transformation does and when you can trust it, and leave the details to the Fourier Transform chapter (Chapter~\ref{ch:fourier}).
+
+\subsection{Regional--residual separation}
+
+Whereas gravitational attraction results from the density structure of the entire Earth, magnetic variations come from just two places: the core (the main field) and the crust and uppermost mantle above the Curie isotherm (induced and remanent magnetization).  Removing the main field with the IGRF (Section~\ref{sec:mag-igrf-main}) therefore takes care of most of the regional field.  Long-wavelength variations may remain, and these can be separated with the same methods used for gravity (Section~\ref{sec:grav-regional}), with the same caveats, except that no isostatic correction is needed.
+
+\subsection{Continuation and derivatives}\label{sec:mag-continuation}
+
+Continuation works exactly as it does for gravity (Section~\ref{sec:grav-continuation}), with the same filter, $e^{-|k|h}$.  That's because the linearized total-field anomaly is itself a potential field (Section~\ref{sec:mag-total-field}), so upward continuation smooths it by attenuating the short wavelengths of shallow sources, and downward continuation sharpens it at the cost of amplifying noise.  Two things are different in practice.  First, the exact anomaly is not harmonic, so over very strong anomalies continuation is only approximate.  Second, magnetic fields decay faster than gravity, so magnetic maps carry more short-wavelength energy, and downward continuation and derivative filters (often used to sharpen edges) blow up noise sooner.  Every filter that enhances small features does so at the cost of greater sensitivity to noise, and with magnetic data you hit that limit quickly.
+
+\subsection{Reduction to the Pole (RTP)}\label{sec:mag-rtp}
+
+The reduction to the pole transform is designed to simplify the interpretation of magnetic anomalies by transforming the observed field to the response that would be measured if both the Earth's magnetic field and the magnetization were vertical (i.e., inclination of $90^\circ$).
+
+Physically, the effect of RTP is to remove the directional dependence of the magnetic field. As a result, anomalies become more symmetric and their maxima are shifted closer to the source location. In this sense, RTP transforms magnetic data into something that more closely resembles gravity, where anomaly geometry is easier to interpret.
+
+In the Fourier domain, RTP is implemented as a filter that depends on the direction of the Earth's field and the magnetization. The mathematical expression involves both amplitude and phase modification and is therefore sensitive to noise and numerical instability. (Details are provided in Box~\ref{box:rtp}.)
+
+\ntextbox{Reduction to pole}{
+    \label{box:rtp}
+    The reduction to pole transform is meant to simplify interpretation of magnetic maps by transforming the Earth's and magnetized field from the observed to vertical, 90$^\circ$ (Fig.~\ref{fig:rtpole}).
+    \begin{center}
+        \includegraphics[]{magnetics/figures/reduced_to_pole.pdf}
+        \captionof{figure}{The reduction to pole transforms the observed Earth's field and magnetization orientations, $\vu{f}$ and $\vu{m}$, to the vertical.}
+        \label{fig:rtpole}
+    \end{center}
+
+    The reduction to pole transform is a Fourier domain technique given by
+    \[
+        \ft{\Delta T_{r}} = \ft{\psi_{r}} \ft{\Delta T},
+    \]
+    where $\ft{\psi_{r}} = \Theta_{m} \Theta_{f}$ and is related to the direction of magnetization, $\vu{m} = (\vu{m}_x,\vu{m}_y,\vu{m}_z)$, and the Earth's field direction, $\vu{f} = (\vu{f}_x,\vu{f}_y,\vu{f}_z)$, by
+    \begin{eqnarray*}
+        \Theta_{m} & = & \vu{m}_{z} 
+            + i\frac{\vu{m}_x k_x + \vu{m}_y k_y}{|k|}, \\
+        \Theta_{f} & = & \vu{f}_{z} 
+            + i\frac{\vu{f}_x k_x + \vu{f}_y k_y}{|k|}.
+    \end{eqnarray*}
+    Both $\vu{m}$ and $\vu{f}$ are unit vectors.
+
+    \noindent {\bf Pros:}
+    \begin{itemize}
+        \item Often helps identify the source of an anomaly by placing a peak over the center or edges.
+    \end{itemize}
+    {\bf Cons:}
+    \begin{itemize}
+        \item Only works when the remnant field is induced (i.e.\ magnetized at the same inclination as the Earth's present-day field).
+        \item The transform is unstable at low latitudes ($\pm$10$^\circ$) due to the large rotation of inducing field; although, a mathematical fix is possible in some cases.
+    \end{itemize}
+}{aside}
+
+RTP performs well when several conditions are satisfied: the magnetization is primarily induced so that $\vb{M} \parallel \vb{H}_0$, the data are acquired at moderate to high magnetic latitudes, and the anomaly geometry is relatively simple.
+
+However, it becomes unreliable when these assumptions break down. In particular:
+\begin{itemize}
+    \item significant remanent magnetization alters the direction of $\vb{M}$,
+    \item low magnetic latitudes require large phase rotations,
+    \item noise and limited data extent introduce instability.
+\end{itemize}
+
+At low latitudes in particular, the transformation becomes unstable because it requires large phase rotations of the data. Modified or stabilized versions of RTP exist, but care must always be taken in interpreting the results.
+
+\emph{Key idea:} RTP attempts to remove directional complexity from magnetic data. When its assumptions are valid, it can make magnetics look much more like gravity.
+
+\subsection{Pseudo-gravity}
+
+The pseudo-gravity transform converts a magnetic anomaly into the gravity anomaly the same body would produce.  It works because of the formal similarity between the two potentials: if both density and magnetization are constant within a body, the magnetic potential is a directional derivative of the gravitational one.  In practice, it is applied as a Fourier-domain filter (Box~\ref{box:pseudogravity}).
+
+\ntextbox{Pseudo-gravity}{
+    \label{box:pseudogravity}
+    The pseudo-gravity transform attempts to take a magnetic anomaly and estimate the gravitational attraction.  If density and magnetization are constant, we can write the gravitational and magnetic potentials as
+    \begin{eqnarray*}
+        U_{g}(P) & = & G \rho\int_{V} r^{-1} dv, \\
+        U_{m}(P) & = & - \frac{\mu_0}{4\pi}\vb{M} \cdot \nabla_{P} \int_{V} r^{-1} dv.
+    \end{eqnarray*}
+    Note the similarity between the two potentials, we can show that 
+    \[
+        U_{m}(P) = -\frac{\mu_0}{4\pi G \rho} \vb{M} \cdot \nabla_{P} U_{g}.
+    \]
+    Recall, $g = \nabla U_{g}$; therefore,
+    \[
+        U_{m}(P) = -\frac{\mu_0 M g_{m}}{4\pi G \rho},
+    \]
+    where $g_{m}$ is the component of gravity in the direction of magnetization.  But we really care about the vertical component of $g$ just as we would observe from a gravity survey.  To find this, we have to return to the Fourier domain where it can be shown that
+    \[
+        \ft{\Delta T_{psg}} = \ft{\psi_{psg}} \ft{\Delta T},
+    \]
+    where $\Delta T_{psg}$ is the pseudo-gravity derived from the total field and
+    \[
+        \ft{\psi_{psg}} = \frac{4\pi G}{\mu_{0} |k| \Theta_{m} \Theta_{f}} \frac{\rho}{M}.
+    \]
+    The pseudo-gravity transform in this way is related to the reduction to pole shown earlier (i.e.\ $\ft{\psi_{psg}} = 4\pi G \mu_{0}^{-1} |k|^{-1} \ft{\psi_{r}}$).  As a result, the pseudo-gravity transform also suffers from numerical instability at low latitudes.
+
+    There is also a pseudo-magnetic transform that can be applied to observed gravity.  However, the pseudo-magnetic transformation can be unstable and is basically never used anyway.
+}{aside}
+
+The pseudo-gravity transform can provide a more intuitive representation of magnetic data because gravity anomalies are often easier to interpret geometrically. By reducing directional effects, the transform produces responses that resemble those of density variations, highlighting the density-like behavior of magnetic sources and aiding qualitative interpretation.
+
+These advantages must be balanced against important limitations. The transformation assumes a constant ratio of magnetization to density ($M/\rho$), which is rarely satisfied in heterogeneous crustal environments. It is also sensitive to errors in the assumed magnetization direction, and shares the same instability issues as reduction to the pole, particularly at low magnetic latitudes. As a result, pseudo-gravity is best used as a qualitative interpretive tool rather than a quantitative inversion method.
+
+\subsection{Curie depth}\label{sec:mag-curie-depth}
+
+Because most mantle minerals are paramagnetic and crustal minerals lose magnetization at elevated temperatures, the ability of the Earth to generate magnetic anomalies is largely restricted to relatively shallow regions containing ferrimagnetic minerals below the Curie temperature.
+
+This depth can be estimated using spectral methods by examining the longest wavelengths present in the data. Under the assumption that deeper sources produce longer wavelengths, the low-wavenumber content of the magnetic field provides an estimate of the maximum depth of magnetization.
+
+This depth marks the base of the magnetized crust.  If we know the mineral responsible for most of the magnetization, then we can assign a temperature to this depth based on its Curie temperature (Table~\ref{tab-curie}).  Mapping variations in the depth of this Curie isotherm then lets us estimate geotherms and surface heat flow.  This isn't much use for small studies, but it may help identify large-scale thermal variations, such as geothermal targets, on a regional basis\ldots though in my experience the results do not match surface heat flow estimates all that well and should be used with caution.
+
+These interpretations rely on several simplifying assumptions. In particular, they require that a single magnetic mineral with a known Curie temperature dominates the magnetic signal, which is often not the case in heterogeneous crust. The method also depends on approximate relationships between wavelength and depth, introducing additional uncertainty. Furthermore, spectral estimates are sensitive to noise and the spatial extent of the data, which can significantly affect the reliability of the inferred depths.
+
+Thus, Curie depth estimates should be interpreted as approximate and model-dependent.
+
+\section{Forward Modeling}\label{sec:mag-forward}
+
+Given the non-uniqueness and ambiguity inherent in magnetic data, interpretation is most commonly carried out through forward modelling. In this approach, a subsurface model is proposed, its magnetic response is computed, and the result is compared with the observed data. The model is then refined iteratively until an acceptable match is obtained.
+
+As in gravity, forward modelling relies on the principle of superposition: the total magnetic field is obtained by summing the contributions from many simple elements. However, because magnetization is a vector quantity, magnetic modelling requires specification not only of material properties and geometry, but also of magnetization direction.
+
+Under the assumption of induced magnetization, $\vb{M} = \chi\vb{F}/\mu_0$ (Section~\ref{sec:mag-induced}), so the direction of $\vb{M}$ is known and we only need to choose a susceptibility for each part of the model.  In the more general case, the magnetization must be specified explicitly as a vector field,
+\begin{equation}
+    \vb{M}(\vb{r}) = [M_x(\vb{r}), M_y(\vb{r}), M_z(\vb{r})].
+\end{equation}
+
+The forward problem then consists of computing the magnetic field from this distribution of magnetization.
+
+\subsection{Rectangular prisms}\label{sec:mag-prism}
 
 A rectangular prism with uniform magnetization provides one of the most important canonical models in applied magnetics. It forms the basis for most forward modelling and inversion methods, where complex bodies are represented as collections of simple elements.
 
@@ -629,587 +1147,47 @@ M_z \tan^{-1}\left( \frac{X_i Y_j}{Z_k r_{ijk}} \right)
 \bigg].
 \end{align}
 
-These expressions show that the magnetic field is computed as a sum over the eight corners of the prism, with alternating signs. This structure is analogous to the Talwani formulation for gravity, where the field is expressed in terms of contributions from the corners of a polygon.
+These expressions show that the magnetic field is computed as a sum over the eight corners of the prism, with alternating signs. This is the same structure as the gravity prism (Equation~\ref{eq:prism}, Section~\ref{sec:grav-pixel}).
 
 The logarithmic and arctangent terms arise from the integration of dipole contributions over the volume of the body.
 
 Care must be taken in evaluating the logarithmic and arctangent terms near singularities (e.g., when $X_i$, $Y_j$, or $Z_k$ approach zero). In practice, stable numerical implementations use the two-argument arctangent function and avoid evaluating expressions exactly on prism boundaries.
 
-A key distinction from gravity is that the magnetic field depends explicitly on the components of the magnetization vector $(M_x, M_y, M_z)$. As a result:
-\begin{itemize}
-    \item both geometry and direction control the anomaly,
-    \item changing magnetization direction can strongly alter anomaly shape,
-    \item identical bodies can produce very different anomalies depending on magnetization.
-\end{itemize}
+The key distinction from gravity is that the field depends explicitly on the components of the magnetization vector, $(M_x, M_y, M_z)$, so identical prisms can produce very different anomalies depending on how they're magnetized.  For induced magnetization the direction is set by the Earth's field and only the geometry and susceptibility remain to be chosen; if remanence is significant, its direction must be specified as well.
 
-Under the induced magnetization assumption,
+Although these expressions appear more complex than their gravity equivalents (Equation~\ref{eq:prism}), they are straightforward to evaluate numerically. In practice, complex bodies are modeled by dividing the subsurface into many prisms and summing their contributions.
+
+\subsection{Voxels}\label{sec:mag-voxel}
+
+The most flexible approach is to divide the subsurface into many small cells (voxels in 3-D, pixels in 2-D), each a prism with uniform magnetization, and sum their fields.  With $\mathbf{G}_n$ the geometric kernel of cell $n$ (the prism formulas above), the field and total-field anomaly (Section~\ref{sec:mag-total-field}) are
 \begin{equation}
-    \vb{M} = \chi \vb{H}_0,
+    \vb{B}(\vb{r}) = \sum_{n=1}^{N} \mathbf{G}_n(\vb{r}) \, \vb{M}_n ,
+    \qquad
+    \Delta T(\vb{r}) = \sum_{n=1}^{N} \vu{f} \cdot \mathbf{G}_n(\vb{r}) \, \vb{M}_n ,
 \end{equation}
-where $\vb{H}_0$ is the Earth's magnetic field.
+and for induced magnetization $\vb{M}_n = \chi_n \vb{F}/\mu_0$, so each cell has a single unknown, its susceptibility.
 
-In this case, the direction of $\vb{M}$ is known, and the problem reduces to determining the effect of the prism geometry and susceptibility.
+This is where the difference from gravity shows up in the bookkeeping.  In gravity each cell contributes a scalar proportional to its density.  In magnetics each cell is a vector, and if we can't assume the magnetization is induced, every cell has three unknowns instead of one.  Voxel models are flexible but almost always underdetermined, which is why they are mostly used in inversion, where regularization is needed to pick one model out of the many that fit (Chapter~\ref{ch:inversion}).
 
-This represents a first-order approximation. If remanent magnetization is significant, the direction of $\vb{M}$ must be specified independently.
+\subsection{Equivalent sources}\label{sec:mag-equivalent}
 
-Although these expressions appear more complex than their gravity equivalents, they are straightforward to evaluate numerically. In practice, complex bodies are modeled by dividing the subsurface into many prisms and summing their contributions.
-
-Under simplifying assumptions such as induced magnetization or reduction-to-the-pole, magnetic modelling becomes comparable in difficulty to gravity modelling.
-
-
-\section{Intuitive Field Shapes and Source Geometry}
-
-The formal development of magnetic fields in the previous section provides a complete mathematical description of magnetic sources. However, interpretation often relies on developing an intuitive understanding of how different source geometries produce characteristic anomaly shapes.
-
-In this section, we examine simplified bodies and build intuition by viewing magnetized objects as collections---\emph{superposition}---of dipoles. This perspective allows us to anticipate the qualitative form of magnetic anomalies without performing detailed calculations.
-
-\subsection{A narrow, vertically magnetized dike}
-
-Consider a narrow vertical dike with uniform magnetization directed vertically. If the width of the dike is small compared to its depth extent, the body behaves approximately as a single dipole.
-
-In this case:
-\begin{itemize}
-    \item the anomaly is symmetric about the center of the body,
-    \item a single peak (or trough) is observed,
-    \item the anomaly resembles the response of an isolated dipole.
-\end{itemize}
-
-As the depth extent of the dike increases, the anomaly becomes increasingly dipole-like. This reflects the fact that the distant portions of the body contribute less strongly to the field, and the response is dominated by the bulk moment of the source.
-
-\subsection{A wide dike or sill: superposition of dipoles}
-
-Now consider increasing the width of the dike (or equivalently, a sill). The body can be viewed as a collection of dipoles distributed along a horizontal line.
-
-To understand the resulting anomaly, consider the vertical component of the magnetic field, $B_z$, at different observation points.
-
-\paragraph{Observation above the center}
-
-At a point directly above the center of the body:
-
-\begin{itemize}
-    \item the dipole directly beneath the observation point contributes the largest positive $B_z$,
-    \item nearby dipoles also contribute positively, but less strongly because their field lines spread outward and include horizontal components,
-    \item dipoles further away eventually contribute negatively, as their field lines intersect the observation point from below at an opposing orientation.
-\end{itemize}
-
-The combined effect is a relatively high value of $B_z$ at the center, but lower than the peak values observed near the edges of the body due to the influence of these distant negative contributions.
-
-\paragraph{Observation near the edge}
-
-At a point near the edge of the body:
-
-\begin{itemize}
-    \item dipoles to one side of the observation point contribute positively,
-    \item dipoles on the opposite side include both positive and negative contributions, but the geometry results in a net enhancement,
-    \item the balance of contributions leads to a maximum in $B_z$ near the edge of the body.
-\end{itemize}
-
-\paragraph{Observation beyond the edge}
-
-Beyond the edge of the body:
-
-\begin{itemize}
-    \item only dipoles on one side contribute,
-    \item these contributions become increasingly negative with distance,
-    \item the field decays toward zero from the negative side.
-\end{itemize}
-
-This behavior is mirrored on both sides of the body, resulting in a symmetric anomaly with:
-\begin{itemize}
-    \item peaks near the edges,
-    \item a lower-amplitude plateau over the center,
-    \item decay to zero at large distances.
-\end{itemize}
-
-\subsection{Summary: width and depth effects}
-
-From these examples, several general principles emerge:
-
-\begin{itemize}
-    \item Increasing depth extent makes a body appear more dipole-like.
-    \item Increasing lateral extent produces broader anomalies with edge enhancements.
-    \item The observed field at any point is the result of competing positive and negative contributions from different parts of the source.
-\end{itemize}
-
-These effects are a direct consequence of the dipolar nature of magnetic fields.
-
-\subsection{Effect of magnetization direction}
-
-The examples above assumed vertical magnetization. If the direction of magnetization is changed, the relative contributions from different parts of the body also change.
-
-For a single dipole:
-\begin{itemize}
-    \item the direction of $\vb{M}$ controls the orientation of the field,
-    \item the position of anomaly maxima shifts relative to the source,
-    \item the anomaly becomes asymmetric.
-\end{itemize}
-
-For extended bodies, this effect is amplified:
-\begin{itemize}
-    \item peaks shift laterally,
-    \item positive and negative lobes become unequal,
-    \item anomaly shapes depend strongly on latitude through the Earth's field direction.
-\end{itemize}
-
-\noindent {\bf Key observation.} Magnetic anomalies cannot be understood purely in terms of geometry. Even for simple bodies, the distribution of positive and negative contributions depends on both the shape of the source and the direction of magnetization.
-
-\section{Measuring the Magnetic Field}
-
-Magnetic surveys measure the total magnetic field, which includes contributions from both the Earth's main field and local variations caused by magnetized structures in the crust. In practice, the measured field must be corrected to isolate these local variations (deviations), known as magnetic anomalies---the primary target of interpretation.
-
-The Earth's magnetic field is dominated by a large-scale component generated in the core, which varies smoothly in space and time. Superimposed on this are smaller-scale contributions from the crust, which are the focus of magnetic exploration.
-
-Magnetic data processing is generally simpler than gravity because fewer corrections are required. The main steps are:
-\begin{itemize}
-    \item removal of temporal variations (diurnal correction),
-    \item removal of the Earth's main field (IGRF),
-    \item optional separation of regional and residual components.
-\end{itemize}
-
-\subsection{Magnetometers}
-
-The commonly used varieties in use today are alkali vapor (optically pumped) magnetometers and proton precession magnetometers.  These types can be hand-held, or mounted to a moving vehicle (car, airplane, ship).  Alkali vapor and proton precession magnetometers measure the total magnetic field strength,
-\[
-T = |\vb{B}|,
-\]
-but not its direction.
-
-For total field magnetometers, it is common to express anomalies as the projection of the magnetic field onto the direction of the regional field, $\hat{\vb{F}}$. The total field anomaly is then approximated as
-\[
-    \delta T = \hat{\vb{F}} \cdot \delta \vb{B},
-\]
-which, using Equation~\ref{eq-mag}, can be written as
-\[
-    \delta T = - \frac{\mu_{0}}{4\pi} \hat{\vb{F}} \cdot \nabla_{P}
-    \int_{V} \vb{M} \cdot \nabla_{Q}
-    \frac{1}{r} dv.
-\]
-
-Also commonly used for airborne, shipborne, satellite, and base station measurements are flux gate magnetometers.  Flux gates measure the field strength in one direction so they are generally used in combination of three to measure the vector field magnitude in three orientations.  This vector measurement can be highly advantageous as it can aid in interpreting and modeling anomalies.
-
-\subsection{The Earth's main field (IGRF)}
-
-The dominant contribution to the measured magnetic field is the Earth's main field, generated by dynamo processes in the liquid outer core. This field is smooth at the scale of most surveys and varies gradually as a function of latitude, longitude, and time.
-
-The International Geomagnetic Reference Field (IGRF) provides a standard model of the Earth's main field based on spherical harmonic expansions. It is periodically updated to account for secular variation.
-
-The IGRF defines, at any location and time:
-\begin{itemize}
-    \item the total field strength,
-    \item the inclination (dip angle),
-    \item the declination (horizontal direction).
-\end{itemize}
-
-These parameters are used to define the direction of the inducing field $\vb{H}_0$ in modelling.
-
-\begin{figure}[hbt]
-  \centering
-  %\includegraphics[]{magnetics/figures/igrf_global.pdf}
-  \caption{Global distribution of the Earth's magnetic field strength (IGRF model).}
-  \label{fig:igrf}
-\end{figure}
-
-\subsubsection{Latitude and Longitude Corrections}
-
-The Earth's main magnetic field is typically removed using a reference model such as the IGRF.  This correction produces the residual field, which isolates contributions from crustal magnetization.
-
-For small surveys, this correction may be approximated by subtracting a constant value or may not be done at all. For larger surveys, a spatially varying reference field is required, adjusting for spatial variations in latitude and longitude.
-
-\subsection{Additional Corrections}
-
-Very few corrections are necessary for magnetic data which makes data reduction significantly simpler than gravity.
-
-\subsubsection{Diurnal Variations}
-
-The Earth's magnetic field is warped by the solar wind, compressing magnetic field lines in the direction of the sun and stretching out the field lines away from the sun (Fig.~\ref{fig:solarwind}).  Additionally, the intensity of the solar wind varies due to normal solar processes causing the magnetic field to pulse as it pushes back.  The intensity of these pulsations and compression of field lines can be particularly large during solar storms.  However, we can account for these variations by continuously recording the magnetic field at a base station somewhere within or nearby the field site.
-\begin{figure}[hbt]
-  \centerline{
-    \includegraphics[]{magnetics/figures/solar_wind.pdf}
-  }
-  \caption{The Earth's magnetic field is distorted by the solar wind.}
-  \label{fig:solarwind}
-\end{figure}
-
-\subsubsection{Altitude and Topography}
-
-Because the magnetic field varies with height above the Earth's surface, small elevation differences can introduce variations in the measured field. These effects are typically small ($<0.03$~nT~m$^{-1}$) and are often neglected.
-
-However, airborne surveys may be flown at different altitudes above the land surface.  In such cases, surveys can be combined only after adjusting one or both so that they approximate the same flight altitude.  Such adjustments are typically made using upward or downward continuation (Section~\ref{sec:continuation}).
-
-The topographic correction is generally not applied, but may be necessary in some cases with significant topography and highly magnetized terranes (e.g., lava flows and intrusions).
-
-\subsection{Magnetic Anomalies}
-
-As discussed previously, the magnetic field due to a body can be viewed in terms of pole pairs, currents or uniform magnetization.  As seen from the equations for a dipole, the observed magnetic field from a body depends not only upon the distance from the body, but also the azimuth.  In the case of buried structures or targets, the orientation of magnetization may not be purely vertical or horizontal making the observed response asymmetric (Figure~\ref{fig:skew}).
-\begin{figure}[hbt]
-  \centerline{
-    \includegraphics[]{magnetics/figures/skew_dipole.pdf}
-  }
-  \caption{The vertical component of a rotated dipole that is buried near the surface shows a highly asymmetric response.  Note that the orientation of the survey across the dipole would be different.}
-  \label{fig:skew}
-\end{figure}
-The shape of the body and its extent also affect the observed response (Fig.~\ref{fig:nvw}).
-\begin{figure}[hbt]
-  \centerline{
-    \includegraphics[]{magnetics/figures/narrow_vs_wide.pdf}
-  }
-  \caption{The vertical magnetic response of a (a) narrow and (b) wide body magnetized in the vertical direction.}
-  \label{fig:nvw}
-\end{figure}
-
-\section{Regional residuals}
-
-Whereas gravitational attraction results from the density structure of the Earth from the top of the atmosphere to the core, magnetic variations come from the core (Earth's field) and the lithosphere (remnant and induced magnetization).
-
-Regional residuals for magnetics are removed much the same way as they are for gravity.  After removal of the main field (e.g., IGRF), remaining long-wavelength variations may still be present and can be separated using methods similar to those used in gravity.  For example, Upward continuation is commonly used to suppress shallow sources and emphasize regional trends, while downward continuation enhances shallow features but amplifies noise.  Fourier domain filtering is also widely used to separate regional and residual components.
-
-\section{Transformations and Spectral Thinking}
-
-Magnetic anomalies are strongly influenced by the direction of magnetization and the spatial distribution of sources. As a result, raw magnetic data can be difficult to interpret directly. A variety of transformations are therefore used to simplify anomaly shapes, enhance specific features, or extract information about source depth.
-
-Many of these transformations are most naturally expressed in the Fourier domain, where operations such as filtering, differentiation, and continuation become simple algebraic manipulations. In this section, we focus on the physical meaning and practical implications of these transformations, leaving detailed derivations to the Fourier Transform chapter.
-
-\subsection{Reduction to the Pole (RTP)}
-
-The reduction to the pole transform is designed to simplify the interpretation of magnetic anomalies by transforming the observed field to the response that would be measured if both the Earth's magnetic field and the magnetization were vertical (i.e., inclination of $90^\circ$).
-\begin{center}
-    \includegraphics[]{magnetics/figures/reduced_to_pole.pdf}
-    \captionof{figure}{The reduction to the pole transforms the observed Earth's field and magnetization orientations, $\vu{f}$ and $\vu{m}$, to the vertical.}
-    \label{fig:rtpole}
-\end{center}
-
-Physically, the effect of RTP is to remove the directional dependence of the magnetic field. As a result, anomalies become more symmetric and their maxima are shifted closer to the source location. In this sense, RTP transforms magnetic data into something that more closely resembles gravity, where anomaly geometry is easier to interpret.
-
-In the Fourier domain, RTP is implemented as a filter that depends on the direction of the Earth's field and the magnetization. The mathematical expression involves both amplitude and phase modification and is therefore sensitive to noise and numerical instability. (Details are provided in Box~\ref{box:rtp}.)
-
-\ntextbox{Reduction to pole}{
-    The reduction to pole transform is meant to simplify interpretation of magnetic maps by transforming the Earth's and magnetized field from the observed to vertical, 90$^\circ$ (Fig.~\ref{fig:rtpole}).
-    \begin{center}
-        \includegraphics[]{magnetics/figures/reduced_to_pole.pdf}
-        \captionof{figure}{The reduction to pole transforms the observed Earth's field and magnetization orientations, $\vu{f}$ and $\vu{m}$, to the vertical.}
-        \label{fig:rtpole}
-    \end{center}
-
-    The reduction to pole transform is a Fourier domain technique given by
-    \[
-        \ft{\Delta T_{r}} = \ft{\psi_{r}} \ft{\Delta T},
-    \]
-    where $\ft{\psi_{r}} = \Theta_{m} \Theta_{f}$ and is related to the direction of magnetization, $\vu{m} = (\vu{m}_x,\vu{m}_y,\vu{m}_z)$, and the Earth's field direction, $\vu{f} = (\vu{f}_x,\vu{f}_y,\vu{f}_z)$, by
-    \begin{eqnarray*}
-        \Theta_{m} & = & \vu{m}_{z} 
-            + i\frac{\vu{m}_x k_x + \vu{m}_y k_y}{|k|}, \\
-        \Theta_{f} & = & \vu{f}_{z} 
-            + i\frac{\vu{f}_x k_x + \vu{f}_y k_y}{|k|}.
-    \end{eqnarray*}
-    Both $\vu{m}$ and $\vu{f}$ are unit vectors.
-
-    \noindent {\bf Pros:}
-    \begin{itemize}
-        \item Often helps identify the source of an anomaly by placing a peak over the center or edges.
-    \end{itemize}
-    {\bf Cons:}
-    \begin{itemize}
-        \item Only works when the remnant field is induced (i.e.\ magnetized at the same inclination as the Earth's present-day field).
-        \item The transform is unstable at low latitudes ($\pm$10$^\circ$) due to the large rotation of inducing field; although, a mathematical fix is possible in some cases.
-    \end{itemize}
-}{aside}\label{box:rtp}
-
-RTP performs well when several conditions are satisfied: the magnetization is primarily induced so that $\vb{M} \parallel \vb{H}_0$, the data are acquired at moderate to high magnetic latitudes, and the anomaly geometry is relatively simple.
-
-However, it becomes unreliable when these assumptions break down. In particular:
-\begin{itemize}
-    \item significant remanent magnetization alters the direction of $\vb{M}$,
-    \item low magnetic latitudes require large phase rotations,
-    \item noise and limited data extent introduce instability.
-\end{itemize}
-
-At low latitudes in particular, the transformation becomes unstable because it requires large phase rotations of the data. Modified or stabilized versions of RTP exist, but care must always be taken in interpreting the results.
-
-\emph{Key idea:} RTP attempts to remove directional complexity from magnetic data. When its assumptions are valid, it can make magnetics look much more like gravity.
-
-\subsection{Continuation and Filtering (Conceptual View)}
-
-Continuation and filtering are often used to emphasize features at different scales or depths.
-
-\paragraph{Depth--wavelength relationship}
-
-A fundamental principle in potential field methods is that:
-\begin{center}
-\emph{long wavelengths are associated with deeper sources, while short wavelengths are associated with shallow sources.}
-\end{center}
-
-This arises from the decay of potential fields with distance (e.g., $B \propto 1/r^3$ for dipoles). In the Fourier domain, this relationship becomes explicit through exponential weighting of different spatial frequencies.
-
-Upward continuation smooths the field by preferentially attenuating short wavelengths. Because these short wavelengths are associated with shallow sources, the resulting field emphasizes deeper, more regional structure.
-
-Downward continuation has the opposite effect, amplifying short-wavelength components and enhancing shallow features. However, this enhancement applies equally to signal and noise, making the process intrinsically unstable. Even small errors in the data can grow rapidly, limiting its practical use.
-
-As a result, downward continuation is inherently unstable and must be used with caution.
-
-\paragraph{Derivative and filtering operations}
-
-All filtering operations involve a trade-off between resolution and stability. Enhancing high-frequency components can sharpen anomalies and improve edge detection, but it also amplifies noise. As a result, the effective resolution of filtered data is often controlled more by noise than by the underlying signal.
-
-In practice, all such operations involve a trade-off between resolution and stability.
-
-\emph{Key idea:} Filtering redistributes energy between spatial scales. Enhancing small features always comes at the cost of increased sensitivity to noise.
-
-\subsection{Pseudo-gravity Transformation}
-
-The pseudo-gravity transform attempts to convert a magnetic anomaly into an equivalent gravity anomaly under simplifying assumptions.
-
-The motivation for this transformation comes from the formal similarity between gravitational and magnetic potentials. If both density and magnetization are constant within a body, the two fields are related through spatial derivatives.
-
-In practice, the transformation is implemented as a Fourier-domain filter that converts the observed magnetic field into a pseudo-gravity response (Box~\ref{box:pseudogravity}).
-
-\ntextbox{Pseudo-gravity}{
-The pseudo-gravity transform attempts to take a magnetic anomaly and estimate the gravitational attraction.  If density and magnetization are constant, we can write the gravitational and magnetic potentials as
-\begin{eqnarray*}
-    U_{g}(P) & = & G \rho\int_{V} r^{-1} dv, \\
-    U_{m}(P) & = & - \frac{\mu_0}{4\pi}\vb{M} \cdot \nabla_{P} \int_{V} r^{-1} dv.
-\end{eqnarray*}
-Note the similarity between the two potentials, we can show that 
-\[
-    U_{m}(P) = -\frac{\mu_0}{4\pi G \rho} \vb{M} \cdot \nabla_{P} U_{g}.
-\]
-Recall, $g = \nabla U_{g}$; therefore,
-\[
-    U_{m}(P) = -\frac{\mu_0 M g_{m}}{4\pi G \rho},
-\]
-where $g_{m}$ is the component of gravity in the direction of magnetization.  But we really care about the vertical component of $g$ just as we would observe from a gravity survey.  To find this, we have to return to the Fourier domain where it can be shown that
-\[
-    \ft{\Delta T_{psg}} = \ft{\psi_{psg}} \ft{\Delta T},
-\]
-where $\Delta T_{psg}$ is the pseudo-gravity derived from the total field and
-\[
-    \ft{\psi_{psg}} = \frac{4\pi G}{\mu_{0} |k| \Theta_{m} \Theta_{f}} \frac{\rho}{M}.
-\]
-The pseudo-gravity transform in this way is related to the reduction to pole shown earlier (i.e.\ $\ft{\psi_{psg}} = 4\pi G \mu_{0}^{-1} |k|^{-1} \ft{\psi_{r}}$).  As a result, the pseudo-gravity transform also suffers from numerical instability at low latitudes.
-
-There is also a pseudo-magnetic transform that can be applied to observed gravity.  However, the pseudo-magnetic transformation can be unstable and is basically never used anyway.
-}{aside}\label{box:pseudogravity}
-
-The pseudo-gravity transform can provide a more intuitive representation of magnetic data because gravity anomalies are often easier to interpret geometrically. By reducing directional effects, the transform produces responses that resemble those of density variations, highlighting the density-like behavior of magnetic sources and aiding qualitative interpretation.
-
-These advantages must be balanced against important limitations. The transformation assumes a constant ratio of magnetization to density ($M/\rho$), which is rarely satisfied in heterogeneous crustal environments. It is also sensitive to errors in the assumed magnetization direction, and shares the same instability issues as reduction to the pole, particularly at low magnetic latitudes. As a result, pseudo-gravity is best used as a qualitative interpretive tool rather than a quantitative inversion method.
-
-As a result, pseudo-gravity is best viewed as an interpretive aid rather than a quantitative transformation.
-
-\subsection{Curie Depth (Spectral Perspective)}
-
-
-Because most mantle minerals are paramagnetic and crustal minerals lose magnetization at elevated temperatures, the ability of the Earth to generate magnetic anomalies is largely restricted to relatively shallow regions containing ferrimagnetic minerals below the Curie temperature.
-
-This depth can be estimated using spectral methods by examining the longest wavelengths present in the data. Under the assumption that deeper sources produce longer wavelengths, the low-wavenumber content of the magnetic field provides an estimate of the maximum depth of magnetization.
-
-If we know the mineral the mineral responsible for the majority of magnetization of the crust, then we can assign a temperature to this depth based on the Curie temperature (Table~\ref{tab-curie}).  Identifying the variations in depth of this Curie isotherm allows us to estimate surface heat flow and geotherms.  While this may not be useful for small studies, it may be useful for identifying possible geothermal targets on a regional basis\ldots though in my experience the results do not match surface heat flow estimates all that well and should be used with caution.
-
-Estimates of Curie depth provide a measure of the base of the magnetized crust. Where the dominant magnetic mineral is known, this depth can be related to thermal structure through its Curie temperature, offering insight into subsurface temperature distributions. As a result, Curie depth estimates are most useful at regional scales, where they can help identify large-scale thermal variations such as those associated with geothermal systems.
-
-These interpretations rely on several simplifying assumptions. In particular, they require that a single magnetic mineral with a known Curie temperature dominates the magnetic signal, which is often not the case in heterogeneous crust. The method also depends on approximate relationships between wavelength and depth, introducing additional uncertainty. Furthermore, spectral estimates are sensitive to noise and the spatial extent of the data, which can significantly affect the reliability of the inferred depths.
-
-Thus, Curie depth estimates should be interpreted as approximate and model-dependent.
-
-\subsection{Why Fourier Space Matters (Preview)}
-
-Many of the transformations discussed above are most naturally expressed in the Fourier domain.
-
-In real space:
-\begin{itemize}
-    \item operations such as continuation or differentiation involve integrals,
-    \item directional effects are difficult to isolate.
-\end{itemize}
-
-In Fourier space:
-\begin{itemize}
-    \item convolution becomes multiplication,
-    \item derivatives become simple algebraic factors,
-    \item directional filters (such as RTP) can be applied directly.
-\end{itemize}
-
-This makes Fourier methods computationally efficient and conceptually powerful.
-
-\emph{Key idea:} Fourier space provides a natural framework for manipulating potential fields. Many operations that are complex in real space become simple, intuitive filters in the spectral domain.
-
-\section{Non-Uniqueness and Ambiguity in Magnetics}
-
-All potential field methods are inherently non-unique: many different subsurface models can produce the same observed field. However, magnetics departs from gravity in a fundamental way, as ambiguity arises not only from source geometry, but also from the direction and nature of magnetization.
-
-In gravity, anomalies are controlled primarily by the geometry of density contrasts. In magnetics, the situation is more complex because magnetization is a vector quantity. A single body may produce very different anomalies depending on the direction of magnetization, leading to asymmetry in anomaly shapes and offsets between anomaly maxima and the true source location. Consequently, different combinations of geometry and magnetization direction can yield similar observed fields, making interpretation by inspection significantly more difficult than in gravity.
-
-A further source of ambiguity arises from the distinction between induced and remanent magnetization. In many applications, it is assumed that magnetization is induced and aligned with the present-day Earth's magnetic field. While this assumption simplifies interpretation, it is not always valid. When remanent magnetization is present and significant, the direction of the total magnetization vector may differ substantially from that of the Earth's field. This can result in anomaly shapes that are inconsistent with induced-only models and can cause transformations such as reduction to the pole to fail or produce misleading results. Because remanent magnetization is often poorly constrained, it is difficult to separate its effects from those of geometry.
-
-Magnetic data are frequently interpreted in terms of susceptibility, particularly under the assumption of induced magnetization. However, the observed field is produced by the total magnetization, not susceptibility alone. This introduces another level of ambiguity. A strong anomaly may reflect high susceptibility, strong remanent magnetization, or some combination of both. Similarly, rocks with low susceptibility may still generate significant anomalies if remanence is large. In practice, different combinations of susceptibility and remanent magnetization can give rise to similar magnetic fields, complicating attempts to infer material properties directly from the data.
-
-Taken together, these factors mean that ambiguity in magnetics arises from both geometry and magnetization. In practice, this requires a more cautious approach to interpretation than in gravity. Multiple models should be considered, underlying assumptions about magnetization should be stated explicitly, and additional constraints—such as geological information, petrophysical measurements, or other geophysical data—are often necessary to reduce uncertainty. Despite these challenges, magnetics remains a powerful tool, particularly because of its sensitivity to small amounts of magnetic minerals. With appropriate assumptions and supporting information, it can provide high-resolution insight into the distribution and history of magnetized materials in the crust.
-
-\emph{Key idea:} Non-uniqueness in magnetics arises from both geometry and magnetization. Unlike gravity, where density is the primary unknown, magnetic interpretation must also account for the magnitude and direction of magnetization.
-
-\section{Forward Modeling Paradigms}
-
-Given the non-uniqueness and ambiguity inherent in magnetic data, interpretation is most commonly carried out through forward modelling. In this approach, a subsurface model is proposed, its magnetic response is computed, and the result is compared with the observed data. The model is then refined iteratively until an acceptable match is obtained.
-
-As in gravity, forward modelling relies on the principle of superposition: the total magnetic field is obtained by summing the contributions from many simple elements. However, because magnetization is a vector quantity, magnetic modelling requires specification not only of material properties and geometry, but also of magnetization direction.
-
-Under the assumption of induced magnetization, we write
+Equivalent sources work just as they do for gravity (Section~\ref{sec:grav-equivalent}): rather than modelling the geology, we place a layer of simple sources beneath the survey and adjust their strengths until they reproduce the observed field.  For magnetics the natural sources are dipoles, each with the field of Section~\ref{sec:mag-dipolar-field}.  If we assume they are magnetized along the Earth's field, $\vb{m}_n = m_n\vu{f}$, the total-field anomaly is linear in the scalar moments,
 \begin{equation}
-    \vb{M} = \chi \vb{H}_0,
+    \Delta T(\vb{r}) = \sum_{n=1}^{N} m_n\, \vu{f}\cdot\vb{B}_1(\vb{r}-\vb{r}_n') ,
 \end{equation}
-so that the direction of $\vb{M}$ is known. In the more general case, the magnetization must be specified explicitly as a vector field,
-\begin{equation}
-    \vb{M}(\vb{r}) = [M_x(\vb{r}), M_y(\vb{r}), M_z(\vb{r})].
-\end{equation}
+where $\vb{B}_1$ is the field of a unit dipole along $\vu{f}$ at the source position $\vb{r}_n'$.  The sources need not correspond to anything geological.  They are a convenient representation of the field that can be evaluated anywhere, which makes them useful for gridding irregular data, continuing to a different height, and as a starting point for transformations.
 
-The forward problem then consists of computing the magnetic field from this distribution of magnetization.
+\subsection{Modelling in practice}
 
-\subsection{Voxel (cell-based) models}
-
-A common approach is to discretize the subsurface into a collection of small volume elements (voxels or pixels), each with uniform magnetization. The total magnetic field is then approximated as a sum over contributions from each cell.
-
-Using the prism formulation introduced earlier, the field at an observation point can be written schematically as
-\begin{equation}
-    \vb{B}(\vb{r}) = \sum_{n=1}^{N} \mathbf{G}_n(\vb{r}) \, \vb{M}_n,
-\end{equation}
-where $\mathbf{G}_n$ represents the geometric kernel for voxel $n$, and $\vb{M}_n$ is the magnetization vector of that cell.
-
-For total-field data, the forward model is typically written as
-\begin{equation}
-    \delta T(\vb{r}) = \vu{F} \cdot \vb{B}(\vb{r})
-    = \sum_{n=1}^{N} \vu{F} \cdot \mathbf{G}_n(\vb{r}) \, \vb{M}_n,
-\end{equation}
-where $\vu{F}$ is the unit vector in the direction of the Earth's field.
-
-In the induced magnetization approximation, this reduces to
-\begin{equation}
-    \delta T(\vb{r}) = \sum_{n=1}^{N} \vu{F} \cdot \mathbf{G}_n(\vb{r}) \, (\chi_n \vb{H}_0).
-\end{equation}
-
-This formulation highlights an important difference from gravity. In gravity, each cell contributes a scalar quantity proportional to density. In magnetics, each cell contributes a vector quantity, increasing the number of parameters and the potential for ambiguity.
-
-As a result, voxel-based models are flexible but often underdetermined. They are used extensively in inversion, where regularization is required to constrain the solution.
-
-\subsection{Equivalent source representations}
-
-An alternative approach is to represent the magnetic field using a distribution of equivalent sources, rather than attempting to model the true geological body directly.
-
-In this method, a set of sources (e.g., dipoles or monopole pairs) is placed on a surface or at a constant depth, and their strengths are adjusted to reproduce the observed field. The forward model can be written as
-\begin{equation}
-    \delta T(\vb{r}) = \sum_{n=1}^{N} a_n \, G_n(\vb{r}),
-\end{equation}
-where $a_n$ are the amplitudes of the equivalent sources and $G_n$ are their Green's functions.  A Green's function describes the response of a field to a unit point source, and provides a fundamental building block from which solutions for arbitrary source distributions can be constructed by superposition.
-
-In equivalent source methods, the Green's function represents the response of a unit source located at a specified position. For potential fields, the fundamental kernel is $1/|\vb{r} - \vb{r}'|$, which is the solution to Laplace's equation. In magnetics, physical sources are dipolar, so the field is obtained from spatial derivatives of this kernel. 
-
-In practice, however, equivalent sources are often implemented using simplified kernels, with each source assigned an amplitude that reproduces the observed field. These sources are not intended to represent true geology, but rather to provide a flexible mathematical representation of the field that can be used for interpolation, continuation, and filtering.
-
-\ntextbox{Equivalent Source: Dipoles}{
-    \subsection{Equivalent Sources as Magnetic Dipoles}
-
-A physically consistent form of equivalent source modelling represents the magnetic field as a superposition of dipoles located at prescribed positions. In this approach, each equivalent source is assigned a dipole moment, and the observed field is reproduced by summing their contributions.
-
-Consider a set of $N$ dipoles located at positions $\vb{r}_n$, each with magnetic moment $\vb{m}_n$. The magnetic flux density at an observation point $\vb{r}$ due to a single dipole is given by
-\begin{equation}
-    \vb{B}_n(\vb{r}) = \frac{\mu_0}{4\pi}
-    \left[
-    \frac{3\vu{r}_n (\vb{m}_n \cdot \vu{r}_n)}{r_n^3} - \frac{\vb{m}_n}{r_n^3}
-    \right],
-\end{equation}
-where
-\begin{align*}
-    \vb{r}_n &= \vb{r} - \vb{r}_n', \\
-    r_n &= |\vb{r}_n|, \\
-    \vu{r}_n &= \frac{\vb{r}_n}{r_n}.
-\end{align*}
-Here, $\vb{r}_n'$ denotes the location of the $n$th source, and $\vb{r}$ is the observation point.
-
-The total magnetic field is then obtained by superposition:
-\begin{equation}
-    \vb{B}(\vb{r}) = \sum_{n=1}^{N} \vb{B}_n(\vb{r}).
-\end{equation}
-
-For total-field magnetic data, the observed anomaly is approximated as the projection of the magnetic field onto the direction of the Earth's field:
-\begin{equation}
-    \delta T(\vb{r}) = \vu{F} \cdot \vb{B}(\vb{r}),
-\end{equation}
-where $\vu{F}$ is the unit vector in the direction of the inducing field.
-
-Substituting the dipole expression, we obtain
-\begin{equation}
-    \delta T(\vb{r}) = \frac{\mu_0}{4\pi} \sum_{n=1}^{N} \vu{F} \cdot
-    \left[
-    \frac{3\vu{r}_n (\vb{m}_n \cdot \vu{r}_n)}{r_n^3} - \frac{\vb{m}_n}{r_n^3}
-    \right].
-\end{equation}
-
-This expression defines the forward model in terms of dipole moments.
-
-\paragraph{Parameterization}
-
-Each dipole moment can be written as
-\begin{equation}
-    \vb{m}_n = m_n \vu{m}_n,
-\end{equation}
-where $m_n$ is the magnitude and $\vu{m}_n$ is the direction of magnetization.
-
-In the case of induced magnetization, the direction is assumed known and equal to the Earth's field direction, so that
-\begin{equation}
-    \vb{m}_n = m_n \vu{F}.
-\end{equation}
-
-The forward model then reduces to solving for the scalar amplitudes $m_n$, which simplifies the problem considerably.
-
-\paragraph{Relation to Green's functions}
-
-The dipole formulation can be written compactly in terms of a Green's function,
-\begin{equation}
-    \delta T(\vb{r}) = \sum_{n=1}^{N} \mathbf{G}_n(\vb{r}) \, \vb{m}_n,
-\end{equation}
-where $\mathbf{G}_n(\vb{r})$ represents the dipole kernel that maps a dipole moment at $\vb{r}_n'$ to the field at $\vb{r}$.
-
-This kernel is derived from spatial derivatives of the fundamental potential-field Green's function,
-\begin{equation}
-    G(\vb{r}, \vb{r}') = \frac{1}{|\vb{r} - \vb{r}'|},
-\end{equation}
-reflecting the dipolar nature of magnetic sources.
-
-\paragraph{Interpretation}
-
-In this representation, the magnetic field is approximated by a distribution of dipoles whose strengths and orientations are chosen to reproduce the observed data. These equivalent sources need not correspond to actual geological bodies; rather, they provide a flexible mathematical representation of the field that preserves its spatial characteristics.
-}{core}\label{box:aside}
-
-Unlike voxel models, equivalent sources are not intended to represent physical geology. Instead, they provide a convenient mathematical representation of the observed field that preserves its spatial characteristics.
-
-This approach is particularly useful because it allows:
-\begin{itemize}
-    \item interpolation and gridding of irregularly spaced data,
-    \item continuation to different elevations,
-    \item application of spectral transformations.
-\end{itemize}
-
-Once an equivalent source model is constructed, the magnetic field can be evaluated anywhere in space, making it a powerful tool for data processing.
-
-\subsection{Practical considerations}
-
-Despite the additional complexity introduced by vector magnetization, the overall modelling workflow in magnetics closely parallels that of gravity. Fields are computed by summing contributions from simple elements, and models are refined through comparison with observations.
-
-The primary difference lies in the role of magnetization direction. If the direction of $\vb{M}$ is known or can be approximated (for example, using induced magnetization or reduction to the pole), the forward problem becomes only modestly more complex than in gravity. However, if the direction is unknown, the number of model parameters increases substantially, and ambiguity becomes a dominant issue.
-
-In practice, successful magnetic modelling relies on combining mathematical models with geological constraints and prior information. Forward modelling is therefore not just a computational exercise, but an interpretive process that integrates physics, geology, and data analysis.
+Despite the extra complexity of a vector source, the modelling workflow in magnetics closely parallels gravity: fields are computed by summing contributions from simple elements, and models are refined by comparing them with the observations (Figure~\ref{fig:mag-flow}).  The difference is the magnetization direction.  If we know it, or can reasonably assume it's induced, the forward problem is only modestly harder than in gravity.  If we don't, the number of parameters grows quickly and ambiguity takes over.  Either way, successful modelling depends on bringing in geological constraints and prior information, so forward modelling is as much an interpretive exercise as a computational one.
 
 \section{Looking Ahead}
 
-The preceding sections have developed the physical basis of magnetic fields, the role of material properties, and the methods used to model and transform magnetic data. Several important themes emerge that motivate the topics of the next chapters.
+Most of what we developed for gravity carried over to magnetics: superposition, the link between source depth and anomaly wavelength, continuation, and forward modelling with simple elements.  What's new is the direction of magnetization, which shapes every anomaly and adds a layer of ambiguity that gravity doesn't have.
 
-First, magnetic anomalies depend not only on the geometry of subsurface bodies, but also on the magnitude and direction of magnetization. While the assumption of induced magnetization allows many problems to be simplified, this approximation does not always hold. In particular, remanent magnetization can significantly alter both the amplitude and shape of anomalies. Understanding how magnetization is acquired and preserved in rocks is therefore essential, and forms the focus of the next chapter on paleomagnetism.
+Two chapters pick up directly from here.  We assumed throughout that magnetization is induced, and treated remanence mostly as a nuisance.  In the paleomagnetism chapter (Chapter~\ref{ch:paleomag}) we turn that around and use remanence to learn about the history of the field and of the rocks that recorded it.  The transformations we used here, continuation, reduction to the pole, and pseudo-gravity, all rely on Fourier methods, which we develop properly in Chapter~\ref{ch:fourier}.
 
-Second, many of the most useful tools in magnetic interpretation—such as reduction to the pole, continuation, and spectral depth estimation—are most naturally expressed in the Fourier domain. In this chapter, these methods have been introduced from a conceptual perspective, emphasizing their physical meaning and practical use. The next chapter on Fourier transforms will develop the mathematical framework that underlies these techniques, showing how convolution, filtering, and directional operators can be applied efficiently and systematically.
-
-Finally, the issue of non-uniqueness plays a central role in magnetic interpretation. Because both geometry and magnetization contribute to the observed field, multiple subsurface models can reproduce the same data. This makes magnetics, in many ways, a “worst-case” example for inverse problems. As a result, interpretation relies not only on forward modelling, but also on the incorporation of prior information, constraints, and regularization.
-
-In subsequent chapters, these ideas will be developed further. Paleomagnetism (Ch.~\ref{ch:paleomag}) will address the origin and stability of remanent magnetization, Fourier methods (Ch.~\ref{ch:fourier}) will formalize the transformations introduced here, and inversion theory (Ch.~\ref{ch:inversion}) will provide a framework for constructing models that are consistent with both the data and available geological information.
-
-\emph{Key idea:} Magnetic data are easy to acquire and highly sensitive to crustal structure, but their interpretation requires careful consideration of magnetization, spectral behavior, and non-uniqueness. The following chapters provide the tools needed to address these challenges.
-
+Finally, because both geometry and magnetization contribute to the field, magnetics is in many ways a worst-case example of non-uniqueness.  The inversion chapters (Chapter~\ref{ch:inversion}) show how to work backwards from the data to a model while bringing in the geological information needed to choose among the many that fit.
 
 \nocite{Blakely1995}
 \nocite{Breiner1973}

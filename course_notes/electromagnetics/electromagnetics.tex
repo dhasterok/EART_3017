@@ -144,7 +144,7 @@ derivations.
 \end{table}
 
 
-\section{Maxwell's equations}
+\section{Maxwell's equations}\label{sec:em-maxwell}
 One of the greatest contributions to modern physics was the recognition that all
 the observations governing electrical and magnetic systems could be linked
 through four general laws (Maxwell's Equations).  Many of these were originally
@@ -152,7 +152,7 @@ developed as separate laws, but in a less general form.  Maxwell's insight
 helped spur the development of both quantum mechanics and relativity.  So
 without further ado, Maxwell's Equations (for macroscopic systems):
 \begin{align}
-    \div \vb{D} & = \rho_{f}; & \text{Gauss's law of electricity} \\
+    \div \vb{D} & = \rho_{f}; & \text{Gauss's law of electricity} \label{eq:em-gauss} \\
     \div \vb{B} & =  0; & \text{Gauss's law of magnetism} \\
     \curl \vb{E} & = -\pdv{\vb{B}}{t};
         & \text{Faraday's law} \\
@@ -313,7 +313,7 @@ techniques fall into three categories:
     the subsurface.
 \end{description}
 
-\section{Ground Penetrating Radar, GPR}
+\section{Ground Penetrating Radar, GPR}\label{sec:em-gpr}
 We won't spend much time on ground penetrating radar because the physics is
 governed by the wave equation and as a result the techniques are in many ways
 the same as seismic methods.
@@ -636,7 +636,7 @@ and hydrology, geothermal systems, and imaging the lithosphere and upper mantle.
 These solutions are for $E$ and $H$ in time and space, where $\vb{E} =
 \vb{E}(x,y,z,t)$ and $\vb{H} = \vb{H}(x,y,z,t)$.
 
-\subsection{Magnetotellurics}
+\subsection{Magnetotellurics}\label{sec:em-mt}
 
 \subsubsection{Helmholtz equation}
 The diffusion equations in $E$ and $H$ (Equation~\ref{eq-diffusion}) are
@@ -1222,6 +1222,7 @@ when resistance is low.  While resistance is useful in an electronic setting, it
 is not an intrinsic physical property.  For a wire, resistance is determined by
 \begin{equation}
     R = \rho \frac{L}{A},
+    \label{eq:em-resistance}
 \end{equation}
 where $A$ and $L$ are the area and length of the wire, respectively, and both
 geometric terms.  The physical property of which leads to the effective
@@ -1266,6 +1267,7 @@ happens to capture some of the complexities related to the bulk resistivities of
 mixtures.  Archie's law is given by
 \begin{equation}
     \rho_{\mathrm{eff}} = \rho_f \phi^{-m},
+    \label{eq:em-archie}
 \end{equation}
 where $m$ is a constant, $\phi$ is the porosity, and $\rho_f$ is the
 resistivity of the fluid filling the void.  For spherical particles, $m$ is
@@ -1302,7 +1304,7 @@ and $\phi_i$ is the volume fraction of the $i$-th component.
     \label{fig:sigmelt}
 \end{figure}
 
-\subsection{Solid Phase Conduction}
+\subsection{Solid Phase Conduction}\label{sec:em-solidconduction}
 Electrical conduction occurs as charges are moved.  Generally, charges move in
 response to a an applied electric or a changing magnetic field.  In solids,
 moving charges requires energy, but in order for the charges to move an

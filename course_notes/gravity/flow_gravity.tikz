@@ -1,0 +1,36 @@
+% Flowchart: from gravity survey to interpretable anomaly (left), and from source to predicted anomaly (right).
+\begin{tikzpicture}[node distance=5.2mm]
+  \node[fchead] at (0,1.75) {Data};  \node[fchead] at (8.4,1.75) {Model};
+
+  \node[fcdata]  (g1) at (0,0)  {\textbf{1. Measure} relative gravity, $g$\\[-1pt]\fcassume{instrument reads differences tied to a base; can be linked to absolute gravity (\fcref{sec:grav-corrections})}};
+  \node[fcdata]  (g2) [below=of g1] {\textbf{2. Time-dependent corrections} \\[-1pt]\fcassume{Earth tides, instrument drift, E\"otv\"os if moving}};
+  \node[fcdata]  (g3) [below=of g2] {\textbf{3. Latitude correction}\\[-1pt]\fcassume{subtracts normal gravity using ellipsoidal model of Earth and removes rotational acceleration}};
+  \node[fcdata]  (g4) [below=of g3] {\textbf{4. Elevation and terrain corrections} \\[-1pt]\fcassume{free-air, Bouguer slab, and terrain corrections remove the station's height and standard rock density above the datum}};
+  \node[fcdata]  (g5) [below=of g4] {\textbf{5. Isostatic correction} (optional; Ch.~\ref{ch:isostasy})\\[-1pt]\fcassume{removes the roots that support topography computed from the topography grid, evaluated at the stations}};
+  \node[fcproc]  (g6) [below=12mm of g5] {\textbf{6. Grid irregular stations} \\[-1pt]\fcassume{interpolate data onto a regular mesh; required for Fourier methods (Box~\ref{box:gridding}); equivalent sources can be used to grid and change height in one step}};
+  \node[fcproc]  (g7) [below=of g6] {\textbf{7. Regional--residual separation}\\[-1pt]\fcassume{separates short and long-wavelength contributions, intrinsically assumes wavelength corresponds to depth (\fcref{sec:grav-regional})}};
+  \foreach \a/\b in {g1/g2,g2/g3,g3/g4,g4/g5,g5/g6,g6/g7} \draw[fcarrow] (\a) -- (\b);
+
+  \node[fcmodel] (h1) at ($(g5)+(8.4,0)$) {\textbf{a. Source model} \\[-1pt]\fcassume{build a geologic model of subsurface geometry (regular or irregular prisms, voxels, etc.) with density contrasts, $\Delta \rho$, relative to background}};
+  \node[fcmodel] (h2) at ($(g7)+(8.4,0)$) {\textbf{b. Compute gravity, $g_z$}\\[-1pt]\fcassume{compute vertical component of gravity, $g_z$, for individual sources and combine by superposition}};
+  \draw[fcarrow] (h1) -- (h2);
+
+  \draw[fccompare] (g7.east) -- node[above,font=\sffamily\scriptsize,text=red!60!black]{compare} (h2.west);
+
+  \node[fcgoal, text width=5.2cm] (it) at ($(g7)+(8.4,-2.8)$) {\textbf{Interpret:} depth, geometry, density contrast\\[-1pt]\fcassume{the residual is due to lateral density variations}};
+
+  \coordinate (padA) at ($(g1.west)+(-7mm,0)$);
+  \coordinate (padB) at ($(g6.west)+(-7mm,0)$);
+  \coordinate (padC) at ($(h1.east)+(7mm,0)$);
+  \begin{scope}[on background layer]
+    \node[fcgrpdata,  fit=(g1)(g2)(g3)(g4)(g5)(padA)] (gA) {};
+    \node[fcgrpproc,  fit=(g6)(g7)(padB)] (gB) {};
+    \node[fcgrpmodel, fit=(h1)(h2)(padC)] (gC) {};
+  \end{scope}
+  \node[fcgrplab, rotate=90, text=blue!50!black]  at ([xshift=3.6mm]gA.west) {Data reduction};
+  \node[fcgrplab, rotate=90, text=green!40!black, text width=3.1cm] at ([xshift=3.6mm]gB.west) {Data preparation};
+  \node[fcgrplab, rotate=90, text=orange!70!black] at ([xshift=-3.6mm]gC.east) {Modeling};
+  \draw[fcarrow] (gC.south -| it.north) -- (it.north);
+  \draw[fcarrow] (g7.south) |- (it.west);
+  \draw[fcarrow, dashed] (it.east) -| node[pos=0.8,sloped,above,font=\sffamily\scriptsize,xshift=9mm]{revise $\Delta\rho$ and geometry} ([xshift=9mm]gC.east |- h1.east) -- (h1.east);
+\end{tikzpicture}

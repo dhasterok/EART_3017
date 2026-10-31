@@ -1,0 +1,39 @@
+\begin{table}[tbh]
+    \centering
+    \caption{Sign conventions used in these notes.  In every field, $z$ is positive down, depth is positive, and $z=0$ is the surface or observation level.}
+    \label{tab:sign-conventions}
+    \small
+    \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Field}
+        & \textbf{Potential}
+        & \textbf{Field--potential relation}
+        & \textbf{Positive means} \\
+        \midrule
+        Gravity
+        & $U$; work done \emph{by} the field per unit mass, $U = G\int\rho/D\,\dd{v} > 0$
+        & $\vb{g} = +\grad U$
+        & $g_z > 0$ is downward; excess mass below gives a positive anomaly \\[4pt]
+
+        Magnetics (Blakely)
+        & $V$; work done \emph{against} the field per unit pole, $V = -C_m\,\vb{m}\cdot\grad_P(1/r)$, $C_m = \mu_0/4\pi$
+        & $\vb{B} = -\grad V$
+        & $B_z > 0$ is downward; inclination positive below horizontal \\[4pt]
+
+        Electrical
+        & $V$ (volts); work done \emph{against} the field per unit charge
+        & $\vb{E} = -\grad V$, $\vb{J} = -\sigma\grad V$ ($\grad V = -\rho\,\vb{J}$)
+        & current flows from high to low $V$ \\[4pt]
+
+        Heat flow
+        & $T$
+        & $q = k\,\pdv*{T}{z}$; flux vector $-k\grad T$
+        & $q > 0$ is heat lost upward through the surface \\[4pt]
+
+        Diffusion (general)
+        & $\phi$
+        & $\vb{J} = -k\grad\phi$
+        & flux runs down-gradient \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

@@ -11,65 +11,21 @@ From a geophysical perspective, gravity is fundamentally an integrative method. 
 
 Gravity is also the clearest setting in which to confront non-uniqueness. Many different mass distributions can produce indistinguishable gravity anomalies, and no gravity dataset alone can uniquely determine subsurface structure. Interpretation necessarily proceeds by constructing forward models, applying geological constraints, and asking what classes of models are consistent with the observations. Rather than a limitation of the method, this non-uniqueness is a defining feature of potential fields and motivates the careful use of simplified source models, assumptions, and corrections.
 
-In this chapter, gravity is developed as a steady-state potential field governed by Newtonian gravitation and Poisson's equation. We emphasize the principle of superposition, the role of canonical source geometries, and the connection between density variations and Earth structure and composition. Gravity provides the first opportunity in the course to see how simple models, forward calculations, and geological reasoning combine to extract physically meaningful constraints from inherently ambiguous data. These ideas will recur throughout the remaining geophysical methods and form the conceptual foundation for inversion and computational approaches introduced later.
-
-Gravity — Revised Planning Outline
-Framing \& motivation
-
-Gravity as the archetypal potential field
-What gravity measures and what it does not
-
-Key ideas
-
-Superposition
-- Geometry dominance
-- Non-uniqueness
-- Steady-state behavior
-
-Physical basis
-- Newtonian gravitation
-- Potential, field, Poisson's equation
-
-Superposition and building anomalies
-- From bodies to geology
-- Additivity as the organizing principle
-
-Canonical source models
-- Sphere
-- Infinite cylinder (2D)
-- Infinite slab
-- Point mass (conceptual)
-
-Density of Earth materials
-- Minerals → rocks → porosity
-- Revisiting mixing laws
-
-Corrections as geological assumptions
-- What is removed
-- What is assumed
-
-Forward modeling paradigms
-- Talwani (2D)
-- Pixel / voxel models
-- Vertical columns
-- Equivalent sources
-
-Non-uniqueness and interpretation
-- Equivalence
-- Limits of gravity alone
-
-Looking Ahead
-- Magnetics
-- Inversion
-- Isostasy (as separate chapter)
+In this chapter, gravity is developed as a steady-state potential field governed by Newtonian gravitation and Poisson's equation (Section~\ref{sec:grav-theory}), with an emphasis on superposition, canonical source geometries, and the connection between density variations and Earth structure and composition.  Figure~\ref{fig:grav-flow} shows how these pieces fit together, and it doubles as a map of the chapter.  The left column is what we do to the data.  We measure gravity and then strip away the parts of the signal that have nothing to do with the geology we're after (Section~\ref{sec:grav-corrections}): tides and drift, Earth's shape and rotation, and the elevation of the station and the rock above the datum.  Each of these corrections is an assumption about what Earth is like, so the anomaly that is left means only what those assumptions allow it to mean.  We then grid the data and separate the regional and residual fields (Section~\ref{sec:grav-regional}), which assumes that wavelength is a reasonable stand-in for depth.  The right column is what we predict from a model.  We build a density model, from canonical shapes (Section~\ref{sec:grav-canonical}) or from polygons and prisms (Section~\ref{sec:grav-forward}), with densities guided by what we know about rocks (Section~\ref{sec:grav-density}), and compute its gravity by superposition.  Interpretation happens where the two columns meet: we compare the residual with the prediction, revise the geometry and density contrasts, and repeat.  Because many models fit equally well, the goal is not to find \emph{the} answer but to work out which models are consistent with the data.  These ideas recur throughout the remaining geophysical methods and form the conceptual foundation for the inversion and computational approaches introduced later.
+\begin{figure}[hbtp]
+    \centering
+    \input{gravity/flow_gravity.tikz}
+    \caption{Data reduction and preparation scheme for modeling and interpreting gravity anomalies.}
+    \label{fig:grav-flow}
+\end{figure}
 
 \ntextbox{Key Concepts}{
 \begin{itemize}
-    \item \textbf{Gravity measures a force field produced by mass contrasts, not a state variable.}
+    \item \textbf{Gravity measures a force field produced by mass contrasts.}
 
-    Gravity observations reflect the present-day distribution of mass density and contain no intrinsic time dependence or memory of geological history.
+    Gravity observations reflect the distribution of mass density.
 
-    \textit{How does this distinguish gravity from methods that measure state variables (e.g., temperature) or time-dependent signals (e.g., waves)?}
+    \textit{How is gravity affected by composition, porosity, and pressure and temperature?}
 
     \item \textbf{Gravity anomalies arise through superposition of contributions from all mass contrasts.}
 
@@ -119,6 +75,12 @@ Looking Ahead
 
     \textit{How do different correction choices change the geological meaning of a gravity anomaly?}
 
+    \item \textbf{Anomaly wavelength reflects source depth and extent, so separating regional from residual is an interpretive choice.}
+
+    Deep sources cannot produce short wavelengths, but broad shallow sources can produce long ones, so no filter separates sources by depth alone.
+
+    \textit{What assumption about the regional field does each separation method make, and when does it fail?}
+
     \item \textbf{Gravity interpretation relies on forward modeling rather than direct inversion.}
 
     Interpretation proceeds by proposing models, computing their gravity response, and assessing consistency with observations rather than by recovering a unique solution.
@@ -126,16 +88,7 @@ Looking Ahead
     \textit{How does forward modeling shape the way gravity data are interpreted compared to imaging methods?}
 \end{itemize}
 }{core}
-% \begin{itemize}
-%     \item How do the force of gravity, the gravitational attraction, and the
-%     gravitational potential relate to one another? 
 
-%     \item How do we determine the gravitational attraction due to an object?
-
-%     \item What corrections must be applied to gravity data?
-
-%     \item What gives rise to variations in density?
-% \end{itemize}
 
 \section{Mathematical symbols and units}
 \begin{table}[hbt]
@@ -147,123 +100,238 @@ Looking Ahead
         Quantity &
         SI Unit \\
         \midrule
-        $x$, $y$, $z$   & distance                      & meter, m \\
-        $r$             & radius                        & meter, m \\
-        $m$             & mass                          & kilogram, kg \\
-        $V$             & volume                        & m$^{3}$ \\
-        $\rho$          & mass density                  & kg~m$^{-3}$ \\
-        $\vb{F}$      & force                         & newton, N = kg~m~s$^{-2}$ \\
-        $U$             & gravitational potential       & joule, J = N~m \\
-        $\vb{g}$      & gravitational acceleration    & m~s$^{-2}$ \\
-        $G$             & gravitational constant        & $6.6725985 \times
-            10^{-11}$m$^{3}$~kg$^{-1}$~s$^{-2}$ \\
-        %$\lambda$       & wavelength                    & m \\
-        %$k$             & wavenumber ($k = 2\pi \lambda^{-1}$)
-        %    & radians m$^{-1}$ \\
+        $x$, $y$, $z$   & distance                      & meter, \si{m} \\
+        $x'$, $y'$, $z'$ & source position               & meter, \si{m} \\
+        $D$             & distance from source to observer         & meter, \si{m} \\
+        $r$             & radius                        & meter, \si{m} \\
+        $m$             & mass                          & kilogram, \si{kg} \\
+        $V$             & volume                        & \si{m^{3}} \\
+        $\rho$          & mass density                  & \si{kg.m^{-3}} \\
+        $\vb{F}$        & force                         & newton, $\si{N} = \si{kg.m.s^{-2}}$ \\
+        $U$             & gravitational potential       & joule per kilogram, $\si{J.kg^{-1}} = \si{m^2.s^{-2}}$ \\
+        $\vb{g}$        & gravitational acceleration    & \si{m.s^{-2}} \\
+        $G$             & gravitational constant        & $6.6743 \times 10^{-11}~\si{m^{3}.kg^{-1}.s^{-2}}$ \\
         \bottomrule
     \end{tabular*}
 \end{table}
 
-The standard SI units of gravitational acceleration are m~s$^{-2}$, where 1~m~s$^{-2}$ is equivalent to 10$^2$~cm~s$^{-2}$ in the cgs system.  We also call the cgs unit the Gal (sometimes gal, after Galileo).  For geophysics, the changes that we seek are often much smaller than a Gal.  So we commonly use the mGal ({\it milli}-Gal, 10$^{-5}$~m~s$^{-2}$) and $\mu$Gal ({\it micro}-Gal, 10$^{-8}$~m~s$^{-2}$).
+The standard SI units of gravitational acceleration are m~s$^{-2}$, where \SI{1}{m.s^{-2}}\ is equivalent to 10$^2$~\si{cm.s^{-2}}\ in the cgs system.  We also call the cgs unit the Gal (sometimes gal, after Galileo).  The average gravitational acceleration at Earth's surface is about \SI{9.8}{m.s^{-2}}, or \SI{980}{Ga}, while the changes that we seek in geophysics are often much smaller than a Gal.  So we commonly use the mGal ({\it milli}-Gal, 10$^{-5}$~\si{m.s^{-2}}) and \si{\mu Gal}\ ({\it micro}-Gal, 10$^{-8}$~\si{m.s^{-2}}).  Anomalies due to geologic structure are typically a fraction of a mGal to tens of mGal, only a few parts in $10^{5}$ to $10^{7}$ of the total field.
 
+\ntextbox{Sign Conventions}{
+Throughout this chapter, the observation point (the observer) has unprimed coordinates $(x, y, z)$ and the source, a small volume element within a body, has primed coordinates $(x', y', z')$.  The $z$-axis is positive down, and $z = 0$ is the observer's level, so $z'$ is the depth of a source below the observer.  The potential is the work done \emph{by} the field per unit mass in bringing a test mass in from infinity, so it is defined with a positive sign, $U = +G\int \rho/D \, \dd{v}$, and $\vb{g} = +\grad U$.  With these choices $g_z$ is positive downward, and a positive density contrast below the observer produces a positive anomaly.  Conventions for the other fields are compared in Table~\ref{tab:sign-conventions}.
+}{alert}
 
-\section{Theory}
-In this section, we will cover the derivation of the gravitational attraction from the gravitational potential due to a uniform distribution of mass.  The goal is to develop a relationship that we can use to model gravity for a known geometry.  While we want ultimately want gravity, it is easier to work with the scalar potential than gravity, a vector quantity.  So the general procedure is to find the potential using superposition of small volumes of equal density and add them up---integrate over volume---and then find the gradient in the potential---take the derivative.
+\section{Theory}\label{sec:grav-theory}
+In this section, we derive the gravitational attraction due to a distribution of mass.  The goal is a relationship that we can use to calculate the gravity of a body with a known geometry and density.  While we ultimately want gravity, a vector, it is easier to work with the scalar potential.  So the general procedure is to find the potential by superposition---add up the potentials of small volumes of equal density, i.e., integrate over volume---and then find the gradient of the potential.
 
-The Newtonian law of universal gravitation state that the magnitude of force due to gravity is proportional to the product of the masses and the inverse square of the distance between them,
-\begin{equation}
-    \vb{F} = G \frac{m m_0}{r^2} \vu{r}.
-\end{equation}
-A $\vu{r}$ is added to indicate that the force acts in a line defined by the centers of the two masses.  In addition, we must add a constant, $G$, to make the units work out properly since Newton's formulation is actually a proportionality.  The distance between the two masses, $r$, is determined by their relative positions in space.  If we place one mass at $P$ located at $(x,y,z)$ and a second at $P'$ located at $(x',y',z')$, the distance between the two masses is given by the Pythagorean theorem:
+\subsection{Gravity of a Point Mass}
+The Newtonian law of universal gravitation states that the magnitude of the force due to gravity is proportional to the product of the masses and the inverse square of the distance between them.  If we place one mass, $m$, at $P'$ located at $(x',y',z')$ and a second, $m_0$, at $P$ located at $(x,y,z)$, the distance between them is given by the Pythagorean theorem,
 \begin{equation}
     r = [(x - x')^2 + (y - y')^2 + (z - z')^2]^{1/2}
 \end{equation}
-(Fig.~\ref{fig:twomass}).  The direction of the line between the centers is determined by the differences between the components,
+(Fig.~\ref{fig:twomass}).  The direction of the line between the centers is given by the unit vector
 \begin{equation}
-    \vu{r} = \frac{1}{r}[(x - x')\vu{x} + (y - y')\vu{y} + (z -
-    z')\vu{z}] .
+    \vu{r} = \frac{1}{r}[(x - x')\vu{x} + (y - y')\vu{y} + (z - z')\vu{z}] ,
 \end{equation}
-In order to make $\vu{r}$ a unit vector, we must divide by $r$.  By our definition above, we have defined the origin centered about $P'$.
+which points from $m$ toward $m_0$.  Dividing by $r$ makes $\vu{r}$ a unit vector.  The force on $m_0$ is
+\begin{equation}
+    \vb{F} = -G \frac{m m_0}{r^2} \vu{r} .
+\end{equation}
+The minus sign is there because gravity is attractive: the force on $m_0$ points toward $m$, opposite to $\vu{r}$.  The constant, $G$, makes the units work out properly since Newton's formulation is actually a proportionality.
 \begin{figure}[hbt]
     \centering
     \includegraphics[]{gravity/figures/two_masses2.pdf}
-    \caption{Two masses, one of interest $m$ located at $P'$ and the second a test mass, $m_0$, located at our point of observation $P$.  The unit vector is defined outwards from the center of mass, $m$, while the gravitational attraction, $\vb{g}$, at point $P$ due to $m$ is positive towards the center of mass $m$.}
+    \caption{Two masses, one of interest $m$ located at $P'$ and the second a test mass, $m_0$, located at our point of observation $P$.  The unit vector, $\vu{r}$, points from $m$ to $P$, while the gravitational attraction, $\vb{g}$, at $P$ due to $m$ points toward $m$.}
     \label{fig:twomass}
 \end{figure}
 
-Above, we have described the relationship between masses and the gravitational attraction.  How can we use this relationship to investigate Earth?  As it stands, it is difficult from just this relationship since it depends on two masses: the mass of interest, $m$, and a mass that we use to measure the force, $m_0$.  But suppose we use multiple instruments to measure mass---Earth is pretty big as you know.  This requires that all $m_0$'s are identical so that the value of the force would be the same for each instrument.  A better approach would be looking for a field which does not require a test mass.
+The force depends on two masses: the mass of interest, $m$, and the mass we use to measure the force, $m_0$.  This is inconvenient.  If we used multiple instruments, every $m_0$ would need to be identical to compare their measurements, and Earth is pretty big, as you know.  A better approach is to look for a field that does not require a test mass.
 
-Newton's second law of motion, defines a force as $\vb{F} = m\vb{a}$, where $\vb{a}$ is an acceleration.  If we assume our mass is a test mass
+Newton's second law of motion defines a force as $\vb{F} = m\vb{a}$, where $\vb{a}$ is an acceleration.  If we treat the second mass as a test mass
 \footnote{We will use the term test mass to indicate a small mass at our point of interest.  A test mass is a place holder within an equation and cancels out of derivations so its exact magnitude is irrelevant.  We will use a similar term to describe poles and charges in future chapters.},
 $m_0$, and change the designation of acceleration from $\vb{a}$ to $\vb{g}$, we can write
 \begin{equation*}
     \vb{F} = m_0 \vb{g} .
 \end{equation*}
-Equating the two equations above, we can solve for the acceleration due to
-gravity,
+Equating the two expressions for the force, $m_0$ cancels and we can solve for the acceleration due to gravity,
 \begin{equation}
-    \vb{g}(P) = - G \frac{m}{r^2} \vu{r}.
+    \vb{g}(P) = - G \frac{m}{r^2} \vu{r} .
 \end{equation}
-This result above is {\it fantastic} as it allows us to measure a field that will be the same regardless of the test mass we choose to determine it.  Note: the addition of the minus sign is a matter of convention and indicates that the force points away from our test mass, $m_0$, and in the direction of the mass, $m$.
+This result is {\it fantastic} as it gives a field that is the same regardless of the test mass we choose to measure it with.  It points toward $m$, which is why $\vu{r}$, directed away from $m$, is multiplied by a minus sign.
 
-We also want to get rid of the vector, at least for the moment, as keeping track of vector components can be quite tedious.  Since gravity is a potential field, we can relate the vector gravitational attraction to a scalar gravitational potential, $U$, by
+We would also like to get rid of the vector, at least for the moment, as keeping track of vector components can be tedious.  Gravity is a potential field, so we can relate the vector gravitational attraction to a scalar gravitational potential, $U$, by
 \begin{equation}
     \vb{g}(P) = \grad U(P) .
     \label{eq:gpotential}
 \end{equation}
-To find the potential from the gravitational attraction,
+We find the potential by integrating the attraction along a path from infinity, where we choose $U = 0$, to $P$.  Along a radial path,
 \begin{align*}
-    U(P) &= \int_{\infty}^{P} \vb{g} \cdot \vu{dr}' \\
-        &= - G \int_{\infty}^{P} \frac{m}{r'}\vu{r}' \cdot \vu{dr}' \\
-        &= -G \Bigg. \frac{m}{r} \Bigg|_\infty^P = G \frac{m}{r} .
+    U(P) &= \int_{\infty}^{r} \vb{g} \cdot \dd{\vb{l}} \\
+         &= - G m \int_{\infty}^{r} \frac{\dd{r'}}{r'^2}
+          = -G m \Bigg. \left(-\frac{1}{r'}\right) \Bigg|_\infty^r = G \frac{m}{r} .
 \end{align*}
+This is easy to verify by taking the gradient, $\grad (1/r) = -\vu{r}/r^2$, which returns $\vb{g}$.  The units of $U$ are m$^2$~s$^{-2}$, i.e., energy per unit mass.  We use the geophysical convention in which $U$ is positive, so that $\vb{g} = +\grad U$.
 
-If we wanted to use the equation above to determine the gravitational potential we could do so by employing the principle of superposition,
-\begin{equation*}
-    U = G \sum_i \frac{m_i}{r_i} .
-\end{equation*}
-However, can you imagine doing so for an object the the size of Earth?  Even a tiny crystal has so many individual atoms (point masses) that it would be impractical to compute $\vb{g}$ from so many sources.  But there is another, simpler way to employ the principle of superposition assuming the distribution of masses is relatively constant throughout the medium (Fig.~\ref{fig:massdensity}).  We can express this mass distribution as a mass density, $\rho$, in terms of the elemental mass, $\dd{m}$, per elemental volume, $\dd{v}$,
-\begin{equation*}
-    \dd{m} = \rho \, \dd{v} .
-\end{equation*}
-Inputting this relationship into the gravitational potential, we find
-\begin{equation}
-    U(P) = G \int_V \frac{\rho(P')}{r}\, \dd{v} .
-    \label{eq:gpot}
-\end{equation}
-Once we estimate the potential, we simply take the gradient to determine the gravitational attraction as indicated by Eq.~\ref{eq:gpotential},
-\begin{equation*}
-    \vb{g}(P) = - G \int_V \frac{\rho(P')}{r^2} \vu{r}\, \dd{v} .
-\end{equation*}
-Assuming mass is constant throughout the body, we can rewrite the above result as
-\begin{equation}
-    \vb{g}(P) = - G \rho \int_V \frac{\vu{r}}{r^2} \, \dd{v} .
-\end{equation}
+\ntextbox{Superposition}{
+    \paragraph{Superpostion of mass.} Before we add up the contributions of many masses, we should check that we are allowed to.  The physical premise is that the force one mass exerts on another is not altered by the presence of a third.  The force on a test mass, $m_0$, due to several masses is then the vector sum of the forces due to each,
+    \begin{equation*}
+        \vb{F} = \vb{F}_1 + \vb{F}_2 + \cdots .
+    \end{equation*}
+    This is an experimental fact of Newtonian gravity and it holds to very high accuracy in the weak fields we deal with; the nonlinear corrections of general relativity are of order $GM/(Rc^2) \sim 10^{-9}$ at Earth's surface.  Dividing by $m_0$, the same holds for the gravitational acceleration, $\vb{g} = \vb{g}_1 + \vb{g}_2 + \cdots$.
 
-\begin{figure}[hbt]
+    The potential inherits this property.  Let $U_1$ and $U_2$ be the potentials of two masses, so that $\vb{g}_i = \grad U_i$.  Because the gradient is a linear operator,
+    \begin{equation*}
+        \vb{g} = \vb{g}_1 + \vb{g}_2 = \grad U_1 + \grad U_2 = \grad (U_1 + U_2) .
+    \end{equation*}
+    Two potentials with the same gradient can differ only by a constant, and we have chosen $U = 0$ at infinity for each, so $U = U_1 + U_2$ exactly.  In addition, doubling a mass doubles its force, so the potential scales with the mass.  Together, additivity and scaling are the definition of a linear relationship between the sources and the potential,
+    \begin{equation}
+        U[c_1 m_1 + c_2 m_2] = c_1 U[m_1] + c_2 U[m_2] ,
+    \end{equation}
+    which is what we mean by the \emph{principle of superposition}.  For a collection of point masses it gives
+    \begin{equation*}
+        U = G \sum_i \frac{m_i}{r_i} .
+    \end{equation*}
+}{core}
+
+
+\subsection{From Mass to Density}  
+Can you imagine summing over every atom in an object the size of Earth?  Even a tiny crystal has so many individual atoms (point masses) that this would be impractical.  Superposition is what allows us to move from point masses to a continuous body, expressing the mass distribution as a mass density (Fig.~\ref{fig:massdensity}).  Imagine dividing the body into $N$ small cells of volume $\Delta v_i$ and uniform density $\rho_i$, so that cell $i$ has mass $\Delta m_i = \rho_i \Delta v_i$.
+\begin{figure}[hbtp]
     \centering
     \includegraphics[]{gravity/figures/density.pdf}
     \caption{Instead of adding up each mass, we can describe a body of uniform mass distribution (density, $\rho$) and integrate over volume to determine the gravitational attraction due to the body.}
     \label{fig:massdensity}
 \end{figure}
+If a cell is small compared with its distance to the observer, it acts as a point mass at its center, and by superposition the potential of the body is the sum of the potentials of its cells,
+\[
+    U(P) \approx G \sum_{i=1}^{N} \frac{\rho_i \, \Delta v_i}{D_i} .
+\]
+Here $D_i$ is the distance from cell $i$ to the observer.  From here on we write this distance as $D$, reserving $r$ for the radial coordinate of cylindrical and spherical coordinate systems.  Because the contributions simply add, without interacting, the approximation improves as the cells shrink, and in the limit $\Delta v_i \to 0$ the sum becomes an integral over the volume of the body,
+\begin{equation}
+    \coreeq
+    U(P) = G \int_V \frac{\rho(P')}{D}\, \dd{v} .
+    \label{eq:gpot}
+\end{equation}
+The integral is therefore not a new physical law, but the limit of superposition applied to ever smaller masses.  It requires only that $\rho$ be piecewise continuous, which is true of the bodies we consider: uniform density with sharp boundaries, since a boundary surface has no volume.  Once we have the potential, we take the gradient to find the gravitational attraction,
+\begin{equation*}
+    \vb{g}(P) = - G \int_V \frac{\rho(P')}{D^2} \vu{D}\, \dd{v} ,
+\end{equation*}
+where $\vu{D}$ is the unit vector from the volume element toward the observer.  If the density is uniform throughout the body, $\rho$ comes out of the integral,
+\begin{equation}
+    \vb{g}(P) = - G \rho \int_V \frac{\vu{D}}{D^2} \, \dd{v} .
+\end{equation}
 
-This result provides us with a simpler way to determine the gravitational attraction.  First determine $U$, then differentiate to find $\vb{g}$.
+Superposition does more than justify the integral.  We can split a body into any pieces we like, solve for each, and add the results, and the pieces may have negative contributions.  A body of density $\rho$ embedded in a uniform background of density $\rho_0$ is the same as the background plus a body of density contrast $\Delta\rho = \rho - \rho_0$.  This is why the following sections use $\Delta\rho$, and it is how we will build a fault from two half slabs.  Note, though, that the potential is linear in the \emph{density} but not in the \emph{geometry}: doubling the density doubles the anomaly, but doubling the depth does not simply scale it.  We will return to this distinction when we discuss interpretation.
 
-Traditionally gravimeters only measured the vertical component of gravity $g_z$, which was referenced to the geoid (local horizontal as measured by a spirit level).  This method is still the most commonly applied for exploration; hence, we only need to take the vertical derivative of the potential (i.e., $g_z = -\pdv{U}{z}$) for many applications.  The vertical component is given by
+
+\subsection{Vertical Gravity Component}
+Traditionally gravimeters measure only the vertical component of gravity, $g_z$, referenced to the local vertical (the direction of a plumb bob), and this is still the most commonly used component in exploration.  So for many applications we only need the vertical derivative of the potential.  With $z$ positive down, $\partial (1/D)/\partial z = -(z - z')/D^3 = (z' - z)/D^3$, so
+\begin{equation}
+    g_z = \pdv{U}{z} = G \rho \int_V \frac{(z' - z)}{D^3}\, \dd{v} = G \rho \int_V \frac{\cos\theta}{D^2}\, \dd{v} ,
+    \label{eq:gz}
+\end{equation}
+where $\cos\theta = (z' - z)/D$ and $\theta$ is the angle between the vertical and the line from the observer to the source.  Each element pulls the observer toward it with $G\rho \dd{v}/D^2$, but only the vertical part, $\cos\theta$ of this pull, is sensed by the gravimeter.  A source below the observer ($z' > z$) gives a positive contribution to $g_z$.  Writing the volume element in each of the commonly used coordinate systems gives
 \begin{align}
-    g_z &= - G \rho \int_z\int_y\int_x \frac{(z - z')}{r^3}\, \dd{x}\,\dd{y}\,\dd{z} &&
-    \text{Cartesian} \\
-    &= - G \rho \int_z\int_r\int_\phi \frac{(z - z')}{r^2}\, \dd{\phi}\,\dd{r}\,\dd{z} &&
-    \text{cylindrical} \\
-    &= - G \rho \int_r\int_\theta\int_\phi \sin \theta \cos \theta\,
-    \dd{\phi}\,\dd{\theta}\,\dd{r} &&
-    \text{spherical},
+    g_z &= G \rho \iiint \frac{(z' - z)}{D^3}\, \dd{x'}\dd{y'}\dd{z'}
+    && \text{Cartesian,} \quad D^2 = (x'-x)^2 + (y'-y)^2 + (z'-z)^2 \\
+    &= G \rho \iiint \frac{(z' - z)\, r}{[r^2 + (z' - z)^2]^{3/2}}\, \dd{r}\dd{\phi}\dd{z'}
+    && \text{cylindrical,} \\
+    &= G \rho \iiint \sin \theta \cos \theta\,
+    \dd{D}\dd{\theta}\dd{\phi}
+    && \text{spherical.}
 \end{align}
-for each of the commonly used coordinate systems.  These relationships are used to estimate observed gravity from an assumed set of mass distributions.
+In the cylindrical form, the $z$-axis runs vertically through the observer, $x' - x = r\cos\phi$ and $y' - y = r\sin\phi$, and $\dd{v} = r \dd{r}\dd{\phi}\dd{z'}$.  In the spherical form, the origin is at the observer, $\theta$ is measured from the downward vertical, and $\dd{v} = D^2 \sin\theta \dd{D}\dd{\theta}\dd{\phi}$, so the $D^2$ and the $1/D^2$ cancel.  These relationships are used to estimate the gravity we would observe from an assumed mass distribution.  The choice of coordinate system is made on the basis of symmetry: we will use cylindrical coordinates for slabs, whose symmetry axis can be placed through the observer, and spherical coordinates for the sphere.
 
 
-\section{Gravity Anomalies}
-Now that we have a way to determine the potential due to a mass distribution, lets look at some.  Consider a body of uniform density sitting in a half space with a different uniform density.  We will also make an important change in the way we estimate gravity here.  Instead of discussing absolute density, we will describe our bodies of interest in terms of either a mass excess or deficit (i.e. the difference in density between the body of interest and the medium; Fig.~\ref{fig:ds}).  We do this because for the same density contrast, the background gravitational attraction is uniformly increased or decreased by the value of the medium.  However, our measurements are relative which means that we can never be quite sure what the background attraction should be.
+\subsection{Poisson's Equation and Gauss's Law}
+The general theory of potential fields, including Laplace's and Poisson's equations, is developed in Chapter~\ref{ch:potential}.  That chapter writes the force as $\vb{F} = -\grad\phi$; geophysics takes the gravitational potential with the opposite sign, $U = -\phi$, so that $\vb{g} = +\grad U$ and a positive density contrast gives a positive anomaly.  In this convention Poisson's equation for gravity is
+\begin{equation}
+    \nabla^2 U = -4\pi G \rho ,
+\end{equation}
+which reduces to Laplace's equation, $\nabla^2 U = 0$, outside the mass.  Notice that there is no time derivative.  Unlike the heat equation (Chapter~\ref{ch:geothermics1}), the potential at any moment depends only on where the mass is at that moment: if mass moves, the field changes with it, and when the mass stops, so does the field.  Gravity therefore records the present-day density structure, but carries no memory of how or when that structure formed.  Integrating over a volume and applying the divergence theorem gives the integral form, Gauss's law for gravity,
+\begin{equation}
+    \oint_S \vb{g}\cdot\vb{n}\,\dd{S} = -4\pi G\, M_{\mathrm{enc}} ,
+\end{equation}
+where $\vb{n}$ is the outward normal to a closed surface $S$ and $M_{\mathrm{enc}}$ is the mass inside.  The flux of $\vb{g}$ through a closed surface depends only on the mass enclosed, not on how it is distributed.  The minus sign appears because $\vb{g}$ points inward, toward the mass.
+
+Gauss's law is a powerful shortcut when the symmetry is high.  For a sphere with a spherically symmetric density, $\vb{g}$ is radial and constant on any concentric sphere, so $g\,(4\pi r^2) = 4\pi G M$ and the sphere attracts like a point mass at its center.  For an infinite sheet of mass per unit area $\sigma$, a thin box straddling the sheet gives $2g = 4\pi G\sigma$, or $g = 2\pi G\sigma$, independent of distance from the sheet.  We will use both as checks on the derivations in the following sections.
+
+Gauss's law also tells us the one thing a gravity map can determine unambiguously.  Applying it to the observation plane and a distant hemisphere beneath it, the integral of the anomaly over the plane gives the total excess mass,
+\begin{equation}
+    M = \frac{1}{2\pi G} \iint \Delta g_z \, \dd{x}\dd{y} ,
+\end{equation}
+regardless of the depth or shape of the source.  For a point mass at depth $z_c$, a quick integration confirms that $\iint g_z\,\dd{x}\dd{y} = 2\pi G M$.  In practice we only survey a finite area and must first remove the regional field, so the mass estimate is limited by how completely the anomaly is captured.  The other consequences of Laplace's equation, namely that fields are smooth and attenuate with height, that boundary conditions matter, and that different sources can produce the same field, are developed in Chapter~\ref{ch:potential} and are central to the interpretation sections of this chapter.
+
+
+\section{Densities of Earth Materials}\label{sec:grav-density}
+Gravity responds to one property of the Earth, density.  The anomaly of a body depends not on its density but on its density \emph{contrast} with the surrounding rock,
+\begin{align}
+    \coreeq
+    \Delta\rho = \rho_\mathrm{body} - \rho_\mathrm{host},
+\end{align}
+so a dense body can produce a negative anomaly if its host is denser still.  Before modeling gravity we therefore need to know what controls density, how large contrasts are, and how well we can estimate them.
+
+\subsection{Physical and Chemical Controls on Density}
+Rock density is set by three things: which minerals the rock contains, how much of its volume is empty or filled with fluid, and, to a lesser degree, the pressure and temperature at which it sits.  Understanding each lets you predict, often at a glance, which of two rocks will be denser.
+
+\subsubsection{Composition}
+Rocks are made of a handful of minerals whose densities fall into two groups (Table~\ref{tab-density-minerals}).  The low density minerals---quartz and the feldspars---are $\sim$2550--\SI{2800}{kg.m^{-3}}.  The dark, Mg- and Fe-bearing minerals---olivine, pyroxene, amphibole, and garnet---are $\sim$3000--\SI{4300}{kg.m^{-3}}.  A rock is therefore denser the more of its volume is made of dark minerals.  This is why the darkness of a rock is a reasonable proxy for its density.  Granite, which is pale and rich in quartz and feldspar, has a median density of $\sim$\SI{2625}{kg.m^{-3}}.  Diorite, which has more dark minerals, is $\sim$2785.  Gabbro and basalt, which are dark and have few low density minerals, are $\sim$2975, and peridotite, which is almost entirely olivine and pyroxene, is $\sim$3350 (Table~\ref{tab-density}).  A volcanic rock and its plutonic equivalent have nearly the same density (granite and rhyolite, gabbro and basalt) because it is composition, not texture, that sets the matrix density.  The two differ only when the volcanic rock is vesicular or glassy.
+
+The same trend appears in the bulk chemistry.  The minerals above differ in what they are made of: quartz and K-feldspar are rich in \ce{SiO2}; olivine and pyroxene are rich in \ce{MgO} and \ce{FeO}; Ca-plagioclase and clinopyroxene carry \ce{CaO}.  If we write the chemical composition of an anhydrous rock as oxide weight percent, normalized to 100\%, a simple regression of density on composition \citep{Hasterok&Webb2017} gives
+\begin{equation}
+    \rho \approx 3111 - 4.6\,w_{\ce{SiO2}} + 8.5\,w_{\ce{MgO}} + 5.7\,w_{\ce{CaO}},
+    \label{eq:density-oxide}
+\end{equation}
+with $\rho$ in kg~m$^{-3}$ and $w$ the weight percent of each oxide.  The size and sign of each coefficient tell us how composition controls density.  Silica lowers density, by $\sim$\SI{46}{kg.m^{-3}} for every 10\% added, because it is concentrated in the lowest density minerals.  Magnesia raises it, by $\sim$85~kg~m$^{-3}$ per 10\%, because it is concentrated in the densest ones.  Lime has an intermediate effect.  Because Si and Mg change in opposite directions across the igneous spectrum, the density of an unaltered igneous rock is largely a measure of how mafic it is.  As an example, a basalt with 50\% \ce{SiO2}, 7\% \ce{MgO}, and 11\% \ce{CaO} gives $3111-230+60+63\approx3000$~kg~m$^{-3}$, close to the median of 2970 in Table~\ref{tab-density}.  The same equation is high for felsic rocks (about 2790 for a granite with 72\% \ce{SiO2}, 0.5\% \ce{MgO}, and 1.5\% \ce{CaO}) and low for ultramafic rocks, because it omits iron, the other main driver of density.  More accurate models add iron content and the ratios of the alkalis and alumina to the other oxides, and predict density to $\sim$3\%, but they are harder to read.  Equation~\ref{eq:density-oxide} should be read as a statement about sensitivity, not as a substitute for the tables.
+
+\subsubsection{Porosity and pore fill}
+Pores contribute almost no mass, so porosity lowers the density of a rock.  Treating the pore fluid as another component (Section~\ref{sec:porosity}),
+\begin{equation}
+    \rho_\mathrm{bulk} = (1-\phi)\rho_\mathrm{solid} + \phi\rho_\mathrm{fluid},
+\end{equation}
+where $\phi$ is the porosity (volume fraction), $\rho_\mathrm{solid}$ is the density of the mineral grains, and $\rho_\mathrm{fluid}$ is the density of the pore fill.  Each 10\% of porosity lowers the bulk density by $0.1(\rho_\mathrm{solid}-\rho_\mathrm{fluid})$, about \SI{165}{kg.m^{-3}} for a quartz sandstone saturated with water ($\rho_\mathrm{fluid}\approx1000$) and about 265 if dry.  A sandstone with $\rho_\mathrm{solid} = \SI{2650}{kg.m^{-3}}$ and $\phi=0.20$ has a bulk density of 2320 when saturated and 2120 when dry.  The \SI{200}{kg.m^{-3}} difference is why the water table is a gravity target in hydrogeophysics.
+
+Porosity explains why sediments, whose grains are as dense as most crystalline rocks, are usually less dense than them, and why their density ranges are so wide in Table~\ref{tab-density}.  A sand deposited at the surface can have a porosity above 30\%, but burial compacts and cements it, so the same rock at several kilometers depth is denser.  The grain composition also matters: at the same porosity, a limestone ($\sim$\SI{2710}{kg.m^{-3}} grains) is denser than a quartz sandstone ($\sim$2650), and a dolomite ($\sim$2850) is denser still.  Crystalline basement is usually modeled without porosity at depth, but the near-surface can contain cracks and weathering that lower the density of otherwise dense rock.
+
+\subsubsection{Pressure, temperature, and metamorphism}
+Rock is compressed at depth and expands when heated.  Over the crust these effects are a few percent at most and partly cancel (Section~\ref{sec:density}).  A larger effect comes from metamorphic reactions.  At high pressure, plagioclase reacts to form garnet and denser pyroxene, so a mafic rock of fixed bulk composition can be much denser as a granulite or eclogite than as a gabbro ($\sim$3200--3540 versus $\sim$2900--\SI{3000}{kg.m^{-3}}).  Densities estimated from bulk chemistry at surface conditions, including Equation~\ref{eq:density-oxide} and Table~\ref{tab-density}, therefore describe the low-pressure assemblage and underestimate rocks that reached high-pressure granulite or eclogite facies.  Garnet is a minor constituent of most crustal rocks, so the effect is usually small, but it matters for the lower crust and for crustal roots (Chapter~\ref{ch:isostasy}).
+
+\subsubsection{Alteration and weathering}
+Alteration replaces the original minerals with new ones, and most alteration reactions lower density.  Hydration produces low density, water-bearing minerals, and the clays that form from feldspar and mafic minerals, especially in near-surface igneous rocks, are much less dense than the minerals they replace.  Serpentinization converts olivine (3200--\SI{3400}{kg.m^{-3}}) to serpentine ($\sim$2500), lowering peridotite from $\sim$3300 to as little as $\sim$\SI{2500}{kg.m^{-3}}, and weathering adds porosity as well.  There are exceptions where the new minerals are dense.  Hydrothermal alteration of basalt can form abundant epidote (compare zoisite in Table~\ref{tab-density-minerals}), and reaction of carbonate with silica-bearing fluids forms calc-silicate skarns.  Releasing CO$_2$ shrinks the solid volume by 30--40\%, but because mass is lost with the gas the density rises by only $\sim$10--20\% (calcite and quartz to wollastonite, 2690 to \SI{2900}{kg.m^{-3}}).  Garnet- or magnetite-rich skarns, which add mass from the fluid, can be much denser.  The densities in Tables~\ref{tab-density} and~\ref{tab-density-minerals} describe fresh rock, so an altered outcrop can
+differ from the tabulated value for its rock type, usually by being less dense.
+
+
+\subsection{Estimating density from seismic velocity}
+We rarely measure density directly at depth.  Seismic velocity is the most widely available proxy, and velocity and density correlate because both increase with mafic content and decrease with porosity.  A widely used fit to laboratory and borehole data is the polynomial of \citet{Brocher2005},
+\begin{equation}
+    \rho = 1661.2 V_P - 472.1 V_P^2 + 67.1 V_P^3 - 4.3 V_P^4 + 0.106 V_P^5,
+\end{equation}
+for $\rho$ in \si{kg.m^{-3}} and $V_P$ in \si{km.s^{-1}} ($1.5 \lesssim V_P \lesssim \SI{8.5}{km.s^{-1}}$).  It gives about 2220, 2540, and \SI{2720}{kg.m^{-3}} at $V_P=3$, 5, and 6~km~s$^{-1}$, with a slope of roughly 215--290~kg~m$^{-3}$ per km~s$^{-1}$ through the crustal range.
+
+\citet{Christensen&Mooney1995} fit laboratory velocities of crystalline rock measured at crustal pressures and temperatures along an average continental geotherm.  Their linear relation
+\begin{equation}
+    \rho = 540.6 + 360.1\,V_P ,
+\end{equation}
+for $\rho$ in \si{kg.m^{-3}}, applies for $5.5 \lesssim V_P \lesssim \SI{7.5}{km.s^{-1}}$, and a quadratic fit for a crust of average petrology is
+\begin{equation}
+    \rho = 13151 - 3653.3\,V_P + 317.3\,V_P^2 .
+\end{equation}
+Because these account for the pressure and temperature at depth, they are the better choice for velocities measured within the crust, whereas the polynomial of \citet{Brocher2005} is better for shallow rocks and sediments at low velocity.
+
+Velocity--density relations are \emph{statistical}, not physical.  Composition and porosity change $V_P$ and $\rho$ in different proportions, so rocks of the same velocity can differ in density.  At $V_P = \SI{6}{km.s^{-1}}$ the Brocher and Christensen--Mooney relations agree to within $\sim$\SI{20}{kg.m^{-3}}, but at \SI{7}{km.s^{-1}} they differ by $\sim$\SI{90}{kg.m^{-3}}.  That matters: a layer \SI{1}{km} thick with a density error of \SI{100}{kg.m^{-3}} shifts the gravity by $2\pi G(\SI{100}{kg.m^{-3}})(\SI{1000}{m}) \approx \SI{4.2}{mGal}$.  Density estimated from velocity (or chemistry) is therefore a prior with uncertainty to carry into the modeling, not a measurement.
+
+\subsection{Densities of common materials}
+Tables~\ref{tab-density} and~\ref{tab-density-minerals} summarize densities for common rocks and minerals.  For igneous rocks the ranges are the 5--95\% quantiles of \citet{Hasterok&Webb2017}, modeled from bulk chemistry for anhydrous, non-porous rock at surface conditions; they are narrower than field and laboratory measurements, which include porosity and alteration.  Cumulate and mantle peridotite are estimated by an alternative method because measured densities of these rocks are depressed by serpentinization.  The remaining entries are from \citet{Telford_etal1990} and mindat.org.  Most silicate rocks lie between 2500 and \SI{3400}{kg.m^{-3}}; ores are much denser, which is why gravity is a good exploration tool for massive sulfide and oxide deposits.
+\input{gravity/densities}
+
+\subsection{Typical density contrasts}
+Contrasts are small compared with the densities themselves.  A basalt dike in granite has $\Delta\rho \approx 2970 - 2625 \approx \SI{345}{kg.m^{-3}}$, but granite against granodiorite is only $\sim-80$.  A sedimentary basin with $\rho\approx2300$ in \SI{2700}{kg.m^{-3}} crystalline basement has $\Delta\rho \approx \SI{-400}{kg.m^{-3}}$.  A massive sulfide body at 4500 in 2700 has $\Delta\rho \approx \SI{1800}{kg.m^{-3}}$.  Combined with the models of the next section, these sizes determine whether an anomaly is detectable, which is why contrast is the first number to estimate.
+
+The same idea underlies the standard reduction density of Section~\ref{sec:grav-bouguer}: the Bouguer correction removes the gravity of a slab of density $\rho_B$, so what remains is the response to the contrast between the real topography and that reference.
+
+
+\section{Canonical Models}\label{sec:grav-canonical}
+Now that we have a way to determine the potential due to a mass distribution, let's look at some simple geometries that illustrate some of the important principles of gravity and potential fields more broadly.  We will consider bodies with uniform density sitting in a half-space with a different uniform, background density.  We will also make an important change in the way we estimate gravity here.  Instead of discussing absolute density, we will describe our bodies of interest in terms of either a mass excess or deficit (i.e. the relative difference in density between the body of interest and the background; Fig.~\ref{fig:ds}).  This viewpoint allows us to isolate the gravity anomaly/response resulting from excess or deficit mass of the body of interest.
 \begin{figure}[h]
     \centering
     \includegraphics[]{gravity/figures/density_sensitivity.pdf}
@@ -272,207 +340,434 @@ Now that we have a way to determine the potential due to a mass distribution, le
     \label{fig:ds}
 \end{figure}
 
-In the derivations that follow, we will derive the gravity anomalies (or potential) due to several simple geometric objects: a buried sphere; an infinite slab of finite thickness; etc.  You may ask why we do such simple derivations when geologic objects have very complex shapes.  But to first order, geologic structures can approximated by these simple shapes, or perhaps a combination of a few.  For example, diapir shaped intrusions can be approximated as spheres and sedimentary layers or an aquifer can be approximated by the infinite slab. 
+In the derivations that follow, we will derive the gravity anomalies (or potential) due to several simple geometric objects: a buried sphere; an infinite slab of finite thickness; etc.  You may ask why we do such simple derivations when geologic objects have very complex shapes.  But to first order, geologic structures can approximated by these simple shapes, or perhaps a combination of a few.
 
-\subsection{Spherical Shell}
-One of the simplest objects that we can compute the gravitational potential for is a sphere (Figure~\ref{fig:ss}).  While the solution is straightforward and can easily determine the solution without a laborious integration, we will derive the result instead to illustrate how to illustrate the process of computing potential.
+These shapes are worth consideration despite their abstract nature because they show how depth, size, and density contrast control the shape and amplitude of an anomaly (Box~\ref{box:models}). Additionally, simple models can bound what is plausible even when the geology is more complicated.  These models also give answers we know to be correct.  Real gravity models are computed numerically, and before trusting such a code with a complicated model, we should check (benchmark) that it reproduces these simple ones.  If it cannot, the problem is in the code, not the geology.  We will use the analytic solutions in exactly this way when we turn to numerical forward modeling in Section~\ref{sec:grav-forward}.  For example, diapir shaped intrusions can be approximated as spheres and sedimentary layers or an aquifer can be approximated by the infinite slab. 
 
-Consider a sphere with uniform density, $\rho$, and radius, $a$.  We wish to determine the gravitational attraction due to this sphere at an observation point, $P$, a distance, $R$, from the center of the sphere.  To find the potential, we use Equation~\ref{eq:gpot},
-\begin{equation*}
-    U(R) = -G \rho \int_V \frac{\dd{v}}{D},
-\end{equation*}
-where $D$ is the distance to each volume element, $\dd{v}$.  The distance from $P$ to $\dd{v}$ is given by,
-\begin{equation*}
+\subsection{Buried Sphere}\label{sec:buried-sphere}
+The gravitational potential of a sphere is one of the simplest objects that we can derive (Figure~\ref{fig:buried-sphere}).  The solution is straightforward and can easily be determined without a laborious integration. Outside of the sphere, the potential is given by
+\[
+    U(R) = \frac{ G M_{\mathrm{sphere}} }{R},
+\]
+where $R$ is the distance from the observation point to the center of the sphere.  For a sphere of uniform density and radius $a$, the mass excess relative to the background is given by $M_{\mathrm{sphere}} = \Delta \rho V = \Delta \rho \tfrac{4}{3}\pi a^3$. So the potential is given as
+\[
+    U(R) = \tfrac{4}{3} \pi \Delta \rho G \frac{a^3}{R}.
+\]
+Now, let's show that we can derive this result using integration as an example of computing potential, which can be applied to bodies of more complex geometry.
+\begin{figure}[htb]
+    \centering
+    \includegraphics[]{gravity/figures/buried_sphere.pdf}
+    \caption{A buried sphere with radius $a$, density contrast with the surrounding rock $\Delta \rho$, and depth to the center $z_c$.}
+    \label{fig:buried-sphere}
+\end{figure}
+
+\subsubsection{Potential}
+We wish to determine the gravitational attraction due to this sphere at an observation point, $P$, a distance, $R$, from the center of the sphere.  To find the potential, we use Equation~\ref{eq:gpot},
+\[
+    U(R) = G \Delta \rho \int_V \frac{\dd{v}}{D},
+\]
+where $D$ is the distance to each volume element, $\dd{v}$ (Figure~\ref{fig:sphere-shell}).  The distance from $P$ to $\dd{v}$ is given by,
+\[
     D = (R^2 + r^2 - 2 R r \cos \theta)^{1/2},
-\end{equation*} 
-where $r$ is the radius of a spherical shell within the sphere.  In spherical coordinates, we can write the each volume element as $\dd{v} = r^2 \sin \theta \,\dd{r} \dd{\theta} \dd{\phi}$.  We want to add up the individual potentials from each volume element.
-\begin{figure}
+\]
+where $r$ is the radius of a spherical shell within the sphere.  In spherical coordinates, we can write the each volume element as $\dd{v} = r^2 \sin \theta \,\dd{r} \dd{\theta} \dd{\phi}$ (see Appendix~\ref{ch:coordinates} for a refresher on coordinate systems).  We want to add up the individual potentials from each volume element.
+\begin{figure}[hbt]
     \centering
     \includegraphics[]{gravity/figures/spherical_shell.pdf}
-    \caption{Description of symbols for a spherical shell.}
-    \label{fig:ss}
+    \caption{Description of symbols used to integrate over the volume of the buried sphere.}
+    \label{fig:sphere-shell}
 \end{figure}
 
 To do this, we need to integrate over each of the three coordinates:
 \begin{align*}
-    U(R) &= -G \rho \int_0^a \dd{r} \int_0^\pi \dd{\theta} \int_0^{2\pi} \frac{r^2
+    U(R) &= G \Delta \rho \int_0^a \dd{r} \int_0^\pi \dd{\theta} \int_0^{2\pi} \frac{r^2
         \sin \theta}{(R^2 + r^2 - 2 R r \cos \theta)^{1/2}} \dd{\phi} \\
-    &= -2 \pi G \rho \int_0^a \dd{r} \int_0^\pi
+    &= 2 \pi G \Delta \rho \int_0^a \dd{r} \int_0^\pi
         \frac{r^2 \sin \theta}{(R^2 + r^2 - 2 R r \cos \theta)^{1/2}} \dd{\theta} .
 \end{align*}
 Integrating over $\theta$ is a bit annoying but we can show
-\begin{equation*}
+\[
     D \,\dd{D} = R r \sin \theta \,\dd{\theta} ,
-\end{equation*}
+\]
 which simplifies our integral considerably,
 \begin{align*}
-    U(R) &= -2 \pi G \rho \int_0^a \dd{r} \int_{D_{\mathrm{min}} 
+    U(R) &= 2 \pi G \Delta \rho \int_0^a \dd{r} \int_{D_{\mathrm{min}} 
         = R - r}^{D_{\mathrm{max}} = R + r} \frac{r}{R} \dd{D} \\
-    &= -2 \pi G \rho \int_0^a \frac{r}{R} \Bigg. D \Bigg|_{R - r}^{R + r} \dd{r} \\
-    &= -2 \pi G \rho \int_0^a \frac{r}{R} [R + r - (R - r)] \dd{r} \\
-    &= -4 \pi G \rho \int_0^a \frac{r^2}{R} \dd{r} .
+         &= 2 \pi G \Delta \rho \int_0^a \frac{r}{R} \Bigg. D \Bigg|_{R - r}^{R + r} \dd{r} \\
+         &= 2 \pi G \Delta \rho \int_0^a \frac{r}{R} [R + r - (R - r)] \dd{r} \\
+         &= 4 \pi G \Delta \rho \int_0^a \frac{r^2}{R} \dd{r} .
 \end{align*}
 Our final step is to then take the integral over $r$,
+\[
+    U(R) = \tfrac{4}{3} \pi G \Delta \rho \Bigg. \frac{r^3}{R} \Bigg|_0^a ,
+\]
+to arrive at the potential of a sphere,
+\begin{equation}
+    \workeq
+    U(R) = \tfrac{4}{3} \pi G \Delta \rho \frac{a^3}{R} .
+    \label{eq:sphere-potential}
+\end{equation}
+
+\subsubsection{Gravity}
+Relative gravimeters measure the vertical component of gravity, so we differentiate the potential (Equation~\ref{eq:sphere-potential}) with respect to the vertical coordinate of the \emph{observation point}, $(x, z)$.  The coordinate axes are defined with $x$ defined horizontally as a distance along the surface of the Earth with $x=0$ centered above the sphere, and $z$-axis positive down with $z=0$ at the surface and $z_c$ the depth to the center of the sphere (Figure~\ref{fig:buried-sphere}).  The distance from the observation point to the center is then
+\[
+    R = [x^2 + (z_c - z)^2]^{1/2}.
+\]
+With $g = \nabla U$ and $z$ positive down,
 \begin{align*}
-    U(R) &= -\frac{4}{3} \pi G \rho \Bigg. \frac{r^3}{R} \Bigg|_0^a \\
-    &= -\frac{4}{3} \pi G \rho \frac{a^3}{R} .
+    g_z = \pdv{U}{z} &= \tfrac{4}{3} \pi G \Delta\rho\, a^3 \pdv{R^{-1}}{z} \\
+    \pdv{R^{-1}}{z} &= -\frac{1}{R^2}\pdv{R}{z} = \frac{z_c - z}{[x^2 + (z_c - z)^2]^{3/2}} .
 \end{align*}
+Evaluating on the surface ($z = 0$) gives the gravity anomaly of a buried sphere,
+\begin{equation}
+    \coreeq
+    g_z(x) = \tfrac{4}{3} \pi G \Delta\rho\, a^3 \frac{z_c}{(x^2 + z_c^2)^{3/2}} .
+\end{equation}
+The gravity field from the buried sphere is peaked over the sphere and then rapidly as one moves further away (Figure~\ref{fig:sphere-gravity}).  Because $z$ is positive down and the excess mass lies below the observer, a positive density contrast produces a positive anomaly.
+\begin{figure}[htb]
+    \centering
+    \input{gravity/buried_sphere_anomaly}
+    \caption{The vertical gravity anomaly due to a buried sphere.}
+    \label{fig:sphere-gravity}
+\end{figure}
 
-We will leave the derivation of the gravitational attraction to the problem set.
+Let's look at the implications of this result in a little more detail (Table~\ref{tab:sphere}).  We'll start by reformulating the gravity anomaly into a magnitude, $g_{\mathrm{max}}$ and a shape, $f(x)$,
+\[
+    g_z(x) = g_{\mathrm{max}} f(x).
+\]
+The maximum anomaly occurs at $x=0$,
+\[
+    g_{\mathrm{max}} = \tfrac{4}{3}\pi G \Delta \rho \frac{a^3}{z_c^2},
+\]
+and is the same attraction a point mass at the sphere's center would have.  The shape is described by
+\[
+    f(x) = \left[ 1 + \left(\frac{x}{z_c}\right)^2 \right]^{-3/2} ,
+\]
+which resembles a Gaussian, but with tails that decay more slowly.
+\begin{table}[htb]
+    \centering
+    \caption{Controls on the magnitude and shape of the gravity anomaly for a buried sphere.}
+    \label{tab:sphere}
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Parameter} & \textbf{Effect on magnitude} & \textbf{Effect on shape} \\
+        \midrule
+        Excess mass, $M = \tfrac{4}{3}\pi a^3 \Delta\rho$ & $g_{\max} \propto M$ & None \\
+        Depth to center, $z_c$ & $g_{\max} \propto z_c^{-2}$ & Width $\propto z_c$ \\
+        Horizontal position & None & Shifts the anomaly \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+Density contrast and radius appear only through their product, so a profile cannot separate them: a sphere of radius $2a$ with contrast $\Delta\rho/8$ produces an identical anomaly.  Depth is different as it controls the shape, so it can be read from the width alone.  Interpretation therefore proceeds in order: the width gives $z_c$, and the amplitude at that depth gives the mass, $M = g_{\max} z_c^2/G$.  Because the sphere must fit beneath the surface ($a < z_c$), the mass also sets a lower bound on the contrast, $\Delta\rho \ge 3 g_{\max}/(4\pi G z_c)$.
 
-\subsection{Infinite Slab}
-Consider a circular slab of finite extent (we will get to the infinite part later) with a radius of $R$, thickness, $h$, and a uniform density distribution, $\rho$ (Figure~\ref{fig:slab}).  We wish to find the vertical component of gravity, $g_z$, due to this slab at point, $P$, at a distance $b$ above the surface.  Starting with the general gravitational potential, equation \ref{eq:gpot},
+\ntextbox{Depth-to-Width Relationship}{
+    For many simple, finite geometric bodies, it is possible to develop depth-to-width relationships that relate the width of an observed gravity anomaly to the depth of burial of the body with anomalous density.  Each such relationship may require slightly different definitions of width suitable to the geometry.
+    
+    For a buried sphere, we define the anomaly's width as the full-width at half-maximum (FWHM), $w = 2 x_{1/2}$ where $x_{1/2}$ is defined as the position at which $g_z(\pm x_{1/2}) = \tfrac{1}{2} g_z(x = 0)$.  After some algebra (left as an exercise for the reader), we can show the depth to the center of the sphere can be estimated from the width of the anomaly by
+    \begin{equation}
+        \coreeq
+        z_c \approx 0.65 w ,
+    \end{equation}
+    where $w$ is the FWHM or twice $x_{1/2}$.  Note the top of the sphere is at $z_c - a$.
+
+    Other shapes result in different coefficients, so width determines depth only once a shape has been assumed.  However, a general relationship arises from the width-to-depth relationships---or rather their inverse: \textbf{shallow bodies} \textit{are characterized by narrow anomalies} while \textbf{deep bodies} \textit{exhibit wide anomalies}.  This rule-of-thumb holds for compact bodies.  However, wide, thin bodies violate this principle because the anomaly width reflects the body's lateral extent rather than its depth.  
+}{core}
+
+\subsection{Infinite (Bouguer) Slab}\label{sec:grav-slab}
+The buried sphere is a compact body: its anomaly is localized, it falls off quickly with distance, and its width tells us its depth.  The slab is the opposite limit, a body whose lateral extent is much greater than both its thickness and its distance from the observer.  Flat-lying basin fill, a regional aquifer, or a sheet of ice or water all look like slabs to an observer in the middle of one.  Slabs are also behind one of the most common steps in gravity processing, the simple Bouguer correction for topography (Section~\ref{sec:grav-bouguer}), and they are used to account for broad regional features in local surveys.
+
+The sphere teaches that the farther you are from a mass, the weaker its pull, falling off as $1/R^2$.  Keep that expectation in mind.  Before we derive anything, predict what happens to the attraction of a thick, flat-lying layer as you move towards or away from it, and then compare your prediction with the result below.  The result is somewhat counterintuitive.
+
+To derive the gravity anomaly resulting from an infinite slab, we will work in cylindrical coordinates to exploit radial symmetry (Figure~\ref{fig:slab}).  We start with a finite body: a vertical cylinder of radius $R$, thickness $h$, depth to the top of the slab at $d$, and uniform density contrast $\Delta\rho$.  The observation point $P$ is placed on its axis at the surface, $z = 0$ (Figure~\ref{fig:slab}).  Letting $R \to \infty$ turns the cylinder into a slab, and the finite-$R$ result tells us how large $R$ must be for the slab to be a good approximation.  As before, $z$ is positive down.  We write the potential with the density contrast, $\Delta\rho$, since only the anomaly matters.  Starting with the general gravitational potential, Equation~\ref{eq:gpot},
 \begin{equation*}
-    U(P) = -G \rho \int_V \frac{\dd{v}}{D} .
+    U(P) = G \Delta \rho \int_V \frac{\dd{v}}{D} ,
 \end{equation*}
-We will perform the integration over the volume of the infinite slab in cylindrical coordinates to exploit symmetry and convenience of the system that are more difficult to do in a Cartesian reference frame.
+where $D$ is the distance the observer and the volume element.
 \begin{figure}[bthp]
   \centering
   \includegraphics[width=\textwidth]{gravity/figures/infinite_slab.pdf}
-  \caption{An infinite slab with thickness, $h$, and density, $\rho$.  Our observation point, $P$, sits a distance $b$ above the surface.  Each infinitesimally small volume, $dv$, has a mass, $dm = \rho dv$.  Note: as is often the case with geophysics, we have defined the $z$-axis as positive down.  Also defining the top of the slab to be at $z=0$ results in a negative value for the height above the surface.}
+  \caption{An infinite slab with thickness, $h$, depth, $d$, and density, $\Delta \rho$.  Our observation point, $P$, sits at the surface, $z = 0$.  Each infinitesimally small volume, $dv$, has a mass, $dm = \Delta \rho dv$.  Note: as is often the case with geophysics, we have defined the $z$-axis as positive down.}
   \label{fig:slab}
 \end{figure}
 
-Sitting at an observation point above the slab, we will integrate over the volume of the slab by integrating infinitesimally small segments around a cylindrical rings and starting from the axis moving away and from the top to the bottom of the slab (Figure~\ref{fig:slab} and \ref{fig:dv}.
+To integrate, we need to sum infinitesimally small volume elements around cylindrical rings, starting from the axis and moving to $R$ and from the top to bottom of the slab (Figure~\ref{fig:slab} and \ref{fig:dv}).
 \begin{figure}[bthp]
   \centering
   \includegraphics{gravity/figures/volume_element.pdf}
   \caption{A volume element as defined by the cylindrical coordinate system.}
-  \label{fig:slab}
+  \label{fig:dv}
 \end{figure}
-First though, we need to write our potential in cylindrical coordinates.  A volume element in cylindrical coordinates is defined as $\dd{v} = r \dd{\phi} \dd{r} \dd{z}$.  The distance from the observation point to the volume element, $D = (r^2 + (z + b)^2)$.  Hence, the potential in cylindrical coordinates is given by
+Each volume element is $\dd{v} = r \dd{\phi} \dd{r} \dd{z'}$, where $r$ is the distance from the axis, $\phi$ is the azimuth, and $z'$ is the depth of the volume element below the surface ($d \le z' \le d + h$).  We use $z$ for the vertical coordinate of the \emph{observer}, which we will set to $z = 0$ only after differentiating.  The distance between the observer and the volume element is $D = [r^2 + (z' - z)^2]^{1/2}$.  Following substitution, the potential in cylindrical coordinates becomes
 \begin{equation*}
-    U = -G \rho \int_0^h \int_0^R \int_0^{2\pi}
-    \frac{r \dd{\phi} \dd{r} \dd{z}}{(r^2 + (z + b)^2)^{1/2}}
+    U(z) = G \Delta \rho \int_d^{d + h} \int_0^R \int_0^{2\pi}
+    \frac{r \dd{\phi} \dd{r} \dd{z'}}{[r^2 + (z' - z)^2]^{1/2}} .
 \end{equation*}
-Note: even though this is an infinite slab, we will perform the integration for a slab of finite radius $R$ and later discuss the implications as $R \to \infty$.  To find the gravitational acceleration, we need to take the gradient of potential.  We are only interested in the vertical component of gravity, so
-\begin{equation*}
-    \pdv{}{z} U(D) = \pdv{}{z} \left[ -G \rho \int_0^h \int_0^R \int_0^{2\pi}
-    \frac{r \dd{\phi} \dd{r} \dd{z}}{(r^2 + (z + b)^2)^{1/2}} \right]
-\end{equation*}
-Since only the denominator of the fraction within the integral has a z-term, all other components can be assumed constants during integration, i.e.,
-\begin{equation*}
-    g_z = \pdv{}{z} U = -G \rho \int_0^h \int_0^R \int_0^{2\pi} r \dd{\phi}
-    \dd{r} \dd{z} \pdv{}{z} \frac{1}{(r^2 + (z + b)^2)^{1/2}} .
-\end{equation*}
+Note: even though this is an infinite slab, we will perform the integration for a slab of finite radius $R$ and later discuss the implications as $R \to \infty$.
 
-Evaluating the derivative, we find
+Normally we would finish the integral to obtain $U$ and then differentiate, as we did for the sphere.  Here we reverse the order because it makes the integration easier: finishing the potential first requires the integral of $\sqrt{R^2 + (z' - z)^2}$ over $z'$, which produces a logarithm, whereas differentiating first leaves integrands we can evaluate directly.
+
+With $\vb{g} = \grad U$ and $z$ positive down, the vertical component of gravity is the derivative of the potential with respect to the observer's coordinate, $z$,
+\[
+    g_z = \pdv{U}{z} = G \Delta \rho \int_d^{d + h} \int_0^R \int_0^{2\pi} r \dd{\phi}
+    \dd{r} \dd{z'} \pdv{}{z} \frac{1}{[r^2 + (z' - z)^2]^{1/2}} .
+\]
+Only the denominator depends on $z$,
+\[
+    \pdv{}{z} \frac{1}{[r^2 + (z' - z)^2]^{1/2}}
+    = \frac{(z' - z)}{[r^2 + (z' - z)^2]^{3/2}} .
+\]
+Next, we evaluate the derivative at the observation point, $z = 0$, so that $z' - z = z'$,
+\[
+    g_z = G \Delta \rho \int_d^{d + h} \int_0^R \int_0^{2\pi}
+    \frac{z'\, r \dd{\phi} \dd{r} \dd{z'}}{[r^2 + z'^2]^{3/2}} .
+\]
+This is positive, as it must be for excess mass below the observer.
+
+Since all terms in the integrand are independent of $\phi$, we integrate around the ring: $\int_0^{2\pi} \dd{\phi} = 2\pi$,
+\[
+    g_z = 2 \pi G \Delta \rho \int_d^{d + h} \int_0^R
+    \frac{z'\, r \dd{r} \dd{z'}}{[r^2 + z'^2]^{3/2}} .
+\]
+Now integrate over $r$ from the axis to the edge of the cylinder; $z'$ is a constant,
+\[
+    \int_0^R \frac{z'\, r \dd{r}}{[r^2 + z'^2]^{3/2}}
+    = \eval{-\frac{z'}{[r^2 + z'^2]^{1/2}}}_0^R 
+    = 1 - \frac{z'}{[R^2 + z'^2]^{1/2}} .
+\]
+Inserting this result,
+\[
+    g_z = 2 \pi G \Delta \rho \int_d^{d + h}
+    \left[ 1 - \frac{z'}{[R^2 + z'^2]^{1/2}} \right] \dd{z'} .
+\]
+The last integral is over the thickness of the slab.  The second term has the form $\int z'\,\dd{z'}/(R^2 + z'^2)^{1/2}$, which integrates to $(R^2 + z'^2)^{1/2}$,
 \begin{align*}
-    \pdv{}{z} \frac{1}{(r^2 + (z + b)^2)^{1/2}}
-    &= -\frac{1}{2} 2 (z + b) \frac{1}{(r^2 + (z + b)^2)^{3/2}} \\
-    &= -\frac{(z + b)}{(r^2 + (z + b)^2)^{3/2}} .
+    \int_d^{d + h} \left[ 1 - \frac{z'}{[R^2 + z'^2]^{1/2}} \right] \dd{z'}
+    &= \eval{z' - [R^2 + z'^2]^{1/2}}_d^{d + h} \\
+    &= h - [R^2 + (d + h)^2]^{1/2} + [R^2 + d^2]^{1/2} .
 \end{align*}
-Inserting this result back into the vertical gravitational acceleration above,
-\begin{equation*}
-    g_z = -G \rho \int_0^h \int_0^R \int_0^{2\pi} 
-    \frac{(x + b) r \dd{\phi} \dd{r} \dd{z}}{(r^2 + (z + b)^2)^{3/2}} .
-\end{equation*}
-Integrating around the cylindrical ring (over $\phi$) is easy since there are no
-$\phi$'s in our expression and can all be assume constant.  The integral we are
-performing is
-\begin{align*}
-    \int_0^{2\pi} \dd{\phi} &= \bigl. \phi \bigr|_0^{2\pi} \\
-    &= 2\pi - 0 = 2\pi .
-\end{align*}
-Inserting this result into our equation above,
-\begin{equation*}
-    g_z = -2 \pi G \rho \int_0^h \int_0^R
-    \frac{(x + b) r \dd{r} \dd{z}}{(r^2 + (z + b)^2)^{3/2}} .
-\end{equation*}
-Next, we perform the integration over $r$ from the axis out to the edge of the
-slab,
-\begin{align*}
-    \int_0^R \frac{(x + b) r \dd{r}}{(r^2 + (z + b)^2)^{3/2}} 
-    &= \left.  \frac{-(z + b)}{(r^2 + (z + b)^2)^{1/2}} \right|_0^R. \\
-    &= -\frac{(z + b)}{(R^2 + (z + b)^2)^{1/2}} + \frac{(z + b)}{((z + b)^2)^{1/2}} \\
-    &= -\frac{(z + b)}{(R^2 + (z + b)^2)^{1/2}} + \frac{(z + b)}{((z + b)} \\
-    &= -\frac{(z + b)}{(R^2 + (z + b)^2)^{1/2}} + 1 .
-\end{align*}
-Inserting this result into $g_z$, we find,
-\begin{equation*}
-    g_z = -2 \pi G \rho \int_0^h \int_0^R
-    \left[ 1 - \frac{(z + b)}{(R^2 + (z + b)^2)^{1/2}} \right] \dd{z} .
-\end{equation*}
-We need to perform one last to integration to derive the gravitation due to a slab with finite extent,
-\begin{align*}
-    \int_0^h \left[ 1 - \frac{(z + b)}{(R^2 + (z + b)^2)^{1/2}} \right] \dd{z} 
-    &= \int_0^h dz - \int_0^h \frac{(z + b)}{(R^2 + (z + b)^2)^{1/2}} \dd{z} \\
-    &= \bigl. z \bigr|_0^h + \bigl. (R^2 + (z + b)^2)^{1/2} \bigr|_0^h \\
-    &= h + (R^2 + (h + b)^2)^{1/2} - (R^2 + b^2)^{1/2} .
-\end{align*}
-Inserting this result, we arrive at
+The attraction of a vertical cylinder on its axis is therefore
 \begin{equation}
-    g_z = -2 \pi G \rho [h + (R^2 + (h + b)^2)^{1/2} - (R^2 + b^2)^{1/2}] .
+    g_z = 2 \pi G \Delta \rho \left\{ h - [R^2 + (d + h)^2]^{1/2} + [R^2 + d^2]^{1/2} \right\} .
+    \label{eq:slab-cylinder}
 \end{equation}
+As a check, when $R = 0$ the cylinder has no mass, and indeed $h - (d + h) + d = 0$.
 
-Now that we have an expression for a slab with finite extent, let us consider what happens as $R \to \infty$.  As $R \to \infty$, the $R^2$ term dominates over the other terms, i.e., $R >> b^2$ and $R >>(h + b)^2$ terms.  Hence, these terms can be considered negligible, resulting in the approximation,
-\begin{equation*}
-    g_z = -2 \pi G \rho [h + R - R] .
-\end{equation*}
-as $R \to \infty$.  Simplifying,
+Now let us consider what happens as $R \to \infty$.  For $R \gg d + h$, we can expand each square root, $[R^2 + c^2]^{1/2} \approx R + c^2/2R$, so that
+\[
+    g_z \approx 2 \pi G \Delta \rho \left[ h - \frac{(d + h)^2 - d^2}{2R} \right]
+    = 2 \pi G \Delta \rho \left[ h - \frac{h(2d + h)}{2R} \right] .
+\]
+The second term vanishes as $R \to \infty$, leaving
 \begin{equation}
-    g_z = -2 \pi G \rho h .
+    \coreeq
+    g_z = 2 \pi G \Delta \rho\, h .
 \end{equation}
+We can use the approximation whenever the extent of the slab is much greater than both its thickness and the depth to its top, $R \gg d + h$.  The fractional error is about $(2d + h)/2R$, or $\approx d/R$ for a thin layer.  This solution is known as the Bouguer slab approximation, named after an early French geophysicist, Pierre Bouguer.
 
-The above result for an infinite slab is also known as the Bouguer slab approximation.  Note the result does not depend on the actual height above the slab.  We can use this approximation whenever the extent of the slab is much much greater than our height above it.
+Before the derivation you were asked to predict what happens as you move closer or further from the slab. The Bouguer slab \emph{does not} depend on its depth, $d$, seemingly contradicting the inverse-square law.  Why doesn't gravity weaken as the slab is buried deeper?  The answer: as it moves further away, we ``see'' more of the slab with this extra mass exactly compensating for the extra distance from it.  
 
 
-\section{Measuring Gravity}
-Gravity is perhaps the second most accurate measurement that we can make after frequency (time).  Gravity measurements can be measured to an accuracy of 1 part per billion (1~$\mu$Gal).
-\begin{framed}
-\noindent {\bf Aside:} Lets put this 1 ppb precision in perspective.  If you had a cubic meter of sand (1~m$^{3}$ = (1000~mm)$^{3}$ = 10$^{9}$~mm$^{3}$, 1 ppb would be the number of grains contained in 10$^{-9} \times 10^{9}$~mm$^{3}$ or 1~mm$^{3}$.  A grain of sand is about 0.2 mm in size so in 1~mm$^{3}$ there are
-\begin{equation*}
-    \left[ (1 \mbox{ mm}) \times \frac{1}{(0.2 \mbox{ mm/grain})} \right]^{3} =
-    25 \mbox{ grains of sand}. \nonumber
-\end{equation*}
-So if we were to put a cubic meter of sand on a scale, we could measure the
-addition of 25 grains to its mass.
-\\
+\ntextbox{Infinite Bodies}{
+    Infinite bodies in one or more dimensions are a common feature of many analytical models for geophysical fields (Table~\ref{tab:infinite}).  While these models may seem unrealistic, they are used quite frequently to approximate a background field, the dimensions of an anomalous body, or the anomaly we expect from one.  These canonical models are used to explain magnetics, electrical, geothermics, electromagnetics, and seismic field phenomena.
+    \begin{center}
+        \refstepcounter{table}
+        \textbf{Table~\thetable:} Infinite-body models, their geologic analogues, and conditions for reasonable approximation.
+        \label{tab:infinite}
+        \begin{tabularx}{0.9\textwidth}{@{}lXX@{}}
+            \toprule
+            \textbf{Model} & \textbf{Geologic examples} & \textbf{Reasonable when} \\
+            \midrule
+            slab &
+            flat-lying strata, aquifer or water table, ice sheet, ocean or lake layer, broad plateau (Bouguer correction) & lateral extent $\gg$ distance to observer \\
+            semi-infinite slab & fault or basement step, lava plateau, ocean/continental margin & far edge much farther away than the depth \\
+            horizontal cylinder & paleochannel, lava tube, long dike or sill, anticline or syncline core, graben, mountain range, rift, change in water table depth & strike length $\gtrsim 10\times$ depth (about 2\% at the center of the body) \\
+            half-space & crust or mantle beneath a local survey, oceanic lithosphere & survey much smaller than the body \\
+            1-D layered Earth & stratified basin, major crustal/mantle layers & properties dominantly vary with depth \\
+            \bottomrule
+        \end{tabularx}
+    \end{center}
 
-What is the mass of 25 grains of sand? (Hint: see table~\ref{tab-density}).
-\end{framed}
+    At first glance, an infinite body seems to violate physics: an infinite slab has infinite mass, so shouldn't it have infinite gravity?  It doesn't, and the derivation above shows why.  A ring of the slab at radius $r$ holds mass proportional to $r\,\dd{r}$, but the vertical pull per unit mass falls off as $r^{-3}$.  Each ring then contributes in proportion to $\dd{r}/r^2$, and the sum converges.
 
-\subsection{Absolute gravity}
-Absolute gravity involves directly measuring the gravitational attraction.  However, this is rarely done because of the expense.  Although some large surveys may make a few absolute gravity measurements that are then used as permanent base stations.
+    Infinite is a matter of perspective.  What matters is the extent of the body compared with the distance to the observer, not its absolute size.  If you are surveying the middle of a basin, flat-lying strata \SI{1}{km} deep that continue for 50~km in every direction are `infinite' to within about 2\% (the $d/R$ error above), and across a \SI{1}{km} by \SI{1}{km} survey they are effectively infinite.  In such cases an infinite approximation is a quick-to-compute abstraction with minimal error.
+}{aside}
 
-\subsubsection{Pendulum}
-Prior to the 1960's gravity was measured using pendulums.  
+\subsection{Semi-infinite Slab}\label{sec:grav-halfslab}
+The Bouguer slab extends infinitely in every horizontal direction, but real geologic units do not.  They end at faults, erosional surfaces, and depositional margins.  Is the gravitational response to such an edge abrupt or gradual?  To find out, we first consider a semi-infinite slab (half a Bouguer slab) and then use it to build a fault.
 
-The period, $\tau$, of a pendulum is given by
+Consider a slab of thickness $h$, density contrast $\Delta\rho$, and depth to top $d$.  Its edge is at $x' = 0$, and it extends to $x' \to +\infty$ and infinitely along strike, $y'$ (Figure~\ref{fig:halfslab}).  Everything outside the slab has the same background density, so the slab is the only density contrast.  The observer, $P$, is on the surface at $(x, 0, 0)$, with $x > 0$ over the slab and $x < 0$ off it.  Because the slab is infinite along strike, the anomaly depends only on $x$, and the structure is effectively two dimensional.
+\begin{figure}[hbtp]
+  \centering
+  \input{gravity/halfslab.tikz}
+  \caption{A semi-infinite slab of thickness $h$ and density contrast $\Delta\rho$, with its top at depth $d$ and its edge at $x' = 0$.  The observer, $P$, is on the surface at $(x, 0, 0)$, a horizontal distance $x$ from the edge; $z$ is positive down.}
+  \label{fig:halfslab}
+\end{figure}
+
+We build the half slab the same way as the full slab, in cylindrical coordinates centered on the vertical axis through the observer, with $\dd{v} = r \dd{r}\dd{\phi}\dd{z'}$.  With the observer at $z = 0$, the distance to an element at depth $z'$ is $D = (r^2 + z'^2)^{1/2}$.  Differentiating the potential with respect to $z$ and then setting $z = 0$, exactly as before, gives
+\[
+    g_z = G\Delta\rho \int_d^{d+h} \iint
+    \frac{r z' \dd{r}\dd{\phi}\dd{z'}}{(r^2 + z'^2)^{3/2}} .
+\]
+The only change from the full slab is the region of integration in $r$ and $\phi$, because the edge now cuts it off.
+
+\emph{Geometry of the edge.}  Measure $\phi$ from the $+x'$ direction, which points into the slab.  An element at $(x', y')$ is a distance $x' - x$ from $P$ along the profile and $y'$ along strike, so in polar coordinates centered on $P$
+\[
+    x' - x = r\cos\phi, \qquad y' = r\sin\phi .
+\]
+The edge, $x' = 0$, is the curve $r\cos\phi = -x$, and the slab, $x' > 0$, is the region $r\cos\phi > -x$.  For $x > 0$ the edge lies in the directions $\cos\phi < 0$, at a distance
+\[
+    r_{\max}(\phi) = \frac{x}{|\cos\phi|} ,
+\]
+and a ray from $P$ in one of those directions leaves the slab there.  For $x < 0$ the edge lies in the directions $\cos\phi > 0$, and a ray from $P$ enters the slab at $r_{\min}(\phi) = |x|/\cos\phi$.
+
+Which rays reach the edge?  Take $x > 0$.  A point on the edge at along-strike position $y'$ is at $r = \sqrt{x^2 + y'^2}$ in the direction $\tan\phi = -y'/x$.  As $y' \to +\infty$ that point recedes along the edge and its direction approaches $\phi \to \pi/2$, and as $y' \to -\infty$ it approaches $\phi \to 3\pi/2$.  Because the edge is infinitely long, every ray with $\pi/2 < \phi < 3\pi/2$ meets it at a finite distance.  The two limiting rays, $\phi = \pi/2$ and $3\pi/2$, run parallel to the edge and never do.  (For $x < 0$ the same argument applies to the rays $-\pi/2 < \phi < \pi/2$.)
+
+\emph{Order of integration.}  The limits on $r$ depend on $\phi$ through the edge, but the limits on $\phi$ are constants, so we integrate over $r$ first.  At fixed $\phi$, the $r$ integral adds up the elements along a ray from $P$; these fill a thin wedge of angular width $\dd{\phi}$.  The $\phi$ integral then adds up the wedges (Figure~\ref{fig:halfslab-integration}).  We also work one thin layer at a time: for fixed $z'$ the integrand depends only on $r$ and $\phi$.  The radial integral is
+\[
+    \int \frac{r}{(r^2 + z'^2)^{3/2}} \dd{r} = -\frac{1}{(r^2 + z'^2)^{1/2}} ,
+\]
+so a ray that lies inside the slab from $r_0$ to $r_1$ contributes, per unit $\dd{\phi}$,
+\[
+    z'\left[ \frac{1}{(r_0^2 + z'^2)^{1/2}} - \frac{1}{(r_1^2 + z'^2)^{1/2}} \right] .
+\]
+A ray that stays in the slab from $P$ ($r_0 = 0$) to infinity contributes exactly $1$, the same radial integral as for the Bouguer slab.
+
+\begin{figure}[hbtp]
+    \centering
+    \input{gravity/halfslab_integration.tikz}
+    \caption{Plan view of one layer of the semi-infinite slab (light gray) at depth $z'$, centered on the observer, $P$.  A volume element is $\dd{v} = r\,\dd{r}\,\dd{\phi}\,\dd{z'}$ (dark patch).  Integrating over $r$ at fixed $\phi$ adds up the elements along a ray, which fill a thin wedge.  (a)~For $x < 0$, rays with $-\pi/2 < \phi < \pi/2$ enter the slab at $r_{\min} = |x|/\cos\phi$, so the half ring is reduced by the strip the edge removes (hatched).  (b)~For $x > 0$, rays with $-\pi/2 < \phi < \pi/2$ never leave the slab (half ring), and rays with $\pi/2 < \phi < 3\pi/2$ leave it at $r_{\max} = x/|\cos\phi|$ (hatched strip).  The limits $\pi/2$ and $3\pi/2$ are the directions of the edge point as $y' \to \pm\infty$.  The coordinates $x$ and $y'$ are marked by ticks on the axes through $P$.}
+    \label{fig:halfslab-integration}
+\end{figure}
+
+\emph{Observer over the slab ($x > 0$, Figure~\ref{fig:halfslab-integration}b).}  Rays pointing into the slab, $-\pi/2 < \phi < \pi/2$, never leave it, so each contributes $1$ and this half ring contributes $\pi$, half of the Bouguer layer's $2\pi$.  Rays pointing toward the edge, $\pi/2 < \phi < 3\pi/2$, leave the slab at $r_{\max}$ and contribute $1 - z'/\sqrt{r_{\max}^2 + z'^2}$ each.  Summing over this strip,
+\[
+    \int_{\pi/2}^{3\pi/2} \left[ 1 - \frac{z'\,|\cos\phi|}
+    {\sqrt{x^2 + z'^2\cos^2\phi}} \right] \dd{\phi}
+    = \pi - 2\int_0^{1} \frac{z' \dd{s}}{\sqrt{x^2 + z'^2 - z'^2 s^2}}
+    = \pi - 2\arctan\left(\frac{z'}{x}\right)
+    = 2\arctan\left(\frac{x}{z'}\right) ,
+\]
+where we used the symmetry about $\phi = \pi$ and the substitution $s = \sin\phi$ (so that $|\cos\phi|\dd{\phi} = |\dd{s}|$ and $z'^2\cos^2\phi = z'^2(1 - s^2)$).  The remaining integral is $\arcsin\bigl(z'/\sqrt{x^2 + z'^2}\bigr) = \arctan(z'/x)$.
+
+\emph{Observer off the slab ($x < 0$, Figure~\ref{fig:halfslab-integration}a).}  Rays with $\pi/2 < \phi < 3\pi/2$ point away from the slab and never reach it.  Rays with $-\pi/2 < \phi < \pi/2$ enter at $r_{\min}$ and continue to infinity, contributing $z'/\sqrt{r_{\min}^2 + z'^2} = z'\cos\phi/\sqrt{x^2 + z'^2\cos^2\phi}$ each.  The same substitution gives $2\arctan(z'/|x|) = \pi - 2\arctan(|x|/z')$: the half ring ($\pi$) minus the strip the edge removes.
+
+Both cases are described by a single expression, because $\arctan$ is odd,
+\[
+    \dd{g_z} = G\Delta\rho \left[ \pi + 2\arctan\left(\frac{x}{z'}\right) \right]\dd{z'}
+    = 2 G\Delta\rho \left[ \frac{\pi}{2} + \arctan\left(\frac{x}{z'}\right) \right] \dd{z'} .
+\]
+The bracket is the solid angle the layer subtends at $P$.  It runs from $2\pi$ (the full plane, the Bouguer layer) when $x \to +\infty$ to $0$ when $x \to -\infty$, and it is $\pi$ (half the plane) directly over the edge.
+
+Next, we add up the layers from the top of the half slab, $z' = d$, to the bottom, $z' = d + h$.  The first term is trivial.  For the second we integrate by parts,
+\[
+    \int \arctan\left(\frac{x}{z'}\right) \dd{z'}
+    = z' \arctan\left(\frac{x}{z'}\right) + \int \frac{x z'}{z'^2 + x^2} \dd{z'}
+    = z' \arctan\left(\frac{x}{z'}\right) + \frac{x}{2} \ln\left(z'^2 + x^2\right) .
+\]
+We will use this integral again, so let's label it for convenience
 \begin{equation}
-    \tau = 2\pi \left( \frac{L}{g} \right)^{1/2},
+    \workeq
+    H(z) = z \arctan\left(\frac{x}{z}\right) + \frac{x}{2} \ln\left(z^2 + x^2\right) ,
+    \label{eq:int-halfslab}
 \end{equation}
-where $L$ is the length of the pendulum and $g$ is the acceleration due to gravity.  So the gravity can be found by knowing only the length of the pendulum and measuring the period of oscillation,
+so that evaluating between $d$ and $d + h$ gives the gravity anomaly of a semi-infinite slab,
 \begin{equation}
-    g = L \left( \frac{2 \pi}{\tau} \right)^{2}.
+    \workeq
+    g_{\mathrm{hs}}(x; d, h) = 2 G \Delta\rho \left\{ \frac{\pi}{2} h + H(d + h) - H(d) \right\} ,
+    \label{eq:halfslab}
 \end{equation}
-To reduce uncertainty, the length of the pendulum was typically quite long and the experiment run for many hours.
+or, written out,
+\[
+    g_{\mathrm{hs}}(x; d, h) = 2 G \Delta\rho \left\{ \frac{\pi}{2} h
+    + (d + h) \arctan\left(\frac{x}{d + h}\right)
+    - d \arctan\left(\frac{x}{d}\right)
+    + \frac{x}{2} \ln\left[\frac{(d + h)^2 + x^2}{d^2 + x^2}\right] \right\} .
+\]
+The limits tell us what it means.
+\begin{itemize}
+    \item As $x \to -\infty$ the anomaly goes to zero, and as $x \to +\infty$ it goes to $2\pi G \Delta\rho\, h$, the Bouguer slab.
 
-\subsubsection{Weight drop}
-More modern methods for measuring gravity use mass drop systems.
+    \item Directly above the edge ($x = 0$), $H(z) = 0$ for every $z$, so $g_{\mathrm{hs}} = \pi G \Delta\rho\, h$, exactly half the Bouguer value, \emph{no matter how deep the slab is}.  The slab and its mirror image together make a complete slab, and above the edge each contributes half.
 
-The distance traveled, $z$, by a test mass under gravity with no initial velocity is proportional to the time, $t$,
+    \item The gradient is steepest above the edge.  Differentiating (problem set) gives $\dd{g_{\mathrm{hs}}}/\dd{x} = G \Delta\rho \ln\left[\frac{(d + h)^2 + x^2}{d^2 + x^2}\right]$, with maximum $2 G \Delta\rho \ln(1 + h/d)$ at $x = 0$.  For a slab thin compared with its depth ($h \ll d$) this is $2 G \Delta\rho\, h / d$.  Dividing the total step, $\Delta g = 2\pi G \Delta\rho\, h$, by it gives
+    \begin{equation}
+        d \approx \frac{\Delta g}{\pi\, (\dd{g}/\dd{x})_{\max}} .
+    \end{equation}
+    This overestimates the depth by about 10\% when $h/d = 0.2$ and more as the slab thickens.
+\end{itemize}
+The Bouguer value is independent of depth, but the edge response is not.  The total step gives the product $\Delta\rho\, h$, while the steepness of the ramp gives the depth.
+
+This solution illustrates a general principle of potential fields: they produce smooth, continuous responses even when the source geometry has sharp boundaries. 
+
+\subsubsection{Offset of thin layer}
+A fault is a sharp, vertical offset.  Suppose a layer is displaced by a fault so that it is shallower on one side than the other.  Directly above the fault, will the anomaly be positive, negative, or zero?  Far from the fault, where the layer is flat again, what do you expect?  Make a prediction, then check it against the result below.
+
+Consider a layer of thickness $h$ and density contrast $\Delta\rho$, offset by a vertical fault at $x = 0$ with throw $t$ (Figure~\ref{fig:fault}).  The top of the layer is at depth $d$ on the right (the upthrown side) and $d + t$ on the left.  The cover above and basement below the layer have the same neutral background density, so the layer is the only density contrast.  As before, we treat the structure as two dimensional.
+\begin{figure}[hbthp]
+  \centering
+  \input{gravity/fault.tikz}
+  \caption{A layer of thickness $h$ and density contrast $\Delta\rho$ offset by a vertical fault at $x = 0$ with throw $t$.  The top of the layer is at depth $d$ on the upthrown (right) side and $d + t$ on the downthrown (left) side.  The cover and basement have the same background density.  The observer, $P$, is on the surface a horizontal distance $x$ from the fault; $z$ is positive down.}
+  \label{fig:fault}
+\end{figure}
+
+The faulted layer is two semi-infinite slabs of the same thickness: one on
+the right with its top at depth $d$, and one on the left with its top at
+depth $d + t$.  We already have the response of a semi-infinite slab,
+Equation~\ref{eq:halfslab}.  The slab on the right contributes
+$g_{\mathrm{hs}}(x; d, h)$.  The slab on the left is the mirror image of a
+right-hand slab, so its response at $x$ is that of a right-hand slab at
+$-x$, and by superposition
+\[
+  g_z(x) = g_{\mathrm{hs}}(x; d, h) + g_{\mathrm{hs}}(-x; d + t, h) .
+\]
+If the two halves were at the same depth they would form a flat layer, whose
+attraction is the Bouguer value $2\pi G\Delta\rho\,h$ everywhere.  The fault
+anomaly is therefore the departure from that value, caused by raising the
+right-hand half from depth $d + t$ to depth $d$.  Substituting
+Equation~\ref{eq:halfslab}, the $\tfrac{\pi}{2}h$ terms combine to the
+Bouguer value and the rest gives
 \begin{equation}
-    z = \frac{1}{2}gt^{2}.
+  \workeq
+  \Delta g_z(x) = 2 G \Delta\rho \left[ H(d + h) - H(d) - H(d + t + h) + H(d + t) \right] ,
 \end{equation}
-Thus by measuring the distance the mass has fallen at several discrete time intervals we can estimate $g$,
-\begin{equation}
-    g = \frac{2x}{t^2}.
-\end{equation}
+with $H(z)$ given in Equation~\ref{eq:int-halfslab}.  The anomaly looks quite different from the semi-infinite slab (Figure~\ref{fig:fault-anomaly}).
+\begin{figure}[hbtp]
+    \centering
+    \input{gravity/fault_profiles.tikz}
+    \caption{The semi-infinite slab gravity anomaly (blue) and dual displaced semi-infinite slab gravity anomaly (red) can be used to construct faults or other sharp bounded-horizontal sheet-like structures.}
+    \label{fig:fault-anomaly}
+\end{figure}
 
-\subsection{Relative gravity}
-Most studies use relative gravity because it is cheap and relatively fast to cover large areas.  For a land-based observation, an experienced operator can make a measurement in about two minutes including setup, although for micro-gravity surveys a time series measurement allows for significantly more accurate measurements while also allowing for a more rigorous observational uncertainty.
+A few observations can be made about this solution:
+\begin{itemize}
+    \item The anomaly is antisymmetric about the fault, $\Delta g_z(-x) = -\Delta g_z(x)$.  It is zero directly above the fault, positive on the upthrown side, and negative on the downthrown side.
 
-\subsection{Gradiometer}
-There is another type of gravity meter (the gravity gradiometer) that is rarely discussed in textbooks, largely because it is relatively new and not widely used at present.  Although I expect this to change as the instruments become more common and processing methods improve.
+    \item The anomaly goes to zero on both sides, because far from the fault the layer is flat, and a flat layer has the same Bouguer attraction at any depth.  This is the depth independence of the slab at work.
 
-In relative gravimetry we are only concerned with the vertical component of gravity, $g_{z}$.  Gravity gradiometry explores derivatives in the gravity field.  For example, the vertical gravity gradient is given by $\Gamma_{zz} = \frac{\partial g_{z}}{\partial z}$.  Gradiometry surveys are almost often airborne experiments which also make them expensive to collect.
+    \item For a thin layer ($h \ll d$), the two arctangent terms dominate and
+    \[
+        \Delta g_z(x) \approx 2 G \Delta\rho\, h \left[ \arctan\left(\frac{x}{d}\right) - \arctan\left(\frac{x}{d + t}\right) \right]
+        = 2 G \Delta\rho\, h \arctan\left[ \frac{t\, x}{x^2 + d(d + t)} \right] .
+    \]
+    The extrema are at $x = \pm\sqrt{d(d + t)}$ with magnitude $2 G \Delta\rho\, h \arctan\left[ t / \left(2\sqrt{d(d + t)}\right) \right]$.  For a small throw ($t \ll d$) the extrema are at $x \approx \pm d$ with magnitude $G \Delta\rho\, h\, t / d$.  The depth to the layer is therefore about half the distance between the positive and negative peaks.
+\end{itemize}
+The peak separation gives the depth, but the amplitude gives only the product $\Delta\rho\, h\, t$, so a thick layer with a small throw and a thin layer with a large throw produce the same anomaly.  The thin-layer expressions are good to about 7\% for $h/d = 0.2$.  For thicker layers the peaks move outward and the amplitude falls below the thin-layer estimate.  The small-throw amplitude overestimates by about $t/2d$, a few percent for $t/d \le 0.1$ and about 15\% at $t/d = 0.3$.
 
-An advantage of gradiometry is that it is far more sensitive to shallow density variations making it an ideal for investigating exploration targets.  Because it is a derivative method, it is also more susceptible to noise in the data than standard methods.
+A very thick layer ($h \to \infty$) is simply a contact between two rock units.  Then $H(d + h) - H(d + t + h) \to 0$ and $\Delta g_z \to 2 G \Delta\rho \left[ H(d + t) - H(d) \right] = g_{\mathrm{hs}}(x; d, t) - \pi G \Delta\rho\, t$.  The anomaly becomes a step of total height $2\pi G \Delta\rho\, t$ centered on the fault, and the throw plays the role of the thickness.
+
+\subsubsection{Combined Fault Anomaly}
+In reality, a fault potentially displaces multiple layers with different density contrasts and thicknesses.  The offset can also vary if the fault is in a basin that is growing during the period the fault is active.  There may also be basin infill on one side and a basement uplift (reverse fault) or subsidence (normal fault) on the other side. Constructing a more accurate gravity model of a fault requires superimposing (Section~\ref{sec:grav-theory}) the solutions for each of these rock units to estimate the total anomaly.  One can expect the shorter wavelength (narrow) anomalies associated with shallow layers that increase in wavelength (broaden) and decrease in amplitude (not accounting for the magnitude of density contrast) with depth.
 
 
-\section{Gravity Corrections}
-We are often not interested in absolute gravity but relative changes that reflect lithology and structure.  Therefore, the first step in any exploration gravity study is to reduce the observations to a common datum (the reference ellipsoid).  The gravity variations we observe comes from a number of different influences \citep{Blakely1995},
+\subsection{Non-uniqueness}\label{sec:grav-nonunique}
+By now you may have noticed a pattern.  For the buried sphere, the density contrast and radius appear only as a product, so a small, dense sphere and a large sphere with a weak contrast produce identical anomalies (Section~\ref{sec:buried-sphere}).  For the faulted layer, the amplitude gives only the product $\Delta\rho\, h\, t$, so a thick layer with a small throw looks just like a thin layer with a large one (Section~\ref{sec:grav-halfslab}).  Even the one quantity Gauss's law pins down, the total excess mass (Section~\ref{sec:grav-theory}), is only as good as our ability to capture the whole anomaly and separate it from the regional field.  This is non-uniqueness.  It isn't a shortcoming of these particular models; it is a property of potential fields, whose values outside a body simply don't contain enough information to reconstruct the body (Chapter~\ref{ch:potential}).
+
+What we can do is narrow the possibilities.  The width of an anomaly limits how deep its source can be, so depth is usually the best-constrained parameter.  The rest has to come from outside the gravity data: densities measured on samples, the geometry seen in outcrops, drill holes, or seismic sections, and a sense of what is geologically reasonable.  That's why gravity interpretation proceeds by forward modelling (Section~\ref{sec:grav-forward}), and why the inversions of Chapter~\ref{ch:inversion} need extra information to choose among the many models that fit.
+
+\section{Gravity Corrections}\label{sec:grav-corrections}
+Gravity is measured either directly (\emph{absolute} gravimeters) or as differences between stations (\emph{relative} gravimeters).  Absolute instruments are expensive and are used mainly to establish base stations of known gravity.  Most surveys use relative gravimeters, which are fast and are tied to absolute gravity through a base station.  The response of any instrument changes slowly with time, so readings at a fixed location drift.
+
+Raw readings are not yet suitable for interpretation.  They contain the behavior of the instrument and time-dependent effects, and, more importantly, large contributions from where the station is: its latitude and its elevation.  The purpose of the corrections is to remove everything we can calculate from a model of Earth without lateral density variations, so that what remains is due to the density variations we are looking for \citep{Blakely1995},
 \begin{eqnarray*}
     \mbox{observed gravity} 
     & = & \mbox{ attraction of the reference ellipsoid (latitude)} \\
@@ -483,16 +778,42 @@ We are often not interested in absolute gravity but relative changes that reflec
     & & + \mbox{ effect of masses that support topographic loads (isostatic)} \\
     & & + \mbox{ effect of crust and upper mantle density variations (`geology')}.
 \end{eqnarray*}
-Hence we subtract off these other contributions to arrive at a gravity `anomaly'.  Fig.~\ref{fig:gcorr} illustrates how these corrections physically combine to build to derive the gravity anomaly.
+Each correction is therefore also an assumption about what Earth is like, and a different assumption changes the geological meaning of the anomaly that remains.  Table~\ref{tab:gcorr} summarizes the corrections, their typical size, and the assumption behind each.  Fig.~\ref{fig:gcorr} follows a single model through the sequence of corrections, and each step is described in the subsections below.
 \begin{figure}
     \centering
-    \includegraphics[width=\textwidth]{gravity/figures/gravity_corrections.pdf}
-    \caption{Gravity corrections. (a) Observed gravity for a single density crust with a mountain root and an upper crustal anomaly. (b) Removing theoretical gravity (latitude correction). (c) Free-air corrected anomaly. (d) Bouguer correction (simple, slab; complete, slab + topography). (e) Isostatic corrected gravity.}
+    \includegraphics[width=\textwidth]{gravity/figures/gravity_corrections_talwani.pdf}
+    \caption{Gravity corrections for a compensated mountain range, computed for two-dimensional polygons (Talwani's method) at stations on the topographic surface along a south--north profile.  The model is a two-layer crust (upper crust \SI{2670}{kg.m^{-3}}, lower crust \SI{3000}{kg.m^{-3}}) over mantle (\SI{3300}{kg.m^{-3}}), with an Airy root of lower crust beneath the range and a small body (\SI{2800}{kg.m^{-3}}) beneath its western flank.  Each panel shows the gravity that remains after a correction, above the density contrasts that produce it: (a) observed gravity; (b) normal gravity removed; (c) free-air anomaly; (d) complete Bouguer anomaly; (e) isostatic anomaly.  Topography is vertically exaggerated five times relative to depth.}
     \label{fig:gcorr}
 \end{figure}
 
-\subsubsection{Instrument Drift}
-With time, properties of the gravity meter change ever so slightly resulting in slow change (drift) in readings.  This drift may be due to non-elastic stretching of the spring and mechanical dislocations in the spring at a molecular level among other things.  Essentially these are things that are difficult to impossible to account for directly.  Instrument drift can be non-linear and need not be continuous.  This makes accounting for drift somewhat challenging.  However, the standard method is to take multiple readings at a base station throughout the day (Fig.~\ref{fig:drift}).  By comparing measurements at the base throughout the day a linear-piecewise or low-order polynomial drift curve is developed which is then removed from the data by interpolation.
+\begin{table}[hbt]
+    \caption{Gravity corrections, typical magnitudes, and the assumption each makes.\vspace{2pt}}
+    \label{tab:gcorr}
+    \small
+    \begin{tabularx}{\textwidth}{@{}lXXX@{}}
+        \toprule
+        \textbf{Correction} & \textbf{Effect removed} & \textbf{Typical size} & \textbf{Assumption} \\
+        \midrule
+        Drift & Slow change in the instrument's response & $\lesssim$\SI{0.1}{mGal.day^{-1}}, instrument dependent & Smooth variation in time, measured at repeated stations \\
+        Tides & Sun and Moon deform Earth and pull on the instrument & $\lesssim 0.3$~mGal peak to peak, period $\sim$\SI{12}{h} & A theoretical Earth-tide model of position and time \\
+        Latitude & Rotation and flattening of Earth & \SI{5.2}{Gal} pole to equator; \SI{0.8}{mGal.km^{-1}} north--south at mid-latitudes & Earth is an ellipsoid with no lateral density variations \\
+        E{\"o}tv{\"o}s & Motion of the platform changes the centrifugal and Coriolis accelerations & \SI{7.5}{mGal} per knot due east at the equator & Moving platforms only (ship, aircraft); \emph{not needed on land} \\
+        Free-air & Station is higher than the datum, so farther from Earth's center & \SI{0.3086}{mGal.m^{-1}} & No mass between the station and the datum \\
+        Bouguer & Attraction of the rock between the station and the datum & $0.112$~mGal~m$^{-1}$ for $\rho = \SI{2670}{kg.m^{-3}}$ & Infinite flat slab of uniform density \\
+        Curvature & Slab replaced by a spherical cap & $\sim 1$~mGal at 1~km elevation & Earth's surface is curved \\
+        Terrain & Hills and valleys depart from the slab & 0 to several mGal in rugged terrain & Known topography and density \\
+        Isostatic & Roots that support topography & tens to hundreds of mGal, long wavelength & An isostatic model (Chapter~\ref{ch:isostasy}) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Instrument drift and station repeats}
+Because the response of an instrument drifts over time, the same location read at two different times gives two different readings.  Drift is generally smooth but need not be linear, and a jolt can cause a sudden jump (a tare).  The only way to measure drift is to read the same place again.  The standard approach is to return to a base station, or reoccupy stations, throughout the day (Fig.~\ref{fig:drift}).  If the base station is read at times $t_1$ and $t_2$, a linear drift correction removes the change in the base reading, $g_B$, in proportion to elapsed time,
+\begin{equation}
+    \workeq
+    g_{\mathrm{corr}}(t) = g(t) - \frac{g_B(t_2) - g_B(t_1)}{t_2 - t_1}\,(t - t_1) .
+\end{equation}
+Higher-order polynomials or piecewise functions are used when the drift is clearly nonlinear.  Note that a base station cannot distinguish drift from the tides, which also change gravity smoothly with time.  The tides are therefore calculated from a theoretical model and removed first, so that what remains in the base readings is the instrument's drift.
 \begin{figure}[hbt]
     \centering
     \includegraphics[]{gravity/figures/g_drift.pdf}
@@ -500,9 +821,26 @@ With time, properties of the gravity meter change ever so slightly resulting in 
     \label{fig:drift}
 \end{figure}
 
-\subsubsection{Latitude}
-The rotation of Earth not only flattens its shape into a slight ellipsoid but also imparts a slight centrifugal force.  It is a bit like being pushed to the outside of a car when it makes a turn.  This centrifugal force distorts gravity field and is zero at the poles and maximum at the equator.  The latitude correction accounts for the shape and rotation of this ellipsoid and is also called the theoretical gravity.  For a derivation of the centrifugal force see
-\citet{Blakely1995}.
+How often we return to a base is a trade-off between the speed of the survey and the quality of the drift estimate.  In practice, surveys use two levels of base.  A \emph{main base} is occupied at the start and end of each day, or of a multi-day survey, to tie the readings to absolute gravity and to carry the drift across days.  A \emph{local base}, $A$, near the survey area is returned to periodically during the day.  A typical sequence is
+\begin{equation*}
+    \mathrm{base} \to A \to B \to C \to D \to A \to E \to F \to G \to A \to \mathrm{base} .
+\end{equation*}
+The return to $A$ is dictated by the time elapsed since the last base reading, not by a fixed number of stations: more often when the drift is large or the survey demands high precision, less often when the instrument is stable.  Between successive readings of $A$ the drift is interpolated linearly, so the repeated readings of $A$ build the drift curve for the day.  Common patterns are:
+\begin{itemize}
+    \item \textbf{Single loop:} base $\to 1 \to 2 \to \cdots \to n \to$ base.  This is the fastest and is sufficient for short surveys over a small area, but it assumes the drift is smooth over the whole loop.  Each station is occupied once, so there is no check on repeatability.
+
+    \item \textbf{Loop with local base returns:} the sequence above.  This is the standard approach for regional surveys.  It is efficient when stations are kilometers apart, because the time spent returning to the base is shared by a group of stations.
+
+    \item \textbf{Step (ladder):} $A \to B \to C \to B \to C \to D \to C \to D \to E \cdots$.  Each station is occupied at least twice and every interval is measured twice, so repeated readings give an estimate of the uncertainty.  This is used for microgravity and time-lapse surveys where stations are meters apart and the highest precision is needed.  It is impractical when stations are far apart.
+\end{itemize}
+With redundant readings, the station values and the drift can be estimated together.  Each reading, $r_k$, at time $t_k$ at station $s(k)$ is modeled as
+\begin{equation*}
+    r_k = g_{s(k)} + \sum_{n=1}^{N} a_n (t_k - t_0)^n + \epsilon_k ,
+\end{equation*}
+where $g_s$ are the unknown station values, $a_n$ are the coefficients of a drift polynomial, and $\epsilon_k$ is noise.  This is linear in the unknowns, so it is a small least-squares problem (we fix the base station, because only differences are measured).  For high-precision repeat surveys, \citet{Gettings_etal2008} developed an empirical nonlinear drift function from multiple station loops.
+
+\subsection{Normal gravity: the latitude correction}\label{sec:grav-latitude}
+The rotation of Earth not only flattens its shape into a slight ellipsoid but also imparts a slight centrifugal force.  It is a bit like being pushed to the outside of a car when it makes a turn.  The centrifugal force is zero at the poles and a maximum at the equator, where it reduces gravity by about \SI{3.4}{Gal}.  The pole--equator difference is \SI{5.2}{Gal}, so the remainder is the net effect of the equatorial bulge, which places the equator farther from Earth's center but with extra mass beneath it.  The latitude correction removes the gravity of a rotating ellipsoid with no lateral density variations, and is also called the normal or theoretical gravity.  For a derivation see \citet{Blakely1995}.
 \begin{figure}[hbt]
     \centering
     \includegraphics[]{gravity/figures/g_lat.pdf}
@@ -510,259 +848,400 @@ The rotation of Earth not only flattens its shape into a slight ellipsoid but al
     \label{fig:latitude}
 \end{figure}
 
-Sometimes the latitude correction is handled by using gravity from a local absolute gravity measurement.
-
-The theoretical gravity can be computed using the Somigliana equation,
+The normal gravity at latitude $\lambda$ is given by the Somigliana equation,
 \begin{equation}
     g_{\lambda} = g_{e} \left( 
     \frac{1 + k \sin^{2} \lambda}{(1 - e^{2} \sin^{2} \lambda)^{1/2}} \right),
 \end{equation}
-where $g_{e}$ is the equatorial acceleration of the spheroid, $k$ and $e$ are empirical constants.  The Geodetic Reference System 1980 included in the World Geodetic System 1984 (WGS-84), a commonly used datum, the correction is given by
+where $g_{e}$ is the equatorial acceleration of the spheroid, and $k$ and $e^2$ are constants of the reference ellipsoid.  For the World Geodetic System 1984 (WGS-84), a commonly used datum,
 \begin{equation}
-    g_{\lambda} = 978032.67714
+    g_{\lambda} = 978032.67714\,
     \frac{1 + 0.00193185138639 \sin^{2} \lambda}
-    {1 - 0.00669437999013^2 \sin^{2} \lambda} \mbox{ $[$mGal$]$}.
+    {\left(1 - 0.00669437999013 \sin^{2} \lambda\right)^{1/2}} \mbox{ $[$mGal$]$}.
 \end{equation}
-(Better be using double precision numbers in computer codes!)
+In Fig.~\ref{fig:gcorr}a the latitude effect appears as a regional rise of about \SI{0.8}{mGal.km^{-1}} to the north.  Normal gravity is the gravity of a reference Earth with flat, laterally uniform layers, so removing it (Fig.~\ref{fig:gcorr}b) also removes the attraction of the crustal layers and mantle.  What remains are the density contrasts relative to that reference---the topography ($+$\SI{2670}{kg.m^{-3}} relative to air), the root (\SI{-300}{kg.m^{-3}}, lower crust in place of mantle), and the body ($+$\SI{130}{kg.m^{-3}})---plus the effect of station elevation, which dominates.
 
-Sometimes this correction is handled by using observed gravity from a local absolute gravity measurement.
-
-\subsubsection{E{\"o}tv{\"o}s}
-When towing a gravity instrument behind a ship, driving in a vehicle, flying in an airplane, or orbiting in a satellite, a correction must be applied for the accelerations imparted by motion.  This correction is unnecessary for the typical land based gravity survey.
-
-For a ship and airplane, the E{\"o}tv{\"o}s correction is given by
-\begin{equation}
-    g_{E} = 4.051 v \cos \lambda \sin \alpha + 0.001211 v^{2} \mbox{ $[$mGal$]$},
-\end{equation}
-where $v$ is the speed of travel in km~hr$^{-1}$, $\lambda$ is the latitude w.r.t.\ true north, and $\alpha$ is the heading.
-
-\subsubsection{Tides}
-The gravitational pull of the Moon and the Sun distort the shape of the solid Earth.  Hence throughout the day, the distance from a point at the surface to the gravitational center of the Earth changes.  Tides are removed by using precisely calculated tables or mathematical approximations for the location on the Earth and time of day.
-
-\subsubsection{Free-air}
-The further one is from the center of the Earth, the lower the gravitational attraction.  The free air correction accounts for the height above sea-level.  This is generally the last correction applied to marine data as there is no elevation above sea-level.
-
-The free-air correction is given by
-\begin{equation}
-    g_{\mathrm{\it fa}} = 0.3086 h \mbox{ $[$mGal$]$},
-\end{equation}
-where $h$ is the height above the datum.
-
-\begin{framed}
-{\bf Aside:} Although this is called the free-air correction, we do not actually include the density of air, 1.2~kg~m$^{-3}$.  Is the density of air significant enough at 1000~m that we would notice an effect on gravity?
-
-For a Bouguer slab with a density equal to air, the gravitational anomaly is
+\subsection{Free-air anomaly}
+Gravity decreases with distance from Earth's center.  For a spherical Earth, $g = GM/R^2$, and the change with height above the surface, $h$, is
 \begin{equation*}
-    2 \pi (6.6725985 \times 10^{-11} \mbox{ m$^{3}$ kg$^{-1}$ s$^{-2}$})
-    (1.2 \mbox{ kg m$^{-3}$}) (1000 \mbox{ m}) 
-    = 5.0 \times 10^{-7} \mbox{ m s$^{-2}$},
+    \dv{g}{h} = -\frac{2GM}{R^3} = -\frac{2g}{R} \approx -0.31 \mbox{ mGal m$^{-1}$}.
 \end{equation*}
+Including the ellipsoidal shape and rotation changes this by less than 0.5\% to the standard value, \SI{0.3086}{mGal.m^{-1}}.  This is the vertical gradient of gravity, $\Gamma_{zz} = \partial g_z/\partial z$, of Earth itself.  In the units used for gradiometry it is 3086~E, where $1~\mathrm{E} = 1~\mbox{E{\"o}tv{\"o}s} = 10^{-9}~\si{s^{-2}} = \SI{0.1}{\mu Gal.m^{-1}}$.  A station at elevation $h$ above the datum therefore reads less gravity than the same location at the datum, and the free-air correction adds it back,
+\begin{equation}
+    \workeq
+    g_{\mathrm{\it fa}} = 0.3086\, h [\si{mGal}],
+\end{equation}
+where $h$ is the height above the datum in meters, positive upward.  The \emph{free-air anomaly} is the observed gravity, after the corrections above, less normal gravity plus the free-air correction,
+\begin{equation}
+    \Delta g_{\mathrm{FA}} = g_{\mathrm{obs}} - g_{\lambda} + 0.3086\, h .
+\end{equation}
+It is called free-air because it does not account for any mass between the station and the datum.  Removing the elevation effect from Fig.~\ref{fig:gcorr}b gives the free-air anomaly in Fig.~\ref{fig:gcorr}c.  Because the range is compensated, the long-wavelength anomaly is small, but the narrow topography produces a positive anomaly over the range and negative anomalies at its edges.  Marine surveys have $h = 0$, so the free-air anomaly is the primary anomaly at sea, after the E{\"o}tv{\"o}s correction.
+
+The free-air gradient is easy to test: measure $g$ at several heights, for example on the landings of a staircase, and plot $g$ against height.  The slope should be close to \SI{-0.31}{mGal.m^{-1}}, so every \SI{10}{m} of height changes gravity by about 3.\SI{1}{mGal}.  Drift and tides can change the readings by order \SI{0.1}{mGal} over a two-hour session, a few percent of the signal, which is small but visible in a careful analysis.
+
+\ntextbox{Air or vacuum?}{
+    Although this is called the free-air correction, we do not actually include the density of air, \SI{1.2}{kg.m^{-3}}.  Is the density of air significant enough at 1000~m that we would notice an effect on gravity?
+
+    For a Bouguer slab with a density equal to air, the gravitational anomaly is
+    \[
+        2 \pi (6.6743 \times 10^{-11} \mbox{ m$^{3}$ kg$^{-1}$ s$^{-2}$})
+        (1.2 \mbox{ kg m$^{-3}$}) (1000 \mbox{ m}) 
+        = 5.0 \times 10^{-7} \mbox{ m s$^{-2}$},
+    \]
+    \[
+        5.0 \times 10^{-7} \mbox{ m s$^{-2}$} 
+        \times 10^{8} \mbox{ $\mu$Gal m$^{-1}$ s$^{2}$} = 50 \mbox{ $\mu$Gal}.
+    \]
+    This should be measurable.  Perhaps we should agree to call this the free-vacuum calculation instead?
+}{aside}
+
+With satellite positioning we know the height of a station directly, so we can compare the observation to normal gravity calculated at the station, $\delta g = g_{\mathrm{obs}} - g_{\lambda}(h)$, without a free-air correction.  This is called the \emph{gravity disturbance}, and it is the quantity used by global models (Section~\ref{sec:grav-global}).  The disturbance and the free-air anomaly differ slightly because of the separation of the geoid and the ellipsoid.
+
+\subsection{Bouguer anomalies}\label{sec:grav-bouguer}
+The free-air correction ignores the mass between the station and the datum.  This mass attracts the instrument and adds to the observed gravity, so we remove it.  The simple approach is to model the rock as an infinite horizontal slab of thickness $h$ and density $\rho_B$, whose attraction we derived in Section~\ref{sec:grav-slab},
+\begin{equation}
+    g_{\mathrm{\it bs}} = 2 \pi G \rho_B h .
+\end{equation}
+The reduction density is almost always assumed to be \SI{2670}{kg.m^{-3}} (Box~\ref{box:rdensity}), which gives
+\begin{equation}
+    g_{\mathrm{\it bs}} = 0.1120\, h \mbox{ $[\si{mGal}]$}.
+\end{equation}
+The \emph{simple Bouguer anomaly} subtracts this from the free-air anomaly,
+\begin{equation}
+    \workeq
+    \Delta g_{\mathrm{B}} = \Delta g_{\mathrm{FA}} - 2\pi G \rho_B h = g_{\mathrm{obs}} - g_{\lambda} + (0.3086 - 0.1120)\, h .
+\end{equation}
+Together, the free-air and Bouguer corrections raise the station by 0.197~mGal for every meter of elevation.  If $\rho_B$ is wrong, the error scales with the elevation and the anomaly will correlate with topography, which is the basis of the Nettleton method for choosing the reduction density.  At sea, the Bouguer correction replaces the water with rock of density $\rho_B$, so the effective density is $\rho_B - \rho_w$ over the water depth.  The slab is an approximation to a spherical cap, and the small curvature (Bullard B) correction is of opposite sign to the Bouguer correction and is about \SI{1}{mGal} at \SI{1}{km} elevation.
+
+\ntextbox{The Standard Reduction Density}{
+    \label{box:rdensity}
+    The Bouguer correction needs an assumed density, $\rho_B$, for the rock between the station and the datum.  By convention this is \SI{2670}{kg.m^{-3}} (the density of the average upper-crustal plagioclase, $\sim$An$_{35}$, as the most common mineral in Earth's crust).  The value is a \emph{standard} so that data from many surveys, reduced with the same density, share a common baseline and can be compared and merged into a global dataset (e.g., \ref{sec:grav-global}).
+
+    The standard is a convention and \textbf{not the average density of the crust}.  The upper crust is typically \SI{2700}{kg.m^{-3}} or more where mafic minerals are present, the whole crust is closer to \SI{2850}{kg.m^{-3}}, the lower crust generally exceeds \SI{3000}{kg.m^{-3}}, and sediments and shallow basins can be much lower density.  Where the real density of the topography differs from the standard, the difference remains in the anomaly as a shift that grows with elevation, \SI{0.004}{mGal.m^{-1}} for every \SI{100}{kg.m^{-3}}.  This is part of the signal we interpret, not an error in the correction.  In Fig.~\ref{fig:gcorr}, for example, the topography is upper crust with the standard density, but the crust as a whole averages about \SI{2810}{kg.m^{-3}}.  A survey reduced with any other density must state it, because it no longer shares the common baseline.
+}{alert}
+
+\subsection{Terrain correction}
+The Bouguer correction assumes that the ground is a flat slab at the elevation of the station.  Real terrain departs from this in two ways.  A hill rising above the station contains mass that the slab does not, and it pulls the instrument upward, reducing the observed gravity.  A valley below the station lacks mass that the slab does include, so the Bouguer correction removed too much.  Both errors have the same sign, so the terrain correction is always positive.
+
+We can calculate the effect of terrain from the vertical cylinder solution in the slab derivation.  Place the observer at the base of a vertical cylinder of radius $R$ and height $h$ ($d = 0$ in Equation~\ref{eq:slab-cylinder}),
 \begin{equation*}
-    5.0 \times 10^{-7} \mbox{ m s$^{-2}$} 
-    \times 10^{8} \mbox{ $\mu$Gal m$^{-1}$ s$^{2}$} = 50 \mbox{ $\mu$Gal}.
+    g_{\mathrm{cyl}}(R, h) = 2\pi G\rho \left[ h + R - \sqrt{R^2 + h^2} \right] .
 \end{equation*}
-This should be measurable.  Perhaps we should agree to call this the
-free-vacuum calculation instead?
-\end{framed}
-
-\subsubsection{Bouguer slab}
-Because the theoretical gravity and free-air correction do not incorporate the mass between the observation point and sea-level, we must apply a correction to account for this mass.  This is called the Bouguer correction and involves removing the mass for an infinite slab of height equal to the measurement location.  This resulting anomaly is called the simple Bouguer anomaly.
-
-The Bouguer correction is given by
+A ring with inner radius $r_1$ and outer radius $r_2$ is the difference of two cylinders, and the $h$ terms cancel,
 \begin{equation}
-    g_{\mathrm{\it bs}} = 2 \pi G \rho h,
+    \workeq
+    \delta g_{\mathrm{ring}} = 2\pi G\rho \left[ (r_2 - r_1) + \sqrt{r_1^2 + h^2} - \sqrt{r_2^2 + h^2} \right] ,
 \end{equation}
-where $G$ is the gravitational constant, $\rho$ is the density, and $h$ is the height above the datum.
+where $h$ is the height of the terrain above (or the depth below) the station.  Because $h$ enters squared, hills and valleys contribute equally.  In practice the surroundings are divided into rings, and each ring into $n$ compartments of equal angle, each with its own mean elevation difference from the station.  The compartment is $1/n$ of a ring.  This is the Hammer chart method, and today a digital elevation model is used instead of a paper chart.
 
-The reduction density for the Bouguer slab correction is almost always assumed to be 2670~kg~m$^{-3}$.  Can you think of a reason this value is chosen?
-
-Assuming the standard reduction density, the Bouguer slab correction is given by
+The importance of distance follows from expanding the square roots for $r \gg h$, $\sqrt{r^2 + h^2} \approx r + h^2/2r$, which gives
+\begin{equation*}
+    \delta g_{\mathrm{ring}} \approx \pi G\rho\, h^2 \left( \frac{1}{r_1} - \frac{1}{r_2} \right) .
+\end{equation*}
+The effect grows as the square of the relief and falls off with distance, so nearby terrain dominates.  For \SI{20}{m} of uniform relief, the ring within \SI{100}{m} of the station contributes about \SI{2}{mGal}, the ring from 100 to \SI{1000}{m} about \SI{0.2}{mGal}, and the ring from 1 to \SI{10}{km} only \SI{0.02}{mGal}: each decade of distance matters ten times less.  Adding the terrain correction, $\delta g_T$, gives the \emph{complete Bouguer anomaly},
 \begin{equation}
-    g_{\mathrm{\it bs}} = 0.11194 h \mbox{ $[$mGal$]$}.
+    \workeq
+    \Delta g_{\mathrm{CB}} = \Delta g_{\mathrm{B}} + \delta g_T .
 \end{equation}
+The slab and terrain corrections together remove the attraction of the topography above the datum, which is done exactly in Fig.~\ref{fig:gcorr}d (dashed outline).  The negative anomaly of the root remains, as does the body, including the part above the datum, whose density differs from the reduction density.
 
-\subsubsection{Terrain}
-Local variations in elevation surrounding the station distort the local gravity field, pulling laterally rather than vertically.  The terrain correction accounts for the additional mass above (hills/mountains) the station and missing mass below (valleys).  This correction essentially fixes our incorrect assumption of an infinite slab made in the course of a Bouguer slab correction.  While some of the corrections are simple enough that they can be done by hand---tables exist so that this one may as well---it is best performed by a computer.  This resulting anomaly is called the complex Bouguer anomaly.
-
-\subsubsection{Isostatic}
-Local topography may be affected by variations in mass at depth.  Think of mountains like icebergs, only a small percentage of the iceberg sits above the surface.  The height of an iceberg above the water is largely controlled by the amount below.  Likewise, a mountain roots affects its height.  This effect is a long wavelength feature in the gravity and by removing it, in a manner similar to the topographic correction, we can reveal gravity anomalies due to near-surface density variations. Isostasy is discussed further in Chapter~\ref{ch:isostasy}.
-
-
-\section{Regional residuals}
-Typically when utilizing gravity we are looking for `near' surface or `deep' structure.  Changes in observed gravity due to density variations happen over very short distances from near surface structures (short wavelengths) and happen over much longer distances from deep structure (long wavelengths); hence we can exploit this tendency to `filter' gravity.  There are a number of ways in which this residual correction is approached.  The isostatic correction, discussed in an earlier section, is one such method that attempts to reveal the near surface variations.  This section explores a additional common methods for estimating the regional or residual gravity field.  Many of these methods also work for other potential fields such as magnetics and heat flow.
-
-While the isostatic correction has a physical foundation, the other techniques discussed below are purely mathematical meant to exploit the tendency discussed above.
-
-\begin{framed}
-\noindent {\bf Aside:} Near surface variations in density can manifest as long wavelength features.  Can you think of a situation where this might happen?  \\
-
-\noindent Deep structures can never produce short wavelength gravity anomalies.
-\end{framed}
-
-\subsection{Visual Regression}
-Visual regression is just what it sounds like.  In geophysics, we give it a very technically sounding name\ldots the `eyeball filter.'
-
-{\bf Pros:}
-\begin{itemize}
-    \item Easy to implement.
-    \item In a profile, this can more accurately remove regional fields than polynomial representation, although experience is often key to doing this accurately.
-\end{itemize}
-{\bf Cons:}
-\begin{itemize}
-    \item Any time you have to say ``it just looks right'' you leave yourself open to biasing the model.
-    \item May not uniformly remove deep structure, or may inadvertently remove shallow structure.
-    \item Computers are really fast these days and a great many methods are
-    easily applied.  The eyeball filter may be good for a quick and dirty analysis in the field or boardroom, but you hate to have to justify in a paper or report that you just drew it.
-\end{itemize}
-
-\subsection{Polynomial representation}
-Although there is no physical basis---it is purely mathematical---for removal of regional residuals by using low-order polynomials, it is sometimes employed because of its simplicity.  The polynomial surface is given by
+\subsection{Isostatic correction}
+Topography is usually supported by buoyancy, with roots that extend into the mantle.  The deficit of mass in these roots produces a long-wavelength negative anomaly that nearly cancels the Bouguer correction for the topography: for local Airy compensation, the complete Bouguer anomaly over broad topography is about $-2\pi G\rho_c h = \SI{-0.112}{mGal}$ per meter of elevation.  The \emph{isostatic anomaly} removes the effect of an assumed compensating root, $\Delta g_{\mathrm{root}}$, from the complete Bouguer anomaly,
 \begin{equation}
-    g_{\mathrm{poly}}(x,y) = \left( a_{0} + a_{1} x + a_{2} x^2 + \ldots \right)
-    \left( b_{0} + b_{1} y + b_{2} y^2 + \ldots \right),
+    \Delta g_{\mathrm{I}} = \Delta g_{\mathrm{CB}} - \Delta g_{\mathrm{root}} ,
 \end{equation}
-where $a_{i}$'s and $b_{i}$'s are fitting constants.  The constants can be
-determined using a least squares method.
+which emphasizes the shallower density variations within the crust.  Removing the root from Fig.~\ref{fig:gcorr}d leaves only the body (Fig.~\ref{fig:gcorr}e).  The range in the figure is too narrow to approach the broad-topography limit: its root is deep, so the complete Bouguer anomaly over the peak is about \SI{-140}{mGal} rather than $-0.112 \times 4000 \approx \SI{-450}{mGal}$.  Because the root depends on an assumed isostatic model, this correction is less common than the others and is not needed for most local surveys.  The root model and the isostatic residual gravity anomaly are developed in Chapter~\ref{ch:isostasy}, Section~\ref{sec:isostatic_residual}.
 
-{\bf Pros:}
-\begin{itemize} %\setlength{\itemsep}{-5pt}
-    \item Easy to implement.
-    \item Easy to test higher, or lower orders.
-\end{itemize}
-{\bf Cons:}
-\begin{itemize}
-    \item You may have noticed the rather general statement `low-order'.  This is because the polynomial order is at some level up to the user's
-    discretion based on the desired size/depth of target anomalies.
 
-    \item The computed surface passes through the mean gravity and therefore the sign of the anomalies have little significance.
+\section{Regional--Residual Separation}\label{sec:grav-regional}
+A gravity map is the sum of the fields of every density contrast beneath it: the target, plus deep structure, crustal thickness variations, and broad basins.  Separating the target’s field from the rest is \emph{regional--residual separation}.  The \emph{regional} is the part of the field attributed to sources too deep or too broad to be the target, and the \emph{residual},
+\begin{equation}
+    g_\mathrm{res} = g_\mathrm{obs} - g_\mathrm{reg},
+\end{equation}
+is what remains.  The separation is a modeling decision and not a measurement: no data tell us which part of the field is the regional, so every method below embodies an assumption about what it is.  The same field can be the regional for one study and the residual for another.  Usually the goal is to isolate local anomalies so that shallow structure, such as basins, faults, or intrusions, can be interpreted.  The regional field is itself useful: apart from sedimentary basins, it reflects deeper features such as crustal thickness, mid- to lower-crustal density, and upper mantle structure related to tectonics and mantle convection.  Because the regional carries the mean of the data, the residual averages to zero over the survey, so its sign means only ``denser or less dense than the rest of this survey''.
 
-    \item Because the model is mathematical and not physical it may poorly fit the regional field.
-\end{itemize}
+\subsection{Understanding Wavelength}
+Filtering separates features by wavelength, not by depth. Using it to separate regional from residual therefore assumes that wavelength is a reasonable proxy for depth.
+
+Distance smooths the field.  A point mass $m$ at depth $z$ has the Fourier transform
+\begin{equation}
+    \mcal{F}[g_z] = 2\pi G m\,e^{-|\vb{k}| z},
+    \label{eq:pm-spectrum}
+\end{equation}
+with $k = 2\pi\nu$ (Chapter~\ref{ch:fourier}), so a source at depth $z$ contributes little at wavelengths much shorter than $2\pi z$ (the amplitude is $1/e$ at $\lambda = 2\pi z$ and 0.2\% at $\lambda = z$).  Every density distribution is a sum of such point masses, which gives the rule that underlies this section: \emph{depth sets the shortest wavelength a source can produce; it does not set the longest.}
+
+The longest wavelength a source produces is set by its lateral extent, not its depth.  A deep source cannot produce short wavelengths, but a shallow source can produce long ones if it is wide enough.  A sedimentary basin 100~km wide is shallow, yet its anomaly is long wavelength (Section~\ref{sec:grav-bouguer}), so basin corrections are needed when the regional field is the subject of study.  Sills and lava flows are other wide, shallow features.  Even an extensive body produces short wavelengths where it has abrupt edges, thickness changes, or steps in its contacts (for example the walls of plutons and faults), set by the depth of those features; it is only the broad interior that cannot be separated from deeper sources.  Most long-wavelength anomalies still come from deep sources, because few shallow bodies are that broad, and the methods below rest on that assumption.
+
+It is worth noting that even for an extensive body, the abrupt edges and changes in thickness, or with large variations in the depths of contacts (e.g., walls of plutons, faults and rough surfaces) still produce short wavelengths set by their depth; it is the broad interior that cannot be separated from deeper sources.
+
+\subsection{Polynomial trend surfaces}
+The simplest formal method models the regional as a polynomial surface of order $n$,
+\begin{equation}
+    g_\mathrm{poly}(x,y) = \sum_{i+j \le n} c_{ij}\, x^i y^j ,
+\end{equation}
+with $(n+1)(n+2)/2$ coefficients.  The model is linear in the $c_{ij}$, so for $N$ stations we write $\vb{g} \approx \mathbf{A}\vb{c}$, with each row of $\mathbf{A}$ holding the terms $x^i y^j$ at one station, and solve by least squares,
+\begin{equation}
+    \hat{\vb{c}} = (\mathbf{A}^\mathsf{T}\mathbf{A})^{-1}\mathbf{A}^\mathsf{T}\vb{g},
+    \qquad
+    \vb{g}_\mathrm{res} = \vb{g} - \mathbf{A}\hat{\vb{c}} .
+\end{equation}
+Order 0 removes the survey mean, order 1 a plane (a tilt, such as a leftover latitude-correction error), and order 2 a bowl or saddle.
+
+The order sets the wavelength.  A polynomial of order $n$ can turn at most $n-1$ times, so across a survey of length $L$ it can follow wavelengths no shorter than about $2L/n$.  To choose $n$, imagine a smooth curve through the regional and start at $n=1$, adding one order each time its slope changes sign from left to right.  This rule-of-thumb can be used as a good starting place to estimate the polynomial order.  Choosing too low an order leaves part of the regional gradient in the residual.  Too high an order removes a portion of the target itself.In Figure~\ref{fig:regres} the polynomial is fitted to the profile alone; a surface fitted to the whole map has far fewer terms per line and needs a much higher order to follow the same profile.  In this case, a value of $n=6$ was chosen for the polynomial regression.
 
 \subsection{Fourier-domain filtering}
-Filtering is a common operation in geophysical techniques and Fourier transforms and their inverse are an essential part of this process.  (See the supplemental notes on Fourier transforms.)  Filtering is a common way to examine only the wavelengths of interest within a signal (continuous or discrete).
+The Fourier methods below require data to be sampled on a regular grid.  Since spatial data are generally irregularly spaced, they must therefore be interpolated to a grid first.  The gridding method is itself a filter (Box~\ref{box:gridding}) and must be done with care to prevent the introduction of significant artifacts.  Equivalent sources (Section~\ref{sec:grav-equivalent}) are one method to do this with using a gravity kernel.
 
-By in large, the discrete Fourier transform is used most often in geophysics as we collect discretely sampled data.  A Fourier transform is performed on the data (or interpolated grid) in order to generate a set of amplitude and phases of periodic functions (sines and cosines) which describe the data.
+The filters of Chapter~\ref{ch:fourier} apply directly.  A regional estimate comes from a low-pass filter $H_\mathrm{lp}$, and the residual from the complementary high-pass, $H_\mathrm{hp} = 1 - H_\mathrm{lp}$, so that $g_\mathrm{reg} + g_\mathrm{res} = g_\mathrm{obs}$.  A Gaussian, $H_\mathrm{lp} = \exp(-\nu^2/\nu_c^2)$ with $\nu_c = 1/\lambda_c$, avoids the ringing of a sharp cutoff.  Choose $\lambda_c$ from the depth--wavelength rule: longer than the target and shorter than the structure you want in the regional.  Figure~\ref{fig:regres} uses $\lambda_c= \SI{71}{km}$.  The edge effects, windowing, and sampling limits of Sections~\ref{sec:aliasing} and~\ref{sec:ft-noise} apply here as well, so detrend and taper or pad the grid before transforming.
 
-Filtering is conducted by convolving the filter function with the gravity surface.  This is typically non-trivial in the spatial domain, but is made much simpler in the Fourier domain where it is simply a multiplication of the Fourier transform of each function.
+\subsection{Continuation}\label{sec:grav-continuation}
+Because gravity satisfies Laplace's equation everywhere outside its sources, the field measured on one surface determines the field on any other surface that is also free of sources.  Continuation uses this to predict what would have been measured at a different height: upward, away from the sources, or downward, toward them.  The general theory and its Fourier implementation are developed in Section~\ref{sec:continuation}; here we apply it to gravity.
 
-Suppose we wish to filter the gravity map, $g(x,y)$, using a filter $f(x,y)$, then the filtered gravity $g_{f}(x,y)$ is given by
+\ntextbox{Sign Convention for Continuation}{
+Continuation is naturally described by height above a datum, so in this section we use the height $h$, positive \emph{upward}, with $h = 0$ on the surface where the field was measured.  This is the opposite sense to the depth coordinate $z$ used in the rest of the chapter: relative to the observation surface, $h = -z$.  The same height coordinate is used in Chapters~\ref{ch:potential} and~\ref{ch:fourier}.
+}{alert}
+
+In the spatial domain, upward continuation is a convolution of the measured field with the kernel
 \begin{equation}
-    g_f(x,y) = g(x,y) * f(x,y) \longleftrightarrow G(k_{x},k_{y}) F(k_{x},k_{y}),
+    \psi_u = \frac{h}{2\pi}\left[x^2 + y^2 + h^2\right]^{-3/2},
+    \qquad \mcal{F}[\psi_u] = e^{-|\vb{k}|h},
 \end{equation}
-where $G$ and $F$ are the Fourier transforms of $g$ and $f$, respectively.  The mathematical symbol for convolution is $*$.  The spatial frequencies (wavenumbers) are expressed in terms of the spatial wavelengths $k_{x} = 2\pi \lambda_{x}^{-1}$ and $k_{y} = 2\pi \lambda_{y}^{-1}$.  To restore a gravity map, we simply apply the inverse discrete Fourier transform.  Filters are generally developed in the Fourier domain so that they have desirable properties such as removing wavelengths outside the range of interest and produce as few artifacts in the filtered result as possible.
+so each continued value is a weighted average of the field on the observation surface, with weights that spread out as $h$ increases \citep{Blakely1995}.   Continuation applies directly to the measured $g_z$, not only to the potential: each component of $\vb{g}=\grad U$ also satisfies Laplace's equation.
 
-{\bf Pros:}
+The derivation assumes the data lie on a level surface, but ground stations sit at different elevations.  The free-air correction refers the field to a common datum, and the Bouguer and terrain corrections remove the attraction of the topography, so the complete Bouguer anomaly is treated as the field of density contrasts lying below a level datum.  That is the situation for which the continuation filter is valid, and it is why continuation is routinely applied to Bouguer grids.
+
+The continuation filter has a physical meaning that is easy to see for gravity.  A source at depth $z$ has the spectrum $e^{-|\vb{k}|z}$ (Equation~\ref{eq:pm-spectrum}), and upward continuation by $h$ multiplies it by $e^{-|\vb{k}|h}$ to give $e^{-|\vb{k}|(z+h)}$, the spectrum of the same source buried an additional $h$ deeper.  \emph{Upward continuation by $h$ is equivalent to burying every source $h$ deeper.}  For the buried sphere the peak falls as $1/(z+h)^2$ and the width grows as $(z+h)$, so a sphere at 500~m continued up 500~m has a peak one quarter as large and twice as wide; for the slab and fault models it is the substitution $d \to d+h$.
+
+Upward continuation is a blunt regional estimate.  Because it deepens \emph{all} sources, including the deep ones, the continued field is an attenuated and broadened copy of the regional, so subtracting it works only when the target is much narrower than the regional, as for the Nevada basins in Figure~\ref{fig:regres}.  It is better suited to smoothing data and to combining surveys at different heights.
+
+Downward continuation moves the observation surface toward the sources.  It is valid only while the continued surface stays above all sources, and it amplifies signal and noise equally at each wavelength, and noise dominates at the shortest wavelengths (Section~\ref{sec:ft-noise}): at the shortest resolvable wavelength, $\lambda = 2\Delta x$, the gain is $e^{\pi|h|/\Delta x}$, which is 23 for $|h|=\Delta x$ and 535 for $|h|=2\Delta x$.  As a rule of thumb,
+do not continue downward by more than about the station spacing.
+
+
+\subsection{Comparing the methods}
+The three methods above are applied to an east--west gravity profile across central Nevada (Figure~\ref{fig:regres}).  The complete Bouguer anomaly along the profile has a regional variation of 50--\SI{75}{mGal}, on which basin anomalies of up to \SI{30}{mGal} are superimposed. The three residual fields agree on the position and shape of the basin anomalies, but the deepest low differs by about \SI{7}{mGal} ($\SI{-35}{mGal}$ for the polynomial and $\SI{-28}{mGal}$ for the Gaussian filter).  The three residual fields agree on the position and shape of the basin anomalies but there are slight differences in their estimated residual amplitudes.  Whether this results in significant differences in the estimated depths or densities of basins would need to be modeled.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{gravity/figures/regres_nevada_profile.pdf}
+    \caption{Regional--residual separation along an E--W gravity profile across central Nevada.  (a)~Observed gravity (black) and three regional estimates: a least-squares polynomial of order $n=6$, a Gaussian low-pass filter $H=\exp[-(\nu/\nu_c)^2]$ with $\lambda_c=1/\nu_c=\SI{71}{km}$, and the data upward continued by $h=\lambda_c/2\pi\approx \SI{11}{km}$. (b)~Residual field (observed minus regional) is dominated by shallow sources. (c)~Power spectra of the original profile and of each residual; the dashed line marks $\lambda_c$. Note that the wavelength increases to the left.  Filtering reduces the power of the longest wavelengths.  (d)~Gain (strength) of each regional filter (solid) and its complementary residual filter (dashed). The effective gain of the polynomial is the ratio of the regional and observed amplitude spectra, binned in wavelength; order~6 acts as a sharp low-pass with a cutoff near 100--\SI{150}{km}.}
+    \label{fig:regres}
+\end{figure}
+
+Every method has one number that decides where the regional ends and the residual field begins: the polynomial order $n$, the cutoff wavelength $\lambda_c$, or the continuation height $h$.  There is no single correct value, because the right choice depends on what you want to learn.  While there are automated methods one can use to determine an optimal parameter choice, in practice you may need to try a few values and look at the result.  A good residual field is one you can interpret: the anomalies are centered on features you can see in the geology.
+
+The power spectrum offers a more objective guide for the filters.  Sources at depth $z$ contribute $\ln P \approx \mathrm{const} - 4\pi z\,\nu$, so deep and shallow sources appear as two straight segments in the log spectrum with a break, or knee, between them \citep{Spector&Grant1970}.  Taking $\lambda_c$ at the knee gives $\lambda_c=\SI{71}{km}$ for the Nevada grid, which is what Figure~\ref{fig:regres} uses.  Setting the continuation height to $h=\lambda_c/2\pi$ gives upward continuation the same gain, $1/e$, at $\lambda_c$.  Treat the knee as a starting point.  It was measured on the whole grid, because the spectrum of a single 281-sample profile is too noisy to show a clear knee: the fitted knee of this profile moved between 14 and \SI{94}{km} as the fitting range changed, while that of the grid stayed within 58--\SI{71}{km}.
+
+Each method assumes something different about the regional, and fails when the assumption does not hold (Table~\ref{tab:regres}).  The polynomial assumes the regional is a smooth surface of low order, so it oscillates at the ends of the profile, where Figure~\ref{fig:regres}a shows it departing from the data by about \SI{20}{mGal}, and it absorbs real anomalies if the order is too high.  The Fourier filters assume the regional is the long wavelengths, so they produce end effects, which appear at the west end of the profile where the steep slope defeats the reflected padding.  Upward continuation assumes the regional is smoother than the target and attenuates the regional along with the anomalies.  Panel (d) shows how the three differ in sharpness: the sixth-order polynomial acts as a sharp low-pass with a cutoff near 100--\SI{150}{km}, the Gaussian filter rolls off gradually through $\lambda_c$, and upward continuation rolls off even more gradually and attenuates even the longest wavelengths.  Artifacts tend to occur most commonly at the ends of the profile, so be most cautious when trying to model density anomalies in these regions.
+\begin{table}[htbp]
+    \caption{Regional--residual methods compared.}
+    \label{tab:regres}
+    \small
+    \begin{tabular}{@{}p{2.6cm}p{3.6cm}p{3.2cm}p{4.2cm}@{}}
+        \toprule
+        Method & Assumes & You choose & Main risk \\
+        \midrule
+        Polynomial & a smooth surface of low order & order $n$ ($\lambda_\mathrm{min}\approx 2L/n$) & high order absorbs the target; low order leaves a trend; edge oscillation \\
+        Fourier filter & regional = long wavelengths & cutoff $\lambda_c$ & edge effects; aliasing of sparse data \\
+        Upward continuation & regional is smoother than the target & height $h$ & attenuates the regional too \\
+        Isostatic correction & a model of the compensating root & root model & only as good as the isostatic model \\
+        Spherical harmonics & regional = low degree & minimum degree $l$ & global scale only \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\section{Forward Modeling}\label{sec:grav-forward}
+Interpretation usually proceeds by trial: propose a density model, compute the gravity it would produce, compare the result with the observed (residual) field, and adjust the model.  Computing the field of a given density distribution is the \emph{forward problem}.  Gravity is linear in density but nonlinear in geometry, because the position of a source enters through $1/r^2$.  This divides the methods below into three paradigms.  \emph{Parametric models} describe the subsurface with a few bodies whose shape and density are the unknowns, such as a polygon with movable vertices; moving a boundary changes the field nonlinearly, so these models are adjusted by trial and error or by nonlinear optimization.  \emph{Discretized models} divide a region into cells of fixed geometry (pixels in two dimensions, voxels in three, or vertical columns) and take the density of each cell, or for columns its thickness, as the unknown.  For fixed cells the field is a weighted sum of the cell densities and can be solved by linear methods.  \emph{Equivalent sources} give up geologic meaning altogether and fit the data with a layer of simple sources, which is useful for processing rather than interpretation.  None of these models is unique (Section~\ref{sec:grav-nonunique}); each is a way of making a hypothesis concrete enough to test.
+
+\subsection{Two-dimensional bodies}\label{sec:grav-2d}
+Many geologic structures, such as basins, faults, dikes, and fold belts, are long compared with their width and depth.  If the strike is long enough we can treat the body as infinite in that direction and the problem becomes two-dimensional.  Integrating the point-mass attraction of a line of mass $\lambda$ per unit length along strike gives
+\begin{equation}
+    g_z = G\lambda z \int_{-\infty}^{\infty}\frac{\dd{y'}}{(r^2+y'^2)^{3/2}} = \frac{2G\lambda\, z}{r^2},
+    \qquad r^2 = x^2+z^2,
+    \label{eq:line-mass}
+\end{equation}
+and summing over the cross-section of a body of density contrast $\Delta\rho$ gives
+\begin{equation}
+    g_z(x) = 2G\Delta\rho \iint \frac{z'}{(x-x')^2 + z'^2}\,\dd{x'}\dd{z'} .
+    \label{eq:grav-2d}
+\end{equation}
+A horizontal cylinder of radius $R$ with its axis at depth $z_0$ acts as a line mass $\lambda=\pi R^2\Delta\rho$ on its axis, so
+\begin{equation}
+    g_z(x) = \frac{2\pi G\Delta\rho\,R^2\,z_0}{x^2+z_0^2},
+    \label{eq:cylinder}
+\end{equation}
+which has the peak $2\pi G\Delta\rho R^2/z_0$ and a full width at half maximum of exactly $2z_0$.  This is the analytic answer against which we test the numerical methods below.
+
+The infinite-strike assumption has a cost.  The attraction of a 2-D body decays as $1/x$ far from the body, rather than the $1/x^2$ of a compact 3-D body, and its anomaly is wider.  For the cylinder the half-maximum width is $2z_0$, compared with $1.53z_0$ for a sphere at the same depth, and at $x=5z_0$ the 2-D response is still 3.8\% of its peak whereas that of the sphere is 0.75\% (Figure~\ref{fig:fwd-cylinder}d).  A line mass of finite half-length $L$ gives a peak that is $L/\sqrt{L^2+z^2}$ of the infinite value, which is 95\% for $L=3z$ and 98\% for $L=5z$, and the profile away from the peak requires a still longer strike.  When the strike length is not several times the depth, use a finite-strike (2.5-D or 3-D) calculation instead.
+
+\subsection{Polygons: the Talwani method}\label{sec:grav-talwani}
+Any 2-D cross-section can be approximated by a polygon, and the area integral in Equation~\ref{eq:grav-2d} reduces to a sum over its sides \citep{Talwani_etal1959}.  Write the integrand as a derivative, $z'/r^2 = \partial_{z'}\left[\tfrac12 \ln r^2\right]$ with $r^2=(x-x')^2+z'^2$, and apply Green's theorem:
+\begin{equation}
+    g_z(x) = -2G\Delta\rho \oint \ln r \,\dd{x'} ,
+    \label{eq:talwani-line}
+\end{equation}
+where the boundary is traversed clockwise when drawn with depth increasing downward.  Only the boundary of the body appears, and sides with $\dd{x'}=0$, the vertical sides, contribute nothing.
+
+For one side, let the end points relative to the station be $(x_1,z_1)$ and $(x_2,z_2)$, and put the difference $\boldsymbol{\Delta} = (x_2-x_1,\,z_2-z_1)$.  Along the side, $r^2=|\boldsymbol{\Delta}|^2\,(s^2+q^2)$ where $s$ is a parameter along the side, with $s=-t_0$ and $s=1-t_0$ at the two ends, and
+\begin{equation}
+    t_0 = -\frac{x_1\Delta_x + z_1\Delta_z}{|\boldsymbol{\Delta}|^2},
+    \qquad
+    q = \frac{|x_1\Delta_z - z_1\Delta_x|}{|\boldsymbol{\Delta}|^2},
+\end{equation}
+so that $q|\boldsymbol{\Delta}|$ is the perpendicular distance from the station to the line containing the side.  The integral along the side is then
+\begin{equation}
+    \int \ln r\,\dd{x'} = \Delta_x\,\Big[\, \tfrac12 s\ln|\boldsymbol{\Delta}|^2 + \tfrac12\big( s\ln(s^2+q^2) - 2s + 2q\arctan(s/q)\big)\Big]_{s=-t_0}^{s=1-t_0}.
+    \label{eq:talwani-edge}
+\end{equation}
+Summing Equation~\ref{eq:talwani-edge} over the sides and multiplying by $-2G\Delta\rho$ gives the response of the polygon.
+
+\paragraph{The singularities.}
+Talwani and colleagues wrote the same result in terms of angles.  With $\theta_i$ the angle from the horizontal of the line from the station to vertex $i$, $\phi_i$ the dip of side $i$, and $a_i$ the point where the line containing the side crosses the surface $z=0$ (all measured relative to the station),
+\begin{align}
+    g_z &= 2G\Delta\rho \sum_i Z_i, \nonumber\\
+    Z_i &= a_i\sin\phi_i\cos\phi_i\left[\theta_i-\theta_{i+1} + \tan\phi_i \ln\frac{\cos\theta_i\,(\tan\theta_i-\tan\phi_i)}{\cos\theta_{i+1}\,(\tan\theta_{i+1}-\tan\phi_i)}\right],
+    \label{eq:talwani-classic}
+\end{align}
+with $a_i = x_{i+1} - z_{i+1}(x_{i+1}-x_i)/(z_{i+1}-z_i)$.  This form is compact and appears in most codes, but it fails in four situations that are common in practice:
 \begin{itemize}
-    \item Can be used to filter regional (low pass) or residual fields (high pass).
-    \item Wavelengths can be specifically targeted.
-    \item Fourier-domain filtering is a subject area with rich literature.  Numerous filters have been designed to reduce the addition of artifacts in the filtered field.
-    \item No need to subtract off a regional field to arrive at a residual.
+    \item a \emph{horizontal side}, $z_{i+1}=z_i$, makes $a_i$ infinite, so $a_i\sin\phi_i\cos\phi_i$ becomes $\infty\times 0$;
+    \item a \emph{vertical side}, $\phi_i=\pi/2$, makes $\tan\phi_i$ infinite;
+    \item a station on the \emph{line through a side}, which makes $\tan\theta-\tan\phi=0$ inside the logarithm;
+    \item a \emph{vertex at the station}, where $\theta_i$ is undefined.
 \end{itemize}
-{\bf Cons:}
-\begin{itemize}
-    \item Filter design is important, a poorly designed filter can add artifacts to the data.
-    \item Sparse data are subject to possible aliasing and therefore erroneous interpretation.  A serious issue with aliasing is that you will never know you have done it.
-\end{itemize}
+Every side of a rectangular pixel is horizontal or vertical, so the form above breaks for the pixel models of the next section; so does an octagon drawn with a flat top.  A common workaround is to shift the coordinates by a tiny amount, which avoids the division by zero but can lose precision through cancellation between large terms.  The line-integral form removes the problem at its source.  In Equation~\ref{eq:talwani-edge} a vertical side drops out because $\Delta_x=0$, a horizontal side needs no special treatment, and when the station lies on the line through a side ($q=0$) the term $q\arctan(s/q)$ is zero and $s\ln s^2$ is finite, with $0\ln 0$ taken as $0$.  For generic polygons the two forms agree to rounding error (differences of $10^{-14}$~\si{mGal} in a test), and only the line-integral form survives the axis-aligned cases.
 
-\begin{framed}
-\noindent {\bf Aside:}  For a digital signal---this includes discretely sampled gravity data---the highest frequency that can be represented by within the signal is the Nyquist frequency, $f_{Ny} = (2 \Delta t)^{-1}$, where $f$ is the frequency and $t$ is time.  For spatial cases such as gravity observations this can be written, $k_{Ny} = (2 \Delta z)^{-1}$.  This really means that the absolute minimum number of times a signal must be sampled to retain the wavelength in the data is twice per cycle.  However, in practice a minimum of four times is required when noise exists (which is always).  Even at four samples per cycle there is a special case where a wavelength can be lost from the signal.  Can you think when that might occur?
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{gravity/figures/forward_cylinder_demo.pdf}
+    \caption{Forward models of a horizontal cylinder (radius \SI{1}{km}, axis at \SI{2}{km} depth, $\Delta\rho = \SI{300}{kg.m^{-3}}$; peak \SI{6.29}{mGal}).  (a)~The cylinder, an 8-sided polygon with the same area, and a pixel model with four pixels per radius.
+    (b)~Vertical attraction from Equation~\ref{eq:cylinder} (black), the polygon, and the pixels.  The polygon cannot be distinguished from the analytic curve; the pixel model is too large by 3.5\%.
+    (c)~Maximum error as a percentage of the peak against the number of vertices or pixels.  An inscribed polygon has too little area and its error falls as $1/N^2$; a polygon with the area of the cylinder reaches $10^{-2}$\% with 8 vertices.  Pixel models converge slowly and not monotonically because the error follows the area of the staircase boundary.  (d)~The 2-D cylinder and a 3-D sphere at the same depth, normalized by their peaks: the 2-D response is wider and decays more slowly.}
+    \label{fig:fwd-cylinder}
+\end{figure}
 
-When a signal is under-sampled (i.e.\ below the Nyquist frequency) we call this {\it aliasing}.  The signal is distorted from the true signal and often not in an obvious and detectable way.  To make matters worse the aliased frequencies appear as low frequencies in the data that do not really exist.
+\paragraph{Exact for polygons, approximate for the Earth.}
+The polygon formula is exact: the errors in a polygon model come from replacing a curved boundary by straight sides, and from the infinite-strike assumption, not from the formula.  Figure~\ref{fig:fwd-cylinder} shows both effects for the cylinder.  A polygon inscribed in the circle has less area than the cylinder, so its response is too small by 10\% for 8 sides, 2.6\% for 16, and 0.64\% for 32; the error falls as $1/N^2$ while the width of the anomaly is right.  The remedy is to give the polygon the area of the body it represents, so that the vertices lie slightly outside the circle.  The field of an $N$-sided regular polygon with the cylinder's area then differs from that of the cylinder only in multipole terms of order $N$ and higher, which die away rapidly with distance, and 8 vertices reproduce the analytic curve to 0.013\% of the peak.  Arbitrary shapes do not enjoy this symmetry, but the guidance carries over: keep the area right and the sides short compared with the depth to the body.  If a 2-D model produces anomalies that look wider than the observed ones, suspect the assumption of infinite strike (Figure~\ref{fig:fwd-cylinder}d) before suspecting the polygon.
 
-As an example, consider the Great Basin of North America where roughly north-south trending mountain ranges are separated by sedimentary basins in a near periodic way.  If one were to collect a single gravity observation within each basin, the geologic structures would be aliased within the data.  The gravity observations in this case would look like a long wavelength negative density anomaly due to the sedimentary basins.  The high density contrasting ranges would be missed from the short wavelength features and would likely appear as a very long wavelength feature.
-\end{framed}
-
-\subsection{Continuation}
-\subsubsection{Gravitational potential}
-Before we discuss continuation, we must first define a quantity called the gravitational potential.  At an observation point $P = (x_{0}, y_{0}, z_{0})$, with test mass $m_{0}$, the gravitational force from a mass, $m$, at point $Q = (x,y,z)$ is given by
+\subsection{Pixels and voxels}\label{sec:grav-pixel}
+A more flexible representation divides the region into cells with fixed geometry and unknown densities.  Each cell has a constant density contrast $\Delta\rho_j$, and the response at station $i$ is a sum over cells,
 \begin{equation}
-    \vb{F} = G \frac{m m_{0}}{r^{2}}\vu{r},
+    d_i = \sum_{j=1}^{M} A_{ij}\,\Delta\rho_j, \qquad\text{or}\qquad \vb{d} = \mathbf{A}\,\vb{m},
+    \label{eq:pixel-forward}
 \end{equation}
-where and $r$ is the distance between points $P$ and $Q$, $r = \left[(x_{0} - x)^2 +
-(y_{0} - y)^2 + (z_{0} - z)^2\right]^{1/2}$.  Recalling $F = m_{0} g$, the
-gravitational attraction between the two points is given by
+where $A_{ij}$ is the response at station $i$ of cell $j$ with unit density contrast.  Because the cell geometry is fixed, the problem is linear in the unknowns $\vb{m}=\Delta\rho_j$, and standard linear inversion applies (Chapter~\ref{ch:inversion}).  The matrix is computed once and reused.
+
+In two dimensions the cells are \emph{pixels}, and $A_{ij}$ is Equation~\ref{eq:talwani-edge} applied to a rectangle.  Here the singularity handling above is essential, because every side is horizontal or vertical.  In three dimensions the cells are \emph{voxels}, rectangular prisms with sides aligned to the axes, and the vertical attraction at the origin of a prism with faces at $x_1,x_2$, $y_1,y_2$, and $z_1,z_2$ (measured from the station, $z$ positive down) is
 \begin{equation}
-    \vb{g} = G \frac{m}{r^{2}}\vu{r} = \nabla U,
+    g_z = G\Delta\rho \sum_{i=1}^{2}\sum_{j=1}^{2}\sum_{k=1}^{2} \mu_{ijk}\left[\, z_k \arctan\frac{x_i y_j}{z_k R_{ijk}} - x_i\ln(R_{ijk}+y_j) - y_j\ln(R_{ijk}+x_i)\right],
+    \label{eq:prism}
 \end{equation}
-where $U$ is the gravitational potential and $\nabla$ is the gradient operator.  Therefore, the potential at point $P$ is given by
+with $R_{ijk}=\sqrt{x_i^2+y_j^2+z_k^2}$ and $\mu_{ijk}=(-1)^{i+j+k}$ \citep{Nagy1966,Plouff1976}.  The same care is needed: use the two-argument arctangent so that a station level with a face ($z_k=0$) causes no trouble, and set $x_i\ln(R_{ijk}+y_j)$ to zero when $x_i=0$, and $y_j\ln(R_{ijk}+x_i)$ to zero when $y_j=0$.  These conventions also cover a station on the extension of an edge, where $R_{ijk}+y_j$ or $R_{ijk}+x_i$ vanishes.  Two checks catch sign errors: at distances much larger than the prism the result must approach the attraction of a point mass at its center, and a very wide prism must approach the Bouguer slab, $2\pi G\Delta\rho\,t = 0.0419\,\Delta\rho\,t$~\si{mGal} with $\Delta\rho$ in \si{g.cm^{-3}} and the thickness $t$ in meters.
+
+Pixels are simple and general, but they are an inefficient way to describe a smooth boundary.  Figure~\ref{fig:fwd-cylinder}c shows that the error follows the area of the staircase boundary, so it improves slowly and unevenly as the cells shrink: 3.5\% for four pixels per radius and about 1\% for sixteen, which needs 812 cells, whereas an equal-area polygon with 8 vertices is accurate to 0.013\%.  The advantage of the pixel model lies elsewhere.  With the density of every cell free there is no need to guess the shape of the body in advance, and Equation~\ref{eq:pixel-forward} can be solved for $\vb{m}$ by inversion.  Because the sensitivity of the data to a cell falls off as $1/z^2$, an unconstrained solution places the density near the surface, and the inversion must be constrained or weighted with depth, as discussed in Chapter~\ref{ch:inversion}.
+
+\subsection{Vertical columns}\label{sec:grav-columns}
+When the geology suggests a layer whose upper surface is known and whose base is not, such as sediment filling a basin, the natural cell is a \emph{vertical column}: a prism with its top at the surface (or the known top of the layer) and its base at an unknown depth $t_j$.  The data are still linear in the density contrast but are nonlinear in the thicknesses $t_j$, since the base moves with respect to the station.
+
+A good starting point is the Bouguer slab.  A column that is wide compared with its thickness produces $2\pi G\Delta\rho\,t$, so
 \begin{equation}
-    U(P) = G\int_{V} \frac{dm}{r}.
+    t_j^{(0)} = \frac{g_j}{2\pi G\Delta\rho}.
 \end{equation}
-Suppose the mass at $Q$ has a density distribution equal to $\rho(x_{0},y_{0},z_{0})$, then $dm = \rho(x_{0},y_{0},z_{0}) dv$.  Thus the potential can be written
+This underestimates the thickness because the slab ignores the finite width of the basin, but the slab is the dominant part of the response, and the error can be corrected iteratively \citep{Bott1960,Cordell&Henderson1968}.  Compute the response of the columns with exact prisms (Equation~\ref{eq:prism}), $g^{(k)}$, and adjust each thickness by the slab equivalent of the remaining misfit,
 \begin{equation}
-    U(P) = G\int_{V} \frac{\rho(Q)}{r} dv.
-    \label{eq-gpot}
+    t_j^{(k+1)} = \max\!\left[0,\; t_j^{(k)} + \frac{g_j^{\mathrm{obs}} - g_j^{(k)}}{2\pi G\Delta\rho}\right],
+    \label{eq:bott-iteration}
 \end{equation}
+repeating until the misfit is acceptable.  In a 2-D test with a basin 24~km wide and \SI{3}{km} deep, 1-\si{km} columns, and $\Delta\rho = \SI{-400}{kg.m^{-3}}$, the peak anomaly was \SI{-39}{mGal}; the slab estimate alone gave a maximum depth of \SI{2.33}{km}, and ten iterations of Equation~\ref{eq:bott-iteration} brought it to \SI{2.98}{km} (the root-mean-square depth error to \SI{4}{m}).
 
-\subsubsection{Upward Continuation}
-Although upward and downward continuation may be done from any shaped surface to any other shaped surface, it is easiest to do if we constrain ourselves from one level surface to another.  Consider a point $P = (x, y, z_{0} - \Delta z)$ such that $\Delta z$ is a positive value some distance above the surface $z_{0}$.  (Note that we define $\hat{z}$ as positive down---towards the center of the Earth.  This is a common convention in geophysics.)  It can be shown that the upward continued field is given by
+Sediments become denser with depth because of compaction, so a density contrast fixed at its surface value underestimates the depth of a deep basin.  A common choice is an exponential decrease, $\Delta\rho(z)=\Delta\rho_0\,e^{-z/\ell}$, for which the slab response of a column of thickness $t$ is $2\pi G\Delta\rho_0\,\ell\,(1-e^{-t/\ell})$.  Inverting gives the thickness directly,
 \begin{equation}
-    U(x,y,z_{0} - \Delta z) = \frac{\Delta z}{2 \pi} 
-    \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} 
-    \frac{U(x',y',z_{0})} 
-    {\left[(x - x')^2 + (y - y')^2 + \Delta z^2 \right]^{3/2}}
-    dx' dy',
+    t = -\ell\,\ln\!\left(1 - \frac{g}{2\pi G\,\Delta\rho_0\,\ell}\right).
 \end{equation}
-where $U(x',y',z_{0})$ is given in Equation~\ref{eq-gpot}.  See \citet{Blakely1995} for a full derivation.
+The response saturates at $2\pi G\Delta\rho_0\ell$, which is \SI{33.5}{mGal} for $\Delta\rho_0 = \SI{-400}{kg.m^{-3}}$ and $\ell = \SI{2}{km}$, so an anomaly larger than that cannot be produced by sediment of this density model, however deep.  When the slab estimate fails in this way, either the density contrast is too small or the regional field has been misjudged.  This is the reason for the care taken over the regional in Section~\ref{sec:grav-regional}: the basin correction is the forward model above, and the residual that drives it contains whatever the separation left in or took out.  In the gravity workshop you will use columns to estimate the thickness of the Nevada basins.
 
-Upward continuation can also be expressed as a Fourier domain technique.  Let us define
+\subsection{Equivalent sources}\label{sec:grav-equivalent}
+Gravity stations are rarely on a regular grid, yet the Fourier methods used to separate regional and residual fields and to continue the field need one.  Gridding irregular data is interpolation with an assumed kernel (Box~\ref{box:gridding}), and for a gravity field the natural kernel is the gravity of a source \citep{Dampney1969}.  This is the idea of \emph{equivalent sources}.  Because the field outside a source is the same for many different mass distributions (Section~\ref{sec:grav-nonunique}), we are free to choose the most convenient one: a set of point masses, or a layer of prisms, at fixed positions (a regular grid, or one beneath each station) at a depth $d$ below the survey, so that only the amplitudes are unknown,
 \begin{equation}
-    \psi_{u} = \frac{\Delta z}{2 \pi} 
-    \left[(x - x')^2 + (y - y')^2 + \Delta z^2 \right]^{-3/2},
+    g_z(\vb{r}_i) \approx \sum_{j=1}^{M} a_j\, G_{ij},
+    \qquad
+    G_{ij} = \frac{G\,(z'_j - z_i)}{|\vb{r}_i - \vb{r}'_j|^3},
+    \label{eq:equiv-forward}
 \end{equation}
-which has the Fourier transform
+where $a_j$ is the mass of source $j$ and $G_{ij}$ is the Green's function, the attraction at station $i$ of a unit mass at $\vb{r}'_j$.  Equation~\ref{eq:equiv-forward} is linear in the $a_j$ because the source positions are fixed, so the unknown masses follow from the data $\vb{d}$ by linear least squares, $\vb{d} = \mathbf{K}\vb{a}$ with $K_{ij}=G_{ij}$.  Fitting the data exactly is a mistake, because the sources are a smooth, deep representation of a field that contains noise.  The damped solution
 \begin{equation}
-    \mcal{F}[\psi_{u}] = e^{-|k|\Delta z}, \mbox{ z > 0}.
+    \vb{a} = \left(\mathbf{K}^{\mathsf T}\mathbf{K} + \mu\,\mathbf{I}\right)^{-1}\mathbf{K}^{\mathsf T}\vb{d}
+    \label{eq:equiv-solution}
 \end{equation}
-
-Hence,
+trades fit for stability, with the damping $\mu$ chosen so that the residual is comparable to the noise (as for the columns in Section~\ref{sec:grav-columns}).  Once $\vb{a}$ is known, Equation~\ref{eq:equiv-forward} can be evaluated at any point above the sources: on a regular grid (gridding), at another height (continuation), or for the derivative of the field, by differentiating $G_{ij}$.  Figure~\ref{fig:fwd-equiv} shows this for a 2-D case in which the sources are line masses and the data are 70 irregularly spaced, noisy stations with a gap.  The fitted field interpolates across the gap, and the same masses continue the field up by 1~km and down by 0.5~km to within 0.02 and 0.08~mGal, against a noise of 0.03~mGal.
+ 
+\paragraph{Connection to continuation.}
+Equivalent sources and Fourier continuation (Section~\ref{sec:grav-continuation}) are the same operation expressed in two domains.  A thin layer of surface density $\sigma$ at depth $d$ produces the field
 \begin{equation}
-    \mcal{F}[U_{u}] = \mcal{F}[U]\mcal{F}[\psi_{u}],
+    \hat g(\vb{k}) = 2\pi G\,\hat\sigma(\vb{k})\,e^{-|\vb{k}|d},
+    \label{eq:equiv-layer}
 \end{equation}
-and all that needs to be done to find the upward continued field is to take the inverse Fourier transform.  The upward continued gravity, is then found by $\vb{g_{u}} = \nabla U_{u}$.
+the same attenuation as the root in Equation~\ref{eq:root-fourier}.  An infinite layer that reproduces the data therefore has $\hat\sigma = \hat g\,e^{|\vb{k}|d}/(2\pi G)$, and continuing the field to any height $h$ above the data multiplies by $e^{-|\vb{k}|(d+h)}$.  The growth of $e^{|\vb{k}|d}$ with wavenumber is the instability of downward continuation, and the damping $\mu$ in Equation~\ref{eq:equiv-solution} is what suppresses it.  The spatial formulation does not require a regular grid, so irregular stations are used directly, and it does not require periodic padding, so there is no edge wrap-around.  Its cost is the $N\times M$ matrix, which grows quickly for large surveys.  Because each station has its own height in $G_{ij}$, the method can also reduce data collected at varying heights, such as airborne or draped surveys, to a common level; this matters little for ground gravity reduced to a datum (Section~\ref{sec:grav-corrections}) and more for magnetics (Section~\ref{sec:mag-equivalent}).
+ 
+\paragraph{Choosing the source depth.}
+The depth $d$ plays the role of the polynomial order or cutoff wavelength in the regional--residual methods.  If the sources are too shallow, each produces a narrow spike under a station, the fit follows the noise, and the field between stations is poor; if they are too deep, the fields of neighboring sources are nearly identical, the problem is ill conditioned, and only the broad features are fit.  In Figure~\ref{fig:fwd-equiv}b the error against the true field has a distinct minimum at $d\approx3$ times the mean station spacing, where it matches the noise.  In practice $d$ and the damping are chosen by cross-validation (Box~\ref{box:gridding}); depths of a few times the station spacing are a common starting point.  Equivalent sources are one of several gridding methods (Box~\ref{box:gridding}), none of which is consistently best, so the choice rests on other properties, such as the ability to continue the field to any height.  The sources are not to be interpreted: the masses $a_j$ are not densities of anything in the ground, and sources at another depth fit the data equally well.  Continuation below the source layer is not possible, because the sources are not a valid description of the field inside them.
+ 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{gravity/figures/forward_equiv_demo.pdf}
+    \caption{Equivalent sources for a 2-D example.
+    The true field is that of two horizontal cylinders, sampled at 70 irregular stations with 0.03~mGal noise and a gap at 6.5--\SI{8.5}{km} (shaded).
+    (a)~Field reconstructed on a regular grid from line-mass sources at depth $d=3\bar{\Delta x}$, where $\bar{\Delta x}=\SI{384}{m}$ is the mean station spacing.
+    (b)~Root-mean-square error against the true field as a function of source depth in units of station spacing; the minimum is at $d\approx 3\bar{\Delta x}$.
+    (c)~The same sources continued up \SI{1}{km} and down \SI{0.5}{km} (dashed), compared with the true fields at those levels.  Downward continuation is the more sensitive to noise.}
+    \label{fig:fwd-equiv}
+\end{figure}
 
-{\bf Pros:}
-\begin{itemize}
-    \item Relatively simple and physically based.
-    \item Highlights regional variations.
-    \item Allows for merging two datasets collected at different altitudes.  This is important when comparing land to airborne, airborne to airborne, airborne to satellite data. 
-\end{itemize}
-{\bf Cons:}
-\begin{itemize}
-    \item Short wavelengths are not completely removed but amplitudes are merely attenuated.  The higher the continued surface, the greater the attenuation.
-\end{itemize}
 
-\subsection{Downward Continuation}
-Downward continuation is a precarious operation as it is an `un-smoothing' operation.  The downward continuation is expressed as
-\begin{equation}
-    \mcal{F}[U_{d}] = \mcal{F}[U]\mcal{F}^{-1}[\psi_{u}],
-\end{equation}
-where $\mcal{F}^{-1}[\psi_{u}]$ is $e^{+|k|z}$.  Since noise in the data are generally uncorrelated---they are short wavelength features---any noise is amplified.
+\section{Global Models: Spherical Harmonics}
+\label{sec:grav-global}
 
-{\bf Pros:}
-\begin{itemize}
-    \item Relatively simple.
-    \item Highlights short wavelength anomalies.
-\end{itemize}
-{\bf Cons:}
-\begin{itemize}
-    \item Amplifies noise.
-\end{itemize}
+Everything above separates regional from residual on a flat survey: a profile or a local grid, Fourier transformed in $x$ and $y$. At the scale of the whole Earth that approach breaks down, because a sphere is not a plane and $(k_x, k_y)$ no longer means anything. What we need is a basis of functions built for a sphere instead of a plane -- and the natural choice is \emph{spherical harmonics}.
 
-%\section{Image processing techniques}
+\ntextbox{Spherical Harmonics}{
+    A spherical harmonic $Y_l^m(\theta,\phi)$ is a function defined on the surface of a sphere, indexed by a \emph{degree} $l$ and an \emph{order} $m$ ($-l\le m\le l$), built from an associated Legendre function in colatitude $\theta$ and a $\cos(m\phi)$ or $\sin(m\phi)$ term in longitude $\phi$. Degree plays the same role that frequency plays in a Fourier series: $l=0$ is a constant over the whole sphere, and each increase in $l$ adds one more oscillation -- one more degree of spatial detail -- to the pattern. Order $m$ controls how that pattern is arranged in longitude, from purely latitude-banded ($m=0$) to patterns that repeat $m$ times around the equator ($m=l$). This is, in a precise sense, a Fourier transform adapted to a sphere: a 2-D Fourier series uses $\sin$ and $\cos$ in $x$ and $y$ because a plane is flat and periodic in two independent directions; a sphere is curved and periodic in only one of its two coordinates ($\phi$), so longitude keeps its sines and cosines while latitude needs the Legendre functions that solve Laplace's equation on a sphere instead.
 
-\section{Densities of Earth Materials}
-The density of Earth materials vary considerably from $\sim$50~kg~m$^{-3}$ for pumice to $\sim$19400~kg~m$^{-3}$ for native gold.  However, most silicates (bulk of the crust and mantle) fall between 2500 to 3400~Mg~m$^{-3}$.  A table summarizing a number of common/important materials are given in Table~\ref{tab-density}.
+    \begin{center}
+        \includegraphics[width=\textwidth]{gravity/figures/spherical_harmonics_basis.pdf}
+        \captionof{figure}{The first few real spherical harmonics, shown individually on an orthographic (globe) projection. $(l,m)=(0,0)$ is constant; $(1,0)$ and $(1,1)$ each add one oscillation, in latitude and in longitude respectively; $(2,0)$ adds a second latitudinal oscillation -- the same pattern responsible for Earth's equatorial bulge.}
+        \label{fig:sh-basis}
+    \end{center}
 
-The density of rocks are affected by the porosity (amount of void space), and composition of the grains.  Sedimentary rocks tend to be less dense than crystalline rocks.  Igneous rock densities are largely controlled by their silica content (SiO$_{2}$).  The more SiO$_{2}$ the less dense the rock.  Most ores are very dense making gravity a good exploration tool.
+    Any field on a sphere, a gravitational potential, a magnetic potential, the shape of the geoid, can be built up as a weighted sum of these functions, just as a 1-D signal can be built from a weighted sum of sines and cosines:
+    \begin{equation}
+        V(r,\theta,\phi) = \frac{GM}{r}\sum_{l=0}^{l_{\max}}\left(\frac{R}{r}\right)^{l}\sum_{m=0}^{l}\left(C_l^m\cos m\phi + S_l^m\sin m\phi\right)P_l^m(\cos\theta),
+        \label{eq-shexpand}
+    \end{equation}
+    where $R$ is the reference radius of the model, and $C_l^m$, $S_l^m$ are the spherical harmonic coefficients---the sphere's equivalent of Fourier amplitudes---determined by fitting the expansion to observations.  The field at any point, or on a global grid, is reconstructed by evaluating this sum; truncating it at some maximum degree $l_{\max}$ is exactly like keeping only the first $N$ terms of a Fourier series.  A lower $l_{\max}$ gives a smoother, lower-resolution field.  Degree $l$ corresponds to a wavelength at the Earth's surface of about \begin{equation} \lambda_l \approx \frac{2\pi R}{\sqrt{l(l+1)}}, \end{equation} which is about \SI{1950}{km} at $l=20$ and about 56~km at $l=720$, so the resolvable wavelength shortens as $l_{\max}$ increases. We will meet this same expansion again for the geomagnetic field, in the form of the IGRF's Gauss coefficients (Section~\ref{sec:mag-igrf-main}).
+}{mathtool}
 
-Bulk can be predicted from the densities of their individual components using a mixing relationship.  A mixing relationship is essentially an average of which a great number have been devised.  For density a rock with several mineral constituents each with a density $\rho_{i}$ and volume fraction $v_{i}$.  Within a given volume, the mass of each component is $v_{i} \rho_{i}$, then dividing by the total volume then will give us the effective (or bulk) density,
-\begin{equation}
-    \rho_{bulk} = \frac{\sum_{i=1}^{N} v_{i} \rho_{i}}{\sum_{i=1}^{N} v_{i}}.
-\end{equation}
-Hence the effective density is just the arithmetic mean of the components.  Note that this works as well when rocks have pore space.  In such a case, the pore space must be included as a constituent, (i.e.,\ $\phi \rho_{\phi}$, where $\phi$ is the porosity and $\rho_{phi}$ is the density of the air, oil, gas, or water, filling the pore space).
-\input{gravity/densities}
+Global gravity-field models publish exactly this kind of expansion: a long table of $(C_l^m, S_l^m)$ coefficients, fit to a combination of satellite, airborne, shipborne, and surface gravity data. Figure~\ref{fig:gravanom} uses one such model, WHU-CASM-UGM2025 \citep{Liu_etal2026}, truncated to degree and order 720.
+
+Simply plotting total gravity from such a model is not useful: at any truncation, the field is almost perfectly smooth and latitude-banded---essentially the Somigliana formula of \S\ref{sec:grav-latitude} reproduced from the real Earth---because the crust- and lithosphere-scale signal we actually care about is only a part-per-$10^4$ ripple riding on top of it, far too small to see on a linear total-gravity scale spanning equator to pole. A more informative view removes not just that reference field (essentially degrees 0 and 2 of Equation~\ref{eq-shexpand}) but the whole long-wavelength band associated with the geoid's deep-mantle undulations, by zeroing all coefficients below degree 20 before resynthesizing. What remains is the degree band dominated by crust- and lithosphere-scale mass contrasts.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{gravity/figures/gravity_anomaly_global.pdf}
+    \caption{Lithospheric gravity disturbance: the gravity disturbance synthesized from degrees 20--720 of the WHU-CASM-UGM2025 model \citep{Liu_etal2026} only, with the lower degrees -- the reference ellipsoid and the long-wavelength geoid undulations tied to deep mantle structure -- removed before resynthesis. This is a global-scale regional/residual separation, carried out by discarding low-degree terms rather than by Fourier high-pass filtering, and it reveals lithosphere-scale structure directly: subduction trenches, orogens, cratons, and mid-ocean ridges are all visible without any further processing.}
+    \label{fig:gravanom}
+\end{figure}
+
+This is the same regional/residual logic as the rest of this section, just carried out in a different basis: instead of windowing a local survey and Fourier-filtering it in $(k_x,k_y)$, we represent the whole Earth in spherical harmonics and choose which degrees to keep. We will see this global representation again for the magnetic field, where it underlies the IGRF (Section~\ref{sec:mag-igrf-main}).
+
+\subsection{Observations}
+Earth's global gravity field provides information about how mass is distributed internally.  From the global field we can make a number of observations and draw some first order conclusions.  The consistently strongest negative gravity anomalies are associated with subducting trenches (e.g., Pacific rim and the Indonesian trench) and downgoing plates in collisional zones (India and Arabian Peninsula beneath Asia; Figure~\ref{fig:gravanom}).  The strongest high is opposite this low on the overriding plate.  The mid-ocean ridge is apparent in the Atlantic and Indian Oceans, but is less apparent in the Pacific.  The continents exhibit complex anomaly patterns that in many cases betray the locations of ancient suture zones and collisional or extensional events that built and modified the continents (e.g., Central Australia, Urals, and Amazon Craton).  In other places sedimentary basins, especially when very thick, are apparent (e.g., Congo and Eromanga Basins).
+
+\section{Looking Ahead}
+Many of the basic physical phenomena and approaches that we explored with gravity also apply directly to or can be adapted for magnetics (Chapter~\ref{ch:magnetics}). Some similarities include: the ability to use superposition, the smoothness of the field, a relationship between distance and the wavelength of anomalies, and the ability to apply continuation. Magnetics, like gravity is a scalar potential field, yet because the source is a dipolar, the orientation of sources affects the field response that we will observe, adding complexity and requiring us to make some adjustment to our modeling.
+
+Before we get to magnetics though, we'll explore a direct consequence of gravity first.  In the next chapter (Chapter~\ref{ch:isostasy}), we'll examine influence of density distributions on the relative buoyancy of the lithosphere and its response, elevation.  We'll also look at how loads are compensated (or not) and look back to gravity to help account for these effects.
+
+All of the methods we used here involved forward calculations, yet these solutions and approximations can be used as the basis for developing inverse solutions.  The inverse solutions presented in Chapter~\ref{ch:inversion} and \ref{ch:inversion2} will help provide a way to reverse these formulations that compute a field from a known density distribution to model the unknown density distribution from an observed field.
 
 \nocite{Blakely1995}
 \nocite{Chapin1998}

@@ -2,7 +2,7 @@
 \def\hgu{\ensuremath{\mu}W~m\ensuremath{^{-3}}}
 \def\tcu{W~m\ensuremath{^{-1}}K\ensuremath{^{-1}}}
 
-\chapter[Geothermics: Thermal Structure of the Earth]{Geothermics\\ {\LARGE Thermal Structure of the Earth}}\label{ch:geothermics1}
+\chapter[Geothermics: Thermal Structure of the Earth]{Geothermics\\ {\large Thermal Structure of the Earth}}\label{ch:geothermics1}
 \epigraph{ ``La chaleur p{\'e}n{\`e}tre, comme la gravit{\'e}, toutes les substances de l'univers, ses rayons occupent toutes les parties de l'espace. Le but de notre ouvrage est d'exposer les lois math{\'e}matiques que suit cet {\'e}l{\'e}ment. Cette th{\'e}orie formera d{\'e}sormais une des branches les plus importantes de la physique g{\'e}n{\'e}rale.
 Heat, like gravity, penetrates every substance of the universe, its rays occupy all parts of space. The object of our work is to set forth the mathematical laws which this element obeys. The theory of heat will hereafter form one of the most important branches of general physics.''}
 {{\normalfont ---\ Jean-Baptiste Joseph Fourier}}
@@ -14,11 +14,19 @@ This strength is also a limitation. Geothermics does not image the subsurface in
 
 Despite this lack of explicit imaging, temperature is arguably the most influential physical parameter in the Earth system. Temperature controls rates of processes such as diffusion, creep, reaction kinetics, and melt migration; it governs thresholds, including brittle--ductile transition, melting, dehydration, and phase changes; and it regulates the magnitudes of properties such as viscosity, electrical conductivity, seismic attenuation, and elastic moduli. As a result, thermal structure exerts first-order control on tectonic style, lithospheric strength, crustal thickness, metamorphic evolution, and the longevity of geological provinces. Even where temperature is not the quantity being measured, it is often the hidden variable that determines how other geophysical signals should be interpreted.
 
-From a mathematical standpoint, geothermics provides the most tangible example of diffusion encountered in this course. Temperature is a scalar potential, heat flow is a gradient-driven flux described by Fourier's law, and their relationship is governed by the heat equation. Unlike gravity and magnetics, which represent steady-state limits of elliptic equations, thermal systems commonly retain memory of past events and evolve over geological time. Present-day geotherms---temperature with depth---therefore encode both current boundary conditions and integrated tectonic history.
+From a mathematical standpoint, geothermics provides the most tangible example of diffusion encountered in this course. Temperature is a scalar potential, heat flow is a gradient-driven flux described by Fourier's law, and their relationship is governed by the heat equation. Unlike gravity and magnetics, which represent steady-state limits of elliptic equations, thermal systems commonly retain memory of past events and evolve over geological time. Present-day geotherms---temperature with depth---therefore encode both current boundary conditions and integrated tectonic history.  In steady state the heat equation reduces to Poisson's equation, as gravity does, but with a twist: thermal conductivity sits \emph{inside} the operator, $\div(k\grad T) = -A$, as electrical conductivity does in electrostatics, while heat production is the source, as density is in gravity.
 
 Two material properties dominate this behavior: thermal conductivity, which controls the efficiency of heat redistribution, and radiogenic heat production, which governs how heat is generated internally. Thermal conductivity varies with mineralogy, fabric, anisotropy, and temperature, and generally acts to smooth thermal gradients. Radiogenic heat production, by contrast, is strongly heterogeneous and reflects the incompatible-element history of the crust. Its distribution varies systematically with lithology, tectonic setting, metamorphic grade, and crustal age, and exerts a primary control on the curvature of continental geotherms. Many commonly used assumptions, such as uniform crustal heat production or simple exponential decay with depth, are convenient approximations rather than universal truths, and understanding their consequences is essential for sound interpretation.
 
-In this chapter we develop the physical basis of geothermics from energy conservation and Fourier's law, derive the heat equation, and examine both steady-state and transient solutions. We explore how layered and evolving lithospheres modify thermal structure and emphasize how thermal parameters connect directly to geology. Along the way, geothermics serves as a natural bridge between analytic solutions, spectral methods, and numerical approaches that are introduced later in the course. More than any other geophysical method, it highlights the trade-offs between physical realism, mathematical simplicity, and interpretability.
+In this chapter we develop the physical basis of geothermics from energy conservation and Fourier's law, derive the heat equation, and examine its steady-state solutions. We explore how layered lithospheres modify thermal structure and emphasize how thermal parameters connect directly to geology. The effects of time (cooling, climate change, and burial) are left to the next chapter (Chapter~\ref{ch:geothermics2}), where the full diffusion equation returns. Along the way, geothermics serves as a natural bridge between analytic solutions, spectral methods, and numerical approaches that are introduced later in the course. More than any other geophysical method, it highlights the trade-offs between physical realism, mathematical simplicity, and interpretability.
+
+Figure~\ref{fig:geo-flow} shows how these pieces fit together, and, as with gravity and magnetics, it doubles as a map of the chapter.  The left column is what we do to the data.  We measure temperature and conductivity in boreholes, correct the temperatures for drilling disturbance and topography (Section~\ref{sec:geo-topo}), and remove data that conduction cannot explain, such as groundwater flow and hydrothermal circulation (Section~\ref{sec:geo-advection}).  Heat flow then follows from Fourier's law and the thermal resistance of the layers (Sections~\ref{sec:geo-theory} and~\ref{sec:thermresist}), with heat production (Section~\ref{sec:geo-hp}) entering where it is needed.  The right column is what we predict from a model, and it has two parts.  Paleoclimate, sedimentation or erosion, and refraction (Sections~\ref{sec:geo-climate} and~\ref{sec:geo-sed} in the next chapter, and Section~\ref{sec:geo-sphere}) can all change the measured heat flow, but unlike the corrections on the left, removing them requires knowledge we rarely have well: the ground surface temperature history, the burial and exhumation history, and the structure and conductivity of the surrounding rock.  We therefore treat them as models, forward modeled or inverted, whose uncertainty carries into the corrected heat flow.  Depending on the aim of a study, the work may end there, with the corrected heat flow and the inferred histories as the result.  Otherwise, a source model of the lithosphere gives a geotherm (Sections~\ref{sec:ss}, \ref{sec:layeredT}, and~\ref{sec:geo-lab}) that we compare with the corrected heat flow, interpret, and revise.  As in gravity and magnetics, many models fit equally well (Section~\ref{sec:geo-nonunique} in the next chapter), so the goal is not to find \emph{the} answer but to work out which models are consistent with the data.
+\begin{figure}[hbtp]
+    \centering
+    \input{geothermics/flow_geothermics.tikz}
+    \caption{Data reduction and preparation scheme for modeling and interpreting heat flow and geotherms.}
+    \label{fig:geo-flow}
+\end{figure}
 
 % --- Key Concepts ----
 \ntextbox{Key Concepts}{
@@ -60,6 +68,13 @@ In this chapter we develop the physical basis of geothermics from energy conserv
     \textit{Why do simplified assumptions about uniform or exponentially decaying heat production sometimes misrepresent continental thermal structure?}
 
 
+    \item \textbf{Heat-flow corrections encode assumptions about surface geometry and history.}
+
+    Topographic, paleoclimate, and sedimentation corrections each remove a signal by assuming a surface shape or a history of surface temperature or burial, just as gravity corrections assume a reference Earth.
+
+    \textit{How would an error in the assumed climate or burial history propagate into the heat flow you report?}
+
+
     \item \textbf{Steady-state thermal models represent an end-member approximation, not a default condition.}
 
     Steady state corresponds to the long-time limit of diffusion and may not be
@@ -85,15 +100,15 @@ In this chapter we develop the physical basis of geothermics from energy conserv
 \end{itemize}
 }{core}
 
-\subsection{Mathematical symbols and units}
+\section{Mathematical symbols and units}
 \begin{table}[hbt]
     \centering
     \caption{Definitions of symbols used in geothermics.\vspace{2pt}}
     \label{tab:thermalsym}
     \begin{tabular}{@{}lccc@{}}
         \toprule
-        \textbf{Symbol} &
         \textbf{Quantity} &
+        \textbf{Symbol} &
         \textbf{SI Unit} &
         \textbf{Working Unit} \\
         \midrule
@@ -112,45 +127,13 @@ In this chapter we develop the physical basis of geothermics from energy conserv
     \end{tabular}
 \end{table}
 
-% \subsection{Definitions}
-% Note the units shown here may be different than the SI units above.  The reason being practitioners of thermal geophysics often use non-SI units as working units.  The reason this specific combination of units is chosen is so that the powers of 10 always cancel appropriately to give us another working unit without having to multiply.
-% \begin{description}
-%     \item[heat,] $Q$ [\si{J}], a measure of thermal energy.
-
-%     \item[temperature,] $T$ [\si{K}], a quantity proportional to the average internal kinetic energy of matter.
-
-%     \item[specific heat capacity,] $C_{P}$ [\si{J.kg^{-1}.K^{-1}}], the quantity of heat required to change a given mass by a given temperature.
-
-%     \item[volumetric heat capacity,] $\rho C_{P}$ [\si{J.m^{-3}.K^{-1}}], quantity of heat required to change a given volume by a given temperature.  This term is often used for computations of heat contained within geothermal systems.
-
-%     \item[thermal conductivity,] $k$ [\tcu], efficiency with which heat is transferred by conduction.
-
-%     \item[thermal diffusivity,] $\kappa$ [\si{km^{2}.My^{-1}}], rate at which thermal energy is transferred by diffusion.  Note that it does not incorporate the quantity of heat, only the rate at which it is transferred.  Thermal diffusivity is related to the other thermophysical properties by
-%     \begin{equation}
-%         \kappa = k \rho^{-1} C_{P}^{-1}.
-%     \end{equation}
-
-%     \item[thermal expansivity,] $\alpha$ [\si{K^{-1}}], relative change in volume due to heating (a.k.a.\ coefficient of thermal expansion).  The volumetric expansivity is defined as the change in volume with temperature at constant pressure,
-%     \begin{equation}
-%         \alpha = \frac{1}{V} \left( \pdv{V}{T} \right)_P
-%     \end{equation}
-
-%     \item[heat flow,] $q$ [\hfu], rate of heat transfer (power) per unit area, a.k.a.\ heat flux or heat flow density.  Heat flow is defined by {\bf Fourier's law},
-%     \begin{equation}
-%         q = k \grad T.
-%     \end{equation}
-%     Contrary to the physics definition, in geoscience we typically define heat loss as positive.
-
-%     \item[heat generation/production,] $A$ [\hgu], heat generated by a
-%     physical or chemical process (e.g.  radioactive decay, metamorphic reaction).  The heat production is determined by the time rate of heat generated per unit volume,
-%     \begin{equation}
-%         A = \frac{1}{V}\dv{Q}{t}.
-%     \end{equation}
-
-%     \item[depth/distance,] $x, z$ [\si{km}]
-
-%     \item[time,] $t$ [\si{My} or \si{Ma}]
-% \end{description}
+\ntextbox{Sign Convention}{
+    Because the Earth is losing heat, the heat flow is up away from the surface of the Earth.  By the geophysical definition, this rate of heat loss (heat flow) is defined as positive, so we do not carry a minus sign on every heat flow result.  With $z$ positive down and depth positive, temperature increases with $z$, and the surface heat flow is
+    \[
+        q = k\,\dv{T}{z} > 0 .
+    \]
+    In physics and engineering, the heat flux is written as a vector pointing in the direction heat moves, $-k\grad T$, which here points upward.  Written as a vector, $k\grad T$ in Equation~\ref{eq:fourier} points the other way, toward higher temperature; its magnitude is the heat flow we report.  Conventions for the other fields are compared in Table~\ref{tab:sign-conventions}.
+}{alert}
 
 \section{Modes of Heat Transfer}
 Heat is transferred in the Earth by three physical mechanisms: conduction, advection (convection), and radiation (Figure~\ref{fig:hfmech}). All three occur in nature, but they play very different roles in geophysics and are treated differently in thermal models of the lithosphere.
@@ -166,7 +149,7 @@ Conduction is the dominant mode of heat transfer in most solid Earth settings re
 
 In this chapter, conduction provides the primary physical link between temperature gradients and observable quantities such as surface heat flow. The diffusion of heat implied by Fourier's law introduces spatial smoothing and finite thermal memory, distinguishing geothermics from purely static potential-field methods.
 
-\subsection{Advection (Convection)}
+\subsection{Advection (Convection)}\label{sec:geo-advection}
 Advection refers to the transport of heat by the bulk motion of material. In the Earth, this includes mantle convection, magma migration, hydrothermal circulation, tectonic deformation and fluid flow in porous media. While advection can dominate heat transport in many geological environments, it is not treated explicitly as a governing process in many lithospheric thermal studies.
 
 Instead, advective effects are commonly incorporated implicitly through:
@@ -181,13 +164,9 @@ This approach reflects the focus of geothermics on thermal structure rather than
 Radiative heat transfer involves the emission and absorption of electromagnetic radiation (photons) and governed by the Stefan--Boltzmann law. In the context of the solid Earth, radiative transfer is negligible except at very high temperatures (e.g., in the deep mantle) or at planetary surfaces. Consequently, radiation is not considered further in this chapter.
 
 
-\section{Conservation of Energy}
+\section{Conservation of Energy}\label{sec:geo-theory}
 
-The governing equations of geothermics follow directly from the conservation of energy. Consider a representative volume of material in which heat may be conducted ($\vb{q_c}$), advected by material motion ($\vb{q_a}$), radiated ($\vb{q_r}$) or internal sources or sinks ($\vb{q_p}$).  Thus the total vector heat flux out across the surface of a volume, $\vb{q}$, is given by the sum of each mode of transport, i.e.,
-\begin{equation}
-    \vb{q} = \vb{q_c} + \vb{q_a} + \vb{q_r} + \vb{q_p}.
-\end{equation}
-The radiative heat flux is generally small at crustal temperatures, but becomes significant at high temperature ($>$\SI{500}{^\circ C}). Often when it is included, it is treated as an enhanced conductive term so requires no special consideration.
+The governing equations of geothermics follow directly from the conservation of energy. Consider a representative volume of material.  Its heat content can change in only a few ways: heat can be conducted across its surface ($\vb{q_c}$), carried across it by moving material ($\vb{q_a}$), or radiated ($\vb{q_r}$), and heat can be generated or consumed inside it by internal sources or sinks.  The radiative heat flux is generally small at crustal temperatures, but becomes significant at high temperature ($>$\SI{500}{^\circ C}). Often when it is included, it is treated as an enhanced conductive term so requires no special consideration.
 
 In geophysical applications, conduction is described by Fourier's law, a constitutive relation between the conductive heat flux and the temperature gradient:
 \begin{equation}
@@ -196,9 +175,6 @@ In geophysical applications, conduction is described by Fourier's law, a constit
     \label{eq:fourier}
 \end{equation}
 where $k$ is the thermal conductivity, and $T$ is temperature.
-\ntextbox{Sign Convention}{
-    Because the Earth is losing heat, the heat flow is up away from the surface of the Earth.  By the geophysical definition, this rate of heat loss (heat flow) is defined as positive.  In physics and engineering, the rate of heat loss is typically defined as negative (i.e.\ $q = - k \grad T$).
-}{alert}
 Advection results in additional heat flux by the direct transport of mass,
 \begin{equation}
     \workeq
@@ -207,15 +183,10 @@ Advection results in additional heat flux by the direct transport of mass,
 \end{equation}
 where $\rho$ is mass density, $C_P$ is specific heat capacity at constant pressure, $\vb{u}$ is the material or fluid velocity, and $T$ is temperature. We will often see coupled $\rho C_P$ in geothermics which is collectively known as the heat storage capacity or simply heat capacity.
 
-In Earth, there are a number of potential sources and sinks of heat.  The most important and continuous source is due to radioactive decay.  Shear heating from deformation in shear zones, bending and folding, and slipping on faults all produces frictional heat.  This heating while important locally can add to regional heat flow over geologic time (Box~\ref{box:shearheat}).  Phase changes during melting and metamorphism can act as both a source (crystallization/retrograde) or sink (melting/prograde) of heat.  Although they can be written as an effective source term in the energy equation, their magnitude is controlled by the rate of reaction progress along a $P$--$T$ path, making them time dependent and fundamentally different from volumetric heat sources such as radiogenic and shear heating.  Melting and metamorphism are discussed further in Section~\ref{sec:stefan}.  Since radioactive heat generation dominates, we'll focus on this component of the internal heat flux, which is expressed as
-\begin{equation}
-    \workeq
-    \vb{q_p} = A \vb{x}
-    \label{eq:qsources}
-\end{equation}
-where $A$ is the heat production per unit volume.
+In Earth, there are a number of potential sources and sinks of heat.  The most important and continuous source is due to radioactive decay.  Shear heating from deformation in shear zones, bending and folding, and slipping on faults all produces frictional heat.  This heating while important locally can add to regional heat flow over geologic time (Box~\ref{box:shearheat}).  Phase changes during melting and metamorphism can act as both a source (crystallization/retrograde) or sink (melting/prograde) of heat.  Although they can be written as an effective source term in the energy equation, their magnitude is controlled by the rate of reaction progress along a $P$--$T$ path, making them time dependent and fundamentally different from volumetric heat sources such as radiogenic and shear heating.  Melting and metamorphism are discussed further in Section~\ref{sec:stefan}.  Since radioactive heat generation dominates, we'll focus on it.  Unlike conduction and advection, it is not a flux across the surface of the volume but a rate of heat generation within it, the heat production per unit volume, $A$ (\si{W.m^{-3}}).
 
 \ntextbox{Shear heating in the Earth}{
+    \label{box:shearheat}
     Deformation of a viscous material converts mechanical work into heat, a process known as \emph{shear heating} (or viscous dissipation).  In its most general form, the volumetric heating rate depends on the stress and the full velocity gradient.  However, for most geophysical applications, this expression can be simplified by working in terms of a characteristic strain rate.
 
     For a viscous material with effective viscosity $\eta$ and second invariant of the strain rate tensor $\dot{\varepsilon}$, the shear heating rate can be approximated as
@@ -236,13 +207,13 @@ where $A$ is the heat production per unit volume.
     In tectonic environments, deformation is commonly concentrated into narrow zones such as faults and shear zones, so that high strain rates—and therefore significant shear heating—are restricted to relatively small volumes of the lithosphere.  As a result, while temperatures within these zones may locally increase substantially, in some cases even approaching melting conditions, the integrated effect on the thermal structure of the lithosphere as a whole is much smaller.
 
     In the crust, the presence of fluids along faults can further moderate the thermal impact of shear heating.  Fluid circulation enhances heat transport away from deforming zones, allowing heat to be dissipated more efficiently and reducing the magnitude and duration of local temperature increases.
-}{aside}\label{box:shearheat}
+}{aside}
 
-Conservation of energy requires that the rate of change of internal energy equal the divergence of heat flux plus any internal heat sources.  In differential form, the general statement relevant to geothermics can be written as
+Conservation of energy requires that the rate of change of heat stored in the volume equal the net rate at which heat flows in plus the rate at which it is generated inside.  Heat is conducted in the direction of $-k\grad T$, down the temperature gradient (Fourier's law as written in Equation~\ref{eq:fourier} points the other way; see the Sign Convention box above), and is advected along $\vb{u}$, so the net flux of heat \emph{out} of the volume is $-k\grad T + \rho C_P T\vb{u}$ and
 \begin{equation}
-    \pdv{(\rho C_P T)}{t} = \div{\vb{q}}.
+    \pdv{(\rho C_P T)}{t} = -\div\left(-k\grad T + \rho C_P T \vb{u}\right) + A .
 \end{equation}
-Writing energy conservation with the storage term form makes it explicit that density and heat capacity may vary with temperature.  Substituting Equations~\ref{eq:fourier}, \ref{eq:advection} and~\ref{eq:qsources} into the above, yields the advection--diffusion equation for heat:
+Writing energy conservation with the storage term form makes it explicit that density and heat capacity may vary with temperature.  Expanding the divergence yields the advection--diffusion equation for heat:
 \begin{equation}
     \coreeq
     \mlbox[
@@ -282,7 +253,7 @@ The conservation-of-energy framework highlights three central features of geothe
     \item thermal structure reflects both present-day boundary conditions and the integrated effects of past processes, and
     \item departures from purely conductive behavior arise through advection and property variations rather than changes in the governing physical principle.
 \end{enumerate}
-These properties distinguish geothermics from static potential-field methods and motivate the explicit consideration of timescales, transients, material properties, and thermal memory throughout this chapter.
+These properties distinguish geothermics from static potential-field methods and motivate the explicit consideration of material properties in this chapter, and of timescales, transients, and thermal memory in the next.
 
 \ntextbox{The heat equation as a configurable system}{
     The heat equation (Equation~\ref{eq:heateq}) can be thought of as a configurable system, much like purchasing a car.
@@ -307,7 +278,7 @@ This section develops the thermal properties that control conductive and transie
 The treatment leans on recent syntheses and global compilations, particularly for continental crustal rocks, which have substantially revised earlier assumptions about uniformity and simple depth dependence of thermal properties.
 
 
-\subsection{Thermal Conductivity, $k$}
+\subsection{Thermal Conductivity, $k$}\label{sec:geo-k}
 \subsubsection{Functional Role of Conductivity}
 Thermal conductivity, $k$, controls how efficiently heat is redistributed by conduction and therefore governs both the shape of geotherms and the attenuation of lateral thermal variations. In most crustal rocks, heat is transported primarily by lattice vibrations (phonons), with a smaller contribution from free electrons that becomes significant only in metallic or graphitic materials. The efficiency of this transport is reduced by scattering from defects, grain boundaries, and interfaces between mineral phases, so that conductivity depends sensitively on mineralogy, microstructure, and fabric.
 
@@ -340,12 +311,12 @@ For silicate rocks and clastic sediments, the dominant control on the thermal co
 
 Like most physical properties of rocks, thermal conductivity is sensitive to pressure and temperature effects.  Thermal conductivity typically decreases with temperature while pressure tends to slightly increase the thermal conductivity slightly.  The thermal conductivity of most rocks tend to about \SI{2.5}{\tcu}\ at high temperatures regardless of their mineralogy.  An example is shown for olivine in Figure~\ref{fig-kol}.
 \begin{figure}[hbtp]
-  \centering
-  \includegraphics{geothermics/figures/k_olivine.pdf}
-  \caption{Thermal conductivity of olivine. (a) Compositional dependence at
-  \SI{298}{K}. (b) Pressure and temperature dependence. (c) Compositional and
-  temperature dependence.}
-  \label{fig-kol}
+    \centering
+    \includegraphics{geothermics/figures/k_olivine.pdf}
+    \caption{Thermal conductivity of olivine. (a) Compositional dependence at
+    \SI{298}{K}. (b) Pressure and temperature dependence. (c) Compositional and
+    temperature dependence.}
+    \label{fig-kol}
 \end{figure}
 
 At higher temperatures, generally $>\SI{500}{\degC}$, thermal conductivity is enhanced by radiative transmission.  At high temperatures, some minerals are transparent, allowing photons to transfer energy at a greater distance through the crystal until they interact with the lattice (photon-phonon transmission).  However, the radiative effect for many minerals is still poorly constrained. Recent experiments on olivine suggest the influence is nearly double what was previously believed \citep{Marzotto_etal2025}.
@@ -382,20 +353,18 @@ Among sedimentary and metasedimentary rocks, both isotropic and anisotropic beha
 %- Anisotropy
 % Add a figure with thermal conductivity anisotropy and SiO2, repeat of figure from the physical properties chapter.
 
-\subsection{Radiogenic Heat Production, $A$}
-
-\section{Heat Production, $A$}
+\subsection{Radiogenic Heat Production, $A$}\label{sec:geo-hp}
 
 Radiogenic heat production, $A$, supplies internal energy to the crust and is the primary control on the curvature of continental geotherms. In contrast to thermal conductivity, which redistributes heat without creating or destroying energy, heat production acts as a true volumetric source term in the heat equation. As a result, it governs how temperature departs from linearity with depth and exerts first-order control on crustal thermal structure.
 
-At present day, crustal heat production is overwhelmingly dominated by the radioactive decay of potassium, thorium, and uranium, which together account for $\gtrapprox 99\%$ of radiogenic heat generation. Minor contributions arise from rubidium and samarium  (Table~\ref{tab:radiostopes}). Numerous other naturally occurring radioisotopes exist, but their present-day contribution to Earth''s heat budget is negligible.
+At present day, crustal heat production is overwhelmingly dominated by the radioactive decay of potassium, thorium, and uranium, which together account for $\gtrapprox 99\%$ of radiogenic heat generation. Minor contributions arise from rubidium and samarium  (Table~\ref{tab:radisotopes}). Numerous other naturally occurring radioisotopes exist, but their present-day contribution to Earth''s heat budget is negligible.
 
 Heat production is not constant through geological time because radioactive decay reduces the abundance of key isotopes (Box~\ref{box:hp_time}). This process is monotonically decreasing with age. Reconstructing past geotherms therefore requires accounting for the time evolution of isotope abundances and the resulting change in heat production.
 \input{geothermics/rad_isotope_table}
 
 If we go back in time to the formation of Earth, two short-lived radionuclides---\ce{^{26}Al} and \ce{^{60}Fe}---played a major role during Earth's earliest evolution. During the first $\lesssim$20~Ma of planetary history, decay of these isotopes generated nearly \SI{1000}{TW} of heat, profoundly influencing early melting and differentiation. Although their abundances are now negligible, some of this early thermal energy continues to be lost from Earth's interior. By comparison, radiogenic heat production today is approximately \SI{20}{TW}. Relevant radiogenic isotopes and their properties are summarized in Table~\ref{tab:radisotopes}.
 
-\subsection{Quantifying Heat Production}
+\subsubsection{Quantifying Heat Production}
 
 Present-day heat production can be computed directly from bulk chemical compositions using
 \begin{equation}
@@ -409,9 +378,10 @@ Heat-producing elements are not uniformly distributed among rock-forming mineral
     \centering
     \includegraphics[]{geothermics/figures/hp_rtype.eps}
     \caption{Heat production of (a) plutonic (igneous) and (b) sedimentary rock types determined from a global geochemical database \citep{Hasterok_etal2017}.  Inset diagrams display the chemical divisions used to define the igneous and sedimentary rock types, respectively.}
+    \label{fig:hp_rtype}
 \end{figure}
 
-\subsection{Geological Controls on Heat Production}
+\subsubsection{Geological Controls on Heat Production}
 
 Potassium behaves as a major element and is abundant in feldspars, micas, clays, and some amphiboles, all common constituents of the upper crust. Uranium and thorium, by contrast, are trace elements and are typically hosted in dense accessory minerals, particularly monazite-group phosphates. These minerals may be mechanically concentrated during weathering and sedimentary sorting, allowing heat-producing elements to become enriched in specific depositional environments (Figure~\ref{fig:hpe}).
 
@@ -447,7 +417,7 @@ Recent studies reveal systematic relationships between radiogenic heat productio
 
 Two key conclusions follow. First, heat production is generally highest in the upper crust, lower in the lower crust, and lowest in the mantle. Second, the natural variability of heat production is sufficiently large that reliable estimates require direct observation---either geochemical analysis or gamma-ray spectrometry---rather than inference alone.
 
-\subsection{Depth Distributions and Modeling Assumptions}
+\subsubsection{Depth Distributions and Modeling Assumptions}
 
 Constraints on how heat production varies with depth in the crust remain incomplete and, in some cases, contradictory. From a thermal modeling perspective, one requirement is clear: if surface-measured heat production is extended to excessive depths, conductive geotherms fail to intersect the mantle adiabat. This fundamental constraint implies that heat production must decrease downward on average, but it does not uniquely determine how that decrease is achieved.
 
@@ -466,6 +436,7 @@ Thermal conductivity and heat production jointly determine the shape of geotherm
 Several general implications follow for geothermics. Thermal properties should be treated as spatially variable fields rather than fixed constants, particularly in the upper crust where lateral heterogeneity is pronounced. Variations in conductivity and heat production can produce substantial differences in local geotherms even when surface heat flow is similar. Simple parameterizations may reproduce average behavior but often fail to capture observed variability, underscoring the importance of geological constraints, temperature-dependent properties, and sensitivity analysis in both steady-state and transient models.
 
 \ntextbox{Time Dependence of Radiogenic Heat Production}{
+    \label{box:hp_time}
     Radiogenic heat production decreases with time as radioactive isotopes decay. Reconstructing geotherms in the geological past therefore requires explicit accounting for the time evolution of isotope abundances and their heat production. The expressions below provide a framework for computing past heat production directly from present-day rock compositions and are intended for use in forward thermal modeling exercises.
 
     The heat production contribution from a single isotope, $i$, from element, $j$, is given by
@@ -495,9 +466,9 @@ Several general implications follow for geothermics. Thermal properties should b
     For practical applications involving crustal rocks younger than approximately \SI{4}{Ga}, the dominant contributions come from \ce{^{238}U}, \ce{^{235}U}, \ce{^{232}Th}, and \ce{^{40}K}. Because \ce{^{235}U} has a much shorter half-life than \ce{^{238}U}, the uranium contribution to ancient heat production increases disproportionately with age, resulting in substantially higher Archean heat production for otherwise identical bulk compositions.
 
     When coupled with steady-state or transient heat conduction models, these time-dependent heat production terms provide first-order estimates of geotherms throughout Earth history. Even modest increases in $A$ can significantly raise temperatures at depth, highlighting the sensitivity of continental geotherms to the temporal evolution of radiogenic heat sources.
-}{core}\label{box:hp_time}
+}{core}
 
-\section{Mantle adiabat and lithospheric thickness}
+\section{Mantle adiabat and lithospheric thickness}\label{sec:geo-lab}
 
 The conductive lithosphere does not extend indefinitely. Its base is defined by the transition to convecting mantle, whose temperature follows an adiabat (more precisely, an isentrope).
 
@@ -521,6 +492,7 @@ The adiabat when projected to the surface reaches what is know as the mantle pot
 Typical upper-mantle values yield gradients of order 0.3--\SI{0.5}{K.km^{-1}} (Box~\ref{box:adiabat}).
 
 \ntextbox{Estimating the mantle adiabatic gradient}{
+    \label{box:adiabat}
     Using the depth formulation for the adiabatic gradient, consider the representative thermophysical properties for fertile upper-mantle garnet lherzolite:
     \begin{align*}
         \alpha &\approx 3\times10^{-5}\,\mathrm{K^{-1}}, \\
@@ -539,7 +511,7 @@ Typical upper-mantle values yield gradients of order 0.3--\SI{0.5}{K.km^{-1}} (B
     \]
 
     Over a depth interval of 100~km, the mantle adiabat therefore increases temperature by only $\sim 35$--$\SI{40}{K}$, which is small compared with typical conductive gradients in the lithosphere. This modest slope explains why the lithosphere--asthenosphere boundary is controlled primarily by the conductive geotherm rather than by rapid temperature increase in the convecting mantle.
-}{mathtool}\label{box:adiabat}
+}{mathtool}
 
 \subsection{Lithospheric Thickness}
 
@@ -633,7 +605,8 @@ It is also necessary to know the heat loss at the base of each layer in order to
 This solution forms the basis of most 1-D steady-state geotherms.
 
 \ntextbox{Classic Perspective on Geotherms}{
-    There are a few classic ideas about how geotherms are constructed that are worth knowing even if their foundational principles are incorrect.  They stem from the historical development of our understanding about heat production and heat flow in the continental lithsphere starting in the 1960's.  The general trends advanced by these models are still reasonable, though ripe for improvement. Though until something better exists, you will still find these widely used. 
+    \label{box:reducedhf}
+    There are a few classic ideas about how geotherms are constructed that are worth knowing even if their foundational principles are incorrect.  They stem from the historical development of our understanding about heat production and heat flow in the continental lithosphere starting in the 1960's.  The general trends advanced by these models are still reasonable, though ripe for improvement. Though until something better exists, you will still find these widely used. 
 
     \medskip
     \noindent\textbf{Reduced heat flow}\\
@@ -685,6 +658,7 @@ This solution forms the basis of most 1-D steady-state geotherms.
     \begin{center}
         \includegraphics{geothermics/figures/kalahari.pdf}
 
+        \refstepcounter{figure}
         \textbf{Figure~\thefigure:} Geotherm for the Kalahari craton calibrated using xenolith $P$--$T$ estimates.
         \label{fig:kalahari}
     \end{center}
@@ -709,7 +683,7 @@ This solution forms the basis of most 1-D steady-state geotherms.
         \textbf{Figure~\thefigure:} A 1-D steady-state geotherm family parameterized in terms of surface heat flow.
         \label{fig:cont}
     \end{center}
-}{aside}\label{box:reducedhf}
+}{aside}
 
 \subsection{Thermal Resistance}\label{sec:thermresist}
 In many basins, the data that are used to estimate heat flow come from bottom hole temperatures (BHTs) in petroleum wells.  These temperatures are notoriously low quality, but with enough data and properly treated, they can give reasonable estimates of heat flow.  Although a basin may have many layers with different thicknesses and thermal conductivities we only need to compute the temperature at the location of the BHT measurement for modeling.  We use the thermal resistance method to compute the temperature at the level of a BHT without having to go through the process of computing the temperature at the base of each layer as outlined above.
@@ -746,9 +720,11 @@ This solution now allows us to solve for the temperature at the base of any give
     k_{\mathrm{eff}} = \frac{\sum_{i=1}^N h_i}{\sum_{i=1}^N \frac{h_i}{k_i}} .
 \end{equation}
 
-\subsection{Temperatures of a buried sphere}
+\section{Lateral Variations: Refraction and the Buried Sphere}\label{sec:geo-sphere}
 
-We have previously solved for the gravity and magnetic field for a buried sphere. In those cases, the sphere is embedded in a uniform background field, and the total field is obtained by superposition of the background and the sphere anomaly. The same principle applies in geothermics. Although the background temperature varies with depth, it is laterally uniform, so we may again decompose the solution into a background and a perturbation.
+So far heat has flowed straight up.  Where conductivity varies laterally, it doesn't: heat flow is drawn into conductive bodies and deflected around resistive ones, just as electrical current is (Equation~\ref{eq:es-refraction}).  This \emph{thermal refraction} means that surface heat flow can vary over a body that produces no extra heat at all, and the buried sphere is the simplest case where we can see it.
+
+We solved for the gravity of a buried sphere in Section~\ref{sec:buried-sphere}, where the sphere is embedded in a uniform background and the total field is obtained by superposition of the background and the sphere anomaly. The same principle applies in geothermics. Although the background temperature varies with depth, it is laterally uniform, so we may again decompose the solution into a background and a perturbation.
 
 We consider a steady-state conductive medium containing a spherical body of radius $a$, centered at $(x,y,z) = (0,0,z_c)$. The governing equation is
 \[
@@ -859,9 +835,9 @@ The anomaly separates naturally into two contributions:
     \item a monopole term proportional to $\Delta = A_s/k_s - A_\ell/k_\ell$, which decays as $R_s^{-3}$, and
     \item a dipole term proportional to $(k_s - k_\ell)$, which produces a sign change with radial distance and vanishes when conductivities are equal.
 \end{itemize}
-The monopole arises from the effective source contrast $\Delta$, which couples both heat production \emph{and} conductivity differences — a sphere with high heat production but proportionally high conductivity can have a suppressed monopole.  This behavior is directly analogous to potential field problems, where source contrasts produce monopoles and property contrasts in a background field produce dipoles.
+The monopole arises from the effective source contrast $\Delta$, which couples both heat production \emph{and} conductivity differences — a sphere with high heat production but proportionally high conductivity can have a suppressed monopole.  This behavior is directly analogous to potential field problems: the monopole is the thermal version of the gravity anomaly of a sphere (Section~\ref{sec:buried-sphere}), and the dipole, a property contrast sitting in a background field, is the thermal version of an induced magnetic dipole (Section~\ref{sec:mag-dipolar-field}).  The dipole term is thermal refraction: it vanishes when $k_s = k_\ell$, whatever the heat production.
 
-\section{Topographic Corrections to Steady-State Heat Flow}
+\section{Topographic Corrections to Steady-State Heat Flow}\label{sec:geo-topo}
 
 Even in steady state, surface heat-flow measurements can be biased by topography.  Irregular ground surfaces distort near-surface isotherms, producing spatially variable temperature gradients that are unrelated to variations in deep thermal structure. These effects must be accounted for before interpreting heat-flow data in terms of lithospheric processes.
 
@@ -894,7 +870,7 @@ the corresponding temperature perturbation at depth $z$ takes the form
 \end{equation}
 where $\mathbf{k}$ is the horizontal wavenumber vector.
 
-This exponential decay shows that high-wavenumber (short-wavelength) topographic features influence temperature only very near the surface, while long-wavelength relief penetrates more deeply. The mathematics is directly analogous to upward continuation in gravity and magnetics.
+This exponential decay shows that high-wavenumber (short-wavelength) topographic features influence temperature only very near the surface, while long-wavelength relief penetrates more deeply.  The perturbation decays away from the boundary where it is imposed, here the ground surface, with exactly the filter used for upward continuation in gravity and magnetics (Section~\ref{sec:grav-continuation}).  Note that $k$ without bold is thermal conductivity, while the bold $\mathbf{k}$ is the horizontal wavenumber.
 
 The apparent perturbation to heat flow is obtained by differentiating the temperature field,
 \begin{equation}
@@ -903,7 +879,7 @@ The apparent perturbation to heat flow is obtained by differentiating the temper
     \,e^{-|\mathbf{k}| z}.
 \end{equation}
 
-Topographic corrections are therefore computed by downward continuing the surface temperature or elevation field to the measurement depth and removing the resulting heat-flow perturbation from observed gradients.
+Topographic corrections are therefore computed by propagating the surface temperature or elevation field down to the measurement depth with this filter, and removing the resulting heat-flow perturbation from the observed gradients.
 
 \subsection{Interpretation and limitations}
 
@@ -918,21 +894,13 @@ Fourier-based corrections are particularly powerful because they:
 
 At the same time, accurate correction requires realistic surface temperature boundary conditions. As emphasized by \citet{Blackwell_etal1980}, microclimatic effects related to slope, aspect, and elevation can be as important as the geometric surface relief itself.
 
-\subsection{Context within steady-state geothermics}
+Removing terrain effects doesn't make the problem unique, but it removes spurious complexity and clarifies which features require geological explanation.  Like every gravity correction (Section~\ref{sec:grav-corrections}), it is only as good as its assumptions, here the surface geometry and the surface temperature boundary condition.
 
-Topographic corrections reinforce a central interpretive message of this chapter: even in steady state, observed thermal gradients reflect the combined influence of geometry, boundary conditions, and material properties. Removing terrain effects does not make the problem unique, but it reduces spurious complexity and clarifies which features require geological explanation.
+\section{Looking Ahead}
 
-Together with thermal refraction and heat-production trade-offs, terrain effects illustrate why careful forward modeling is essential before attempting inversion of heat-flow data.
+The steady-state models in this chapter are reference states.  They show how boundary conditions, conductivity, and heat production shape temperatures in the lithosphere, and how the conductive geotherm meets the mantle adiabat to define the base of the lithosphere.  But steady state is the long-time limit of a process, and many places on Earth haven't reached it.
 
-\section{Summary of Steady-State Thermal Structure}
-
-In this first half of the chapter we have developed steady-state thermal models of the lithosphere, beginning with the governing equation for conductive heat transport and examining how boundary conditions, material properties, and internal heat production shape the resulting temperature field.
-
-A central lesson is that steady-state geotherms are strongly controlled by boundary conditions. Surface temperature and heat flow constrain the near-surface gradient, but they do not uniquely determine temperatures at depth. Lithospheric thickness emerges from the intersection of the conductive geotherm with the mantle adiabat, rather than being imposed directly.
-
-We have also seen that internal heat production introduces curvature, layered conductivity produces thermal refraction, and surface geometry can distort otherwise simple gradients. Each of these effects illustrates the same fundamental point: steady-state heat flow measurements reflect an integrated response to geometry, material properties, and sources, rather than offering a direct or unique window into deep structure.
-
-Steady-state solutions are therefore best understood as physically consistent reference states. They provide essential constraints and intuition, but they cannot by themselves resolve geological history or uniquely identify subsurface structure. These limitations motivate the explicit introduction of time dependence.
+In the next chapter (Chapter~\ref{ch:geothermics2}) we bring time back into the heat equation.  That lets us cool the oceanic lithosphere, freeze dikes and plutons, and follow climate change and sedimentation into the ground, and it shows what present-day temperatures can and can't tell us about the past.
 
 \clearpage
 \nocite{Beardsmore&Cull2001}

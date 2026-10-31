@@ -1,62 +1,593 @@
 \chapter{Electrostatics}\label{ch:electrostatics}
 
 \section{Introduction}
-Electrostatics occupies a distinctive position in geophysics. Like gravity and magnetics, it is governed by an elliptic potential-field equation in the steady state and can be formulated entirely in terms of scalar potentials and boundary-value problems. Unlike gravity, magnetics, and geothermics, however, most electrostatic measurements in geophysics rely on active sources, in which currents are deliberately injected into the Earth and the resulting electric potentials are observed. This distinction between passive and active methods is as important conceptually as the distinction between elliptic and parabolic governing equations.
+\label{sec:es-intro}
+
+Electrostatics occupies a distinctive position in geophysics. Like gravity and magnetics, it is governed by an elliptic potential-field equation in the steady state and can be formulated entirely in terms of scalar potentials and boundary-value problems. Unlike gravity, magnetics, and geothermics, however, most electrostatic measurements in geophysics rely on \emph{active} sources, in which currents are deliberately injected into the Earth and the resulting electric potentials are observed. This distinction between passive and active methods is as important conceptually as the distinction between elliptic and parabolic governing equations.
+
+There is a second, subtler distinction. In gravity the observed field is generated \emph{by} the property we wish to map: density is the source. In active electrical methods the source is a known current that we impose, and the property we wish to map---electrical conductivity---does not generate the field but \emph{modulates} how the imposed current spreads through the ground. Mathematically this places the unknown property inside the differential operator, $\nabla\cdot(\sigma\nabla V)$, rather than on the right-hand side, and it makes active electrical methods the closest analog in this course to steady-state heat conduction through a medium of variable thermal conductivity (Chapter~\ref{ch:geothermics1}).
 
 In its steady-state form, electrostatics provides a natural bridge between potential-field methods and time-dependent electromagnetic techniques. Electrical potential, current flow, and conductivity can be treated using the same mathematical framework as other elliptic problems, while making explicit how material properties control field behavior. When time dependence is introduced, electrostatics transitions directly into electromagnetic diffusion, forming the conceptual foundation for transient EM and frequency-domain methods such as magnetotellurics.
 
-This chapter introduces electrostatics with a deliberately limited scope. The goal is not to develop a full exploration methodology, but to establish the physical and mathematical ideas needed to understand how electrical methods connect to gravity, magnetics, geothermics, and ultimately to electromagnetic geophysics. In this sense, electrostatics functions as a conceptual bridge rather than a stand-alone field method.
-
-This role should be understood in the context of the comparison of potential fields introduced at the end of the geothermics chapter, where electrostatics marks the transition from passive field observations to controlled, active-source probing of Earth structure.
-
+This chapter introduces electrostatics with a deliberately limited scope. The goal is not to develop a full exploration methodology, but to establish the physical and mathematical ideas needed to understand how electrical methods connect to gravity, magnetics, geothermics, and ultimately to electromagnetic geophysics. In this sense, electrostatics functions as a conceptual bridge rather than a stand-alone field method. This role should be read in the context of the comparison of potential fields at the end of the geothermics chapter (Box~\ref{box:pf-comparison}), where electrostatics marks the transition from passive field observations to controlled, active-source probing of Earth structure.
 
 \ntextbox{Key Concepts}{
     \begin{itemize}
-        \item \textbf{Electrostatics is governed by an elliptic potential-field equation in the steady state.}
-        Electrical potentials satisfy Poisson's or Laplace's equation, placing electrostatics on the same mathematical footing as gravity and magnetics under equilibrium conditions.
+        \item \textbf{Steady current flow is governed by an elliptic potential-field equation.}
+        Charge conservation and Ohm's law give $\nabla\cdot(\sigma\nabla V) = -s$, placing electrical methods on the same mathematical footing as gravity, magnetics, and steady-state heat flow.\\
+        \emph{Why does the unknown property appear inside the operator here, but on the right-hand side in gravity?}
 
-        \item \textbf{Most electrostatic measurements in geophysics are active-source techniques.}
-        Currents are deliberately injected into the Earth, and observed potentials reflect the Earth's response to controlled forcing rather than natural fields.
+        \item \textbf{``Electrostatic'' fields in the Earth are sustained by steady currents, not static charges.}
+        Free charge in a conductor relaxes in $\tau_e = \varepsilon/\sigma$, which is nanoseconds to microseconds for Earth materials; the charge that remains sits where current crosses conductivity contrasts.\\
+        \emph{Where in a heterogeneous Earth would you expect charge to accumulate?}
 
-        \item \textbf{Electrical conductivity is the primary material property controlling electrostatic responses.}
-        Variations in lithology, porosity, fluid content, and temperature govern current flow and potential distributions.
+        \item \textbf{Most electrical measurements are active-source techniques.}
+        A known current is injected and potential differences are measured; the response depends on both the conductivity structure and the electrode geometry.\\
+        \emph{What does changing the electrode geometry change about the volume being sampled?}
 
-        \item \textbf{Electrostatic fields respond instantaneously to changes in current distribution.}
-        In the static limit there is no intrinsic temporal memory in the field, and observed potentials represent a snapshot of present-day conditions.
+        \item \textbf{Apparent resistivity is a geometry-dependent weighted average, not a material property.}
+        It equals the true resistivity only for a uniform half-space.\\
+        \emph{``What kind of average?''---and which parts of the subsurface carry the most weight?}
 
-        \item \textbf{Electrostatics provides the steady-state limit of electromagnetic problems.}
-        When time dependence is introduced, electrostatic formulations transition naturally to electromagnetic diffusion.
+        \item \textbf{Depth sensitivity is controlled geometrically.}
+        Increasing electrode separation drives current deeper, but resolution degrades with depth and layered solutions suffer from equivalence.\\
+        \emph{How does this compare with the wavelength--depth relationship in gravity and magnetics?}
 
-        \item \textbf{Self-potential is the primary passive electrostatic method in geophysics.}
-        Natural electrical sources such as fluid flow, redox reactions, and thermal gradients generate measurable electric potentials without imposed currents.
+        \item \textbf{No current crosses the ground surface.}
+        Air is an insulator, so the surface is a Neumann boundary. Unlike gravity and magnetics, the potential cannot be continued upward or downward, and topography shapes the current flow.\\
+        \emph{Why does a hill matter to a resistivity survey but not to the continuation of a gravity map?}
 
-        \item \textbf{Electrostatics clarifies the distinction between potential-field methods and EM geophysics.}
-        It highlights which aspects of EM behavior arise from time dependence rather than from the underlying physics of electrical conduction.
+        \item \textbf{Self-potential is the primary passive electrical method.}
+        Natural source currents from fluid flow, redox gradients, and chemical gradients generate measurable potentials without imposed currents.\\
+        \emph{Why is inverting SP data at least as non-unique as inverting magnetic data?}
+
+        \item \textbf{Electrostatics is the zero-frequency limit of electromagnetics.}
+        The static approximation holds when displacement currents and induction are negligible over the survey scale.\\
+        \emph{What survey parameters would push a ``DC'' survey into the EM regime?}
     \end{itemize}
 }{core}
 
 \section{Mathematical symbols and units}
-Electric potentials and fields
-Definitions of electric potential, electric field, and current density
+\label{sec:es-symbols}
 
-\section{Constitutive relations and material properties}
-Ohm's law, conductivity, and geological controls on electrical properties
+The symbols used in this chapter are summarized in Table~\ref{tab:es-symbols}. Two notational conflicts with other chapters are worth flagging. First, $\rho$ denotes \emph{electrical resistivity} throughout this chapter and Chapter~\ref{ch:EMmethods}, not density; where charge density is needed we write $\rho_e$, consistent with Table~\ref{tab:potential_sources}. Second, Table~\ref{tab:potential_sources} uses $V$ for both the electric and the magnetic scalar potential; here $V$ is always electric, and where the two are compared (Table~\ref{tab:es-comparison}) the magnetic potential is written $V_m$.
 
+\begin{table}[htbp]
+\centering
+\caption{Symbols used in electrostatics.}
+\label{tab:es-symbols}
+\small
+\begin{tabular}{llll}
+\toprule
+Quantity & Symbol & SI unit & Working unit \\
+\midrule
+electric potential               & $V$            & V                    & mV \\
+electric field                   & $\mathbf{E}$   & V\,m$^{-1}$          & mV\,m$^{-1}$ \\
+current                          & $I$            & A                    & mA \\
+current density                  & $\mathbf{J}$   & A\,m$^{-2}$          & \\
+source current density           & $\mathbf{J}_s$ & A\,m$^{-2}$          & \\
+volumetric current source        & $s$            & A\,m$^{-3}$          & \\
+electrical conductivity          & $\sigma$       & S\,m$^{-1}$          & mS\,m$^{-1}$ \\
+electrical resistivity           & $\rho=1/\sigma$& $\Omega$\,m          & \\
+apparent resistivity             & $\rho_a$       & $\Omega$\,m          & \\
+charge density (volume)          & $\rho_e$       & C\,m$^{-3}$          & \\
+charge density (surface)         & $\rho_s$       & C\,m$^{-2}$          & \\
+permittivity                     & $\varepsilon = \varepsilon_r\varepsilon_0$ & F\,m$^{-1}$ & \\
+permittivity of free space       & $\varepsilon_0$& F\,m$^{-1}$          & $8.854\times10^{-12}$ \\
+charge relaxation time           & $\tau_e$       & s                    & ns, $\mu$s \\
+geometric factor                 & $K$            & m                    & \\
+transfer resistance              & $R=\Delta V/I$ & $\Omega$             & \\
+longitudinal conductance         & $S$            & S                    & \\
+transverse resistance            & $\mathcal{T}$  & $\Omega$\,m$^2$      & \\
+reflection coefficient           & $k$            & --                   & \\
+chargeability                    & $m$            & V\,V$^{-1}$          & mV\,V$^{-1}$, ms \\
+pore-fluid pressure              & $p$            & Pa                   & kPa \\
+streaming coupling coefficient   & $C$            & V\,Pa$^{-1}$         & mV\,kPa$^{-1}$ \\
+zeta potential                   & $\zeta$        & V                    & mV \\
+dynamic viscosity                & $\eta$         & Pa\,s                & \\
+skin depth                       & $\delta$       & m                    & km \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ntextbox{Sign Conventions}{
+Electrical methods keep the physics convention.  The potential $V$ (in volts) is the work done \emph{against} the field per unit charge, so $\mathbf{E} = -\nabla V$ and, from Ohm's law, $\mathbf{J} = -\sigma\nabla V$, or equivalently $\nabla V = -\rho\,\mathbf{J}$: current flows from high to low potential.  As in every chapter, $z$ is positive down and depth is positive.  This is the same sign as magnetics, $\mathbf{B} = -\nabla V$, and the opposite of gravity, $\mathbf{g} = +\nabla U$.  Conventions for the other fields are compared in Table~\ref{tab:sign-conventions}.
+}{alert}
+
+% ----------------------------------------------------------------------
 \section{Governing equations}
-Poisson's and Laplace's equations for electrostatics; boundary-value formulation
+\label{sec:es-governing}
 
+\subsection{Two meanings of ``electrostatics''}
+
+In physics, electrostatics describes the field of stationary charges in an insulating medium. Gauss's law, $\nabla\cdot\mathbf{D} = \rho_e$ (Equation~\ref{eq:em-gauss}), with $\mathbf{D}=\varepsilon\mathbf{E}$ and $\mathbf{E}=-\nabla V$, gives
+\begin{equation}
+\nabla\cdot(\varepsilon\nabla V) = -\rho_e
+\quad\xrightarrow{\ \varepsilon\ \text{uniform}\ }\quad
+\nabla^2 V = -\frac{\rho_e}{\varepsilon},
+\label{eq:es-poisson-charge}
+\end{equation}
+which is the Poisson equation listed in Table~\ref{tab:potential_sources}, with charge density playing the role that mass density plays in gravity.
+
+The Earth, however, is not an insulator. Almost every rock conducts to some degree, and in a conductor free charges do not stay where they are placed. What geophysicists call ``electrostatics''---resistivity surveys, self-potential---is more precisely \emph{steady current flow} (or ``DC'') in a conducting medium. The potential still satisfies an elliptic equation, but the source is current rather than charge, and the property that matters is conductivity rather than permittivity. The link between the two pictures is charge conservation.
+
+\subsection{Ohm's law}
+
+The constitutive relation for electrical conduction is Ohm's law in its local (point) form,
+\begin{equation}
+\mathbf{J} = \sigma\mathbf{E},
+\label{eq:es-ohm}
+\end{equation}
+which states that the current density is proportional to the electric field, with the conductivity $\sigma$ as the constant of proportionality. It is the electrical counterpart of Fourier's law (heat flux vector $-k\nabla T$; Chapter~\ref{ch:geothermics1}) and of Darcy's law for groundwater flow: a flux driven by the gradient of a potential, scaled by a transport coefficient (Chapter~\ref{ch:diffusion}). The familiar circuit form $V = IR$ follows by integrating Equation~\ref{eq:es-ohm} over a uniform conductor of length $\ell$ and cross-section $a$, giving $R = \rho\ell/a$ (Equation~\ref{eq:em-resistance}). Resistance is a property of an object; resistivity is a property of a material.
+
+In the steady state the electric field is curl-free (Section~\ref{sec:es-to-em}), so it can be written as the gradient of a scalar potential,
+\begin{equation}
+\mathbf{E} = -\nabla V,
+\qquad\text{so that}\qquad
+\mathbf{J} = -\sigma\nabla V .
+\label{eq:es-ohm-potential}
+\end{equation}
+
+
+\subsection{Charge conservation and the relaxation time}
+
+Conservation of charge states that the rate of loss of charge from a volume equals the current flowing out through its surface. In differential form,
+\begin{equation}
+\frac{\partial\rho_e}{\partial t} + \nabla\cdot\mathbf{J} = s,
+\label{eq:es-continuity}
+\end{equation}
+where $s$ is an externally imposed volumetric current source (an electrode). Equation~\ref{eq:es-continuity} has exactly the structure of the conservation laws of Chapter~\ref{ch:diffusion}: storage, flux divergence, and source.
+
+To see how quickly free charge disappears from a conductor, consider a uniform medium with no imposed sources ($s=0$). Taking the divergence of Ohm's law and substituting Gauss's law,
+\begin{equation}
+\nabla\cdot\mathbf{J} = \sigma\nabla\cdot\mathbf{E} = \frac{\sigma}{\varepsilon}\rho_e ,
+\end{equation}
+and Equation~\ref{eq:es-continuity} becomes a first-order decay equation,
+\begin{equation}
+\frac{\partial\rho_e}{\partial t} = -\frac{\sigma}{\varepsilon}\rho_e
+\qquad\Longrightarrow\qquad
+\rho_e(t) = \rho_e(0)\,e^{-t/\tau_e},
+\qquad
+\tau_e = \frac{\varepsilon}{\sigma}.
+\label{eq:es-relaxation}
+\end{equation}
+Any excess charge placed inside a uniform conductor decays exponentially---it migrates to the boundaries---with the charge relaxation time $\tau_e$. For a rock with $\varepsilon_r\approx10$ and $\sigma = 10^{-2}$\,S\,m$^{-1}$ ($\rho = 100$\,$\Omega$\,m), $\tau_e \approx 10\times8.85\times10^{-12}/10^{-2}\approx 9$\,ns. Even for a very resistive rock with $\sigma=10^{-6}$\,S\,m$^{-1}$, $\tau_e\approx 90\,\mu$s. On any timescale relevant to a geophysical measurement, the interior charge distribution has equilibrated.
+
+\subsection{Steady current flow}
+
+Once charge has relaxed, $\partial\rho_e/\partial t = 0$ and Equation~\ref{eq:es-continuity} reduces to $\nabla\cdot\mathbf{J} = s$. Substituting Equation~\ref{eq:es-ohm-potential} gives the governing equation of DC electrical methods,
+\begin{equation}
+\boxed{\;\nabla\cdot\left(\sigma\nabla V\right) = -s\;}
+\label{eq:es-governing}
+\end{equation}
+Compare this with the generic form of Chapter~\ref{ch:potential}, $\nabla\cdot(-k\nabla\phi) = s$: the potential is $V$, the transport coefficient is $\sigma$, and the source is the current injected per unit volume. For a point electrode carrying current $I$ at $\mathbf{r}_A$, $s = I\,\delta(\mathbf{r}-\mathbf{r}_A)$. In a region of uniform conductivity and away from electrodes, Equation~\ref{eq:es-governing} reduces to Laplace's equation, $\nabla^2 V = 0$.
+
+\subsection{Conductivity gradients as secondary sources}
+\label{sec:es-secondary}
+
+Expanding the divergence in Equation~\ref{eq:es-governing} gives
+\begin{equation}
+\nabla^2 V = -\frac{s}{\sigma} \;-\; \nabla(\ln\sigma)\cdot\nabla V .
+\label{eq:es-secondary}
+\end{equation}
+The first term is the imposed (primary) source. The second term is non-zero only where the current has a component along a conductivity gradient: a conductivity contrast behaves as a \emph{secondary source} whose strength is proportional to the primary field that illuminates it. This is the electrical analog of the effective magnetic source $-\nabla\cdot\mathbf{M}$ in Table~\ref{tab:potential_sources} (Section~\ref{sec:mag-poisson}), with one important difference: the secondary sources do not exist until we switch the current on.
+
+These secondary sources are real charges. Combining Gauss's law with $\nabla\cdot(\sigma\mathbf{E})=0$ away from electrodes, and taking $\varepsilon$ uniform,
+\begin{equation}
+\rho_e = \varepsilon\nabla\cdot\mathbf{E} = -\varepsilon\,\mathbf{E}\cdot\nabla\ln\sigma .
+\label{eq:es-charge-buildup}
+\end{equation}
+In the steady state, the only charge in the Earth sits where current crosses conductivity gradients. These charges are what distort the potential field measured at the surface, and they are what an electrical survey ``sees.''
+
+\subsection{Boundary conditions}
+\label{sec:es-bcs}
+
+Three types of boundary condition complete the problem.
+
+\paragraph{Internal interfaces.} Across a sharp boundary between media 1 and 2 with unit normal $\hat{\mathbf{n}}$, charge conservation requires continuity of the normal current density, and the curl-free field requires continuity of the tangential electric field (equivalently, of $V$):
+\begin{equation}
+V_1 = V_2,
+\qquad
+\sigma_1\frac{\partial V_1}{\partial n} = \sigma_2\frac{\partial V_2}{\partial n}.
+\label{eq:es-interface}
+\end{equation}
+The normal component of $\mathbf{E}$ is therefore discontinuous. If a current line meets the interface at angle $\theta_1$ from the normal and leaves at $\theta_2$, the two conditions give $E_1\sin\theta_1 = E_2\sin\theta_2$ and $\sigma_1E_1\cos\theta_1 = \sigma_2E_2\cos\theta_2$, so
+\begin{equation}
+\frac{\tan\theta_1}{\tan\theta_2} = \frac{\sigma_1}{\sigma_2}.
+\label{eq:es-refraction}
+\end{equation}
+Current lines bend toward the normal on entering a resistor and away from it on entering a conductor: current is drawn into conductive bodies and deflected around resistive ones. This is precisely the refraction of heat flow at thermal-conductivity contrasts described in Chapter~\ref{ch:geothermics1}. Applying Gauss's law in pillbox form, the discontinuity in $E_n$ implies a surface charge
+\begin{equation}
+\rho_s = \varepsilon\left(E_{n,2}-E_{n,1}\right) = \varepsilon J_n\left(\rho_2 - \rho_1\right),
+\label{eq:es-surface-charge}
+\end{equation}
+the interface form of Equation~\ref{eq:es-charge-buildup}.
+
+\paragraph{The ground surface.} Air is effectively an insulator, so no current crosses the surface:
+\begin{equation}
+J_z = -\sigma\frac{\partial V}{\partial z} = 0 \qquad\text{at } z=0 .
+\label{eq:es-neumann}
+\end{equation}
+This is a Neumann condition, and it is the reason gravity and electrical problems behave differently at the surface. The gravitational potential continues smoothly into the air; the current is trapped below it. Topography therefore matters in resistivity surveys in a way that has no gravity analog: the surface geometry itself shapes the current flow.
+
+\paragraph{Far field.} The potential vanishes at great distance from the electrodes, $V\to0$ as $r\to\infty$. In numerical models (Chapter~\ref{ch:finitediff}) the domain must extend well beyond the survey, or a mixed boundary condition must approximate this decay.
+
+% ----------------------------------------------------------------------
+\section{Electrical properties of Earth materials}
+\label{sec:es-constitutive}
+
+\subsection{Conductivity of Earth materials}
+
+Electrical conductivity is the most variable physical property encountered in this course. It spans more than twenty orders of magnitude among Earth materials, and even within the upper crust it commonly varies by five or six (Figure~\ref{fig:rockrho}). Because of this range we almost always work with $\log\sigma$ or $\log\rho$, and resistivity and conductivity are used interchangeably according to convention: resistivity is traditional for DC methods, conductivity for EM and laboratory studies.
+
+Three conduction mechanisms dominate in the shallow Earth:
+\begin{enumerate}
+  \item \textbf{Electronic conduction} through minerals with free or nearly free electrons: metallic sulfides, magnetite, and graphite. These are highly conductive but usually volumetrically minor; whether they control bulk conductivity depends almost entirely on whether they are connected.
+  \item \textbf{Electrolytic conduction} through pore fluids. Ions move through interconnected porosity, so bulk conductivity depends on porosity, pore connectivity, saturation, fluid salinity, and temperature. Archie's law (Equation~\ref{eq:em-archie}) is the standard empirical description.
+  \item \textbf{Surface (interfacial) conduction} along the electrical double layer at mineral--fluid interfaces. Clays, with their large surface area and cation-exchange capacity, make shales and clay-rich soils conductive even when pore fluids are fresh.
+\end{enumerate}
+At greater depths and temperatures, semiconduction in silicate minerals, partial melt, and hydrous phases become important; these are treated in Section~\ref{sec:em-solidconduction}. The mixing relationships of Section~\ref{sec:mixing} apply to conductivity, but with the warning already noted there: because the range is so large, the choice of mixing law, and in particular the connectivity of the most conductive phase, matters far more for $\sigma$ than for density or heat capacity.
+
+\subsection{Anisotropy and layering}
+\label{sec:es-anisotropy}
+
+In an anisotropic medium the conductivity is a second-order tensor and Ohm's law becomes $J_i = \sigma_{ij}E_j$, so current need not flow parallel to the electric field. The most common geophysical source of anisotropy is not crystal structure but layering. Consider a stack of $N$ layers with thicknesses $h_i$ and resistivities $\rho_i$, total thickness $H=\sum h_i$. For current flowing \emph{parallel} to layering the layers act as resistors in parallel, and for current flowing \emph{perpendicular} to layering they act in series. Defining the longitudinal conductance and transverse resistance,
+\begin{equation}
+S = \sum_{i=1}^{N}\frac{h_i}{\rho_i},
+\qquad
+\mathcal{T} = \sum_{i=1}^{N} h_i\rho_i ,
+\label{eq:es-dar-zarrouk}
+\end{equation}
+the effective resistivities parallel ($\rho_L$) and perpendicular ($\rho_T$) to layering are
+\begin{equation}
+\rho_L = \frac{H}{S} = \left(\sum_{i}\frac{h_i}{H}\,\rho_i^{-1}\right)^{-1},
+\qquad
+\rho_T = \frac{\mathcal{T}}{H} = \sum_{i}\frac{h_i}{H}\,\rho_i .
+\label{eq:es-rhoLT}
+\end{equation}
+These are the thickness-weighted harmonic and arithmetic means of Section~\ref{sec:pythagorean-means}, exactly as for the thermal conductivity of a layered package. Because the harmonic mean never exceeds the arithmetic mean, $\rho_T \ge \rho_L$ always, and the coefficient of anisotropy $\lambda = \sqrt{\rho_T/\rho_L}\ge 1$. The quantities $S$ and $\mathcal{T}$ are known as the Dar Zarrouk parameters \cite{Maillet1947}; they reappear in Section~\ref{sec:es-layered} as the combinations of layer properties that surface data can actually resolve.
+
+% ----------------------------------------------------------------------
 \section{Active-source electrostatics}
-Conceptual treatment of current injection, potential measurements, and common geometries
+\label{sec:es-active}
 
+\subsection{A point source}
+\label{sec:es-point}
+
+Consider a current $I$ injected at a point in an infinite medium of uniform resistivity $\rho$. By symmetry the current spreads radially, and all of it must cross any sphere of radius $r$ centered on the source,
+\begin{equation}
+J(r) = \frac{I}{4\pi r^2}.
+\end{equation}
+With $J = -\sigma\,\mathrm{d}V/\mathrm{d}r$ and $V\to0$ at infinity,
+\begin{equation}
+V(r) = \frac{I\rho}{4\pi r}\qquad\text{(whole space)}.
+\label{eq:es-point-whole}
+\end{equation}
+This is the Green's function of Equation~\ref{eq:es-governing} for a uniform medium, and it has the same $1/r$ form as the gravitational potential of a point mass (Chapter~\ref{ch:gravity}), with $I\rho/4\pi$ in place of $Gm$.
+
+Now place the electrode on the surface of a uniform half-space. The Neumann condition~\ref{eq:es-neumann} can be satisfied by placing an identical \emph{image} source at the mirror position above the surface; for a source on the surface, the image coincides with it. Equivalently, the current now crosses a hemisphere rather than a sphere. Either way, the potential doubles:
+\begin{equation}
+V(r) = \frac{I\rho}{2\pi r}\qquad\text{(half-space, surface source)}.
+\label{eq:es-point-half}
+\end{equation}
+
+\subsection{Four-electrode measurements and the geometric factor}
+\label{sec:es-arrays}
+
+In practice, current is injected at electrode A ($+I$) and withdrawn at electrode B ($-I$), and the potential difference is measured between two further electrodes, M and N. Using separate potential electrodes avoids measuring the large and poorly known contact resistance at the current electrodes. By superposition of Equation~\ref{eq:es-point-half},
+\begin{equation}
+\Delta V = V_M - V_N = \frac{I\rho}{2\pi}\left[\frac{1}{AM}-\frac{1}{BM}-\frac{1}{AN}+\frac{1}{BN}\right],
+\label{eq:es-four-electrode}
+\end{equation}
+where $AM$ denotes the distance between electrodes A and M, and so on. Solving for the resistivity,
+\begin{equation}
+\rho = K\,\frac{\Delta V}{I},
+\qquad
+K = 2\pi\left[\frac{1}{AM}-\frac{1}{BM}-\frac{1}{AN}+\frac{1}{BN}\right]^{-1},
+\label{eq:es-geometric-factor}
+\end{equation}
+where $K$ is the \emph{geometric factor}, which has units of length and depends only on electrode positions. Common electrode configurations, or \emph{arrays}, are shown in Figure~\ref{fig:es-arrays}, and their geometric factors are listed in Table~\ref{tab:es-arrays}. As an example, for the Schlumberger array with current electrodes at $x=\pm L$ and potential electrodes at $x=\pm\ell$, we have $AM = BN = L-\ell$ and $BM = AN = L+\ell$, so the bracket is $4\ell/(L^2-\ell^2)$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.9cm,
+    el/.style={fill=black,isosceles triangle,isosceles triangle apex angle=60,
+               shape border rotate=-90,inner sep=1.4pt},
+    lab/.style={font=\small,above=2pt}]
+  % Wenner
+  \node[font=\small\bfseries,anchor=west] at (-0.4,2.9) {Wenner};
+  \draw[thick,gray] (-0.3,2) -- (6.3,2);
+  \foreach \x/\l in {0/A,2/M,4/N,6/B} {\node[el] at (\x,2.12) {}; \node[lab] at (\x,2.2) {\l};}
+  \foreach \x in {0,2,4} {\draw[<->] (\x,1.75) -- node[below,font=\scriptsize]{$a$} (\x+2,1.75);}
+  % Schlumberger
+  \node[font=\small\bfseries,anchor=west] at (7.4,2.9) {Schlumberger};
+  \draw[thick,gray] (7.7,2) -- (14.3,2);
+  \foreach \x/\l in {8/A,10.4/M,11.6/N,14/B} {\node[el] at (\x,2.12) {}; \node[lab] at (\x,2.2) {\l};}
+  \draw[<->] (8,1.75) -- node[below,font=\scriptsize]{$L$} (11,1.75);
+  \draw[<->] (11,1.35) -- node[below,font=\scriptsize]{$\ell$} (11.6,1.35);
+  \draw[densely dotted] (11,2) -- (11,1.2);
+  % Dipole-dipole
+  \node[font=\small\bfseries,anchor=west] at (-0.4,0.5) {Dipole--dipole};
+  \draw[thick,gray] (-0.3,-0.4) -- (8.3,-0.4);
+  \foreach \x/\l in {0/B,1.3/A,5.2/M,6.5/N} {\node[el] at (\x,-0.28) {}; \node[lab] at (\x,-0.2) {\l};}
+  \draw[<->] (0,-0.65) -- node[below,font=\scriptsize]{$a$} (1.3,-0.65);
+  \draw[<->] (1.3,-0.65) -- node[below,font=\scriptsize]{$na$} (5.2,-0.65);
+  \draw[<->] (5.2,-0.65) -- node[below,font=\scriptsize]{$a$} (6.5,-0.65);
+  % Pole-pole
+  \node[font=\small\bfseries,anchor=west] at (9.4,0.5) {Pole--pole};
+  \draw[thick,gray] (9.7,-0.4) -- (14.3,-0.4);
+  \foreach \x/\l in {10/A,12.5/M} {\node[el] at (\x,-0.28) {}; \node[lab] at (\x,-0.2) {\l};}
+  \draw[<->] (10,-0.65) -- node[below,font=\scriptsize]{$a$} (12.5,-0.65);
+  \node[font=\scriptsize,align=left,anchor=west] at (12.8,-0.9) {B, N ``at\\ infinity''};
+\end{tikzpicture}
+\caption{Common four-electrode arrays. A and B are current electrodes; M and N are potential electrodes.}
+\label{fig:es-arrays}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Geometric factors for common arrays on a half-space (Equation~\ref{eq:es-geometric-factor}).}
+\label{tab:es-arrays}
+\small
+\begin{tabular}{lll}
+\toprule
+Array & Geometry & $K$ \\
+\midrule
+Pole--pole     & A--M separation $a$; B, N remote                & $2\pi a$ \\
+Wenner         & A--M--N--B equally spaced by $a$                 & $2\pi a$ \\
+Schlumberger   & AB$/2 = L$, MN$/2=\ell$, symmetric about center  & $\pi\,(L^2-\ell^2)/(2\ell)$ \\
+Dipole--dipole & dipole length $a$, separation $na$               & $\pi\,n(n+1)(n+2)\,a$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ntextbox{Reciprocity}{
+Because the operator in Equation~\ref{eq:es-governing} is self-adjoint, the Green's function is symmetric: the potential at $\mathbf{r}_M$ due to a unit source at $\mathbf{r}_A$ equals the potential at $\mathbf{r}_A$ due to a unit source at $\mathbf{r}_M$, for \emph{any} conductivity distribution. Consequently the transfer resistance $R=\Delta V/I$ is unchanged if the current and potential electrode pairs are interchanged. Reciprocity is used in the field to check data quality: measuring each configuration both ways and comparing the results provides a direct estimate of measurement error.
+}{aside}
+
+\subsection{Apparent resistivity}
+\label{sec:es-apparent}
+
+Equation~\ref{eq:es-geometric-factor} returns the true resistivity only if the Earth is a uniform half-space. Over any other structure the same calculation defines the \emph{apparent resistivity},
+\begin{equation}
+\rho_a = K\,\frac{\Delta V}{I},
+\label{eq:es-apparent}
+\end{equation}
+the resistivity of the uniform half-space that would give the same measurement with the same array. Apparent resistivity is a normalized datum, not a property of any rock. It is a weighted average of the subsurface resistivity distribution, with weights set by the array geometry and by the resistivity distribution itself. In the language of Section~\ref{sec:mixing}, it is the answer to ``What kind of average?''---and the answer changes every time an electrode is moved. The same concept reappears in magnetotellurics (Section~\ref{sec:em-mt}), where apparent resistivity is defined by normalizing the surface impedance to that of a uniform half-space.
+
+\subsection{Depth of investigation}
+\label{sec:es-depth}
+
+Where does the current go? For current electrodes at $x=\pm L/2$ on a uniform half-space, the horizontal current density crossing the vertical midplane $x=0$ at depth $z$ and transverse offset $y$ is the sum of contributions from both electrodes, each of magnitude $I/(2\pi r^2)$ with horizontal component fraction $(L/2)/r$:
+\begin{equation}
+J_x(0,y,z) = \frac{IL}{2\pi r^3},
+\qquad r^2 = \frac{L^2}{4}+y^2+z^2 .
+\end{equation}
+The current crossing the midplane below depth $z_0$ is
+\begin{equation}
+I(z_0) = \int_{z_0}^{\infty}\!\int_{-\infty}^{\infty} \frac{IL}{2\pi\left(a^2+y^2\right)^{3/2}}\,\mathrm{d}y\,\mathrm{d}z ,
+\qquad a^2 = \frac{L^2}{4}+z^2 .
+\end{equation}
+The $y$ integral is $2/a^2$, leaving
+\begin{equation}
+\frac{I(z_0)}{I} = \frac{L}{\pi}\int_{z_0}^{\infty}\frac{\mathrm{d}z}{L^2/4+z^2}
+= 1-\frac{2}{\pi}\arctan\!\left(\frac{2z_0}{L}\right).
+\label{eq:es-current-fraction}
+\end{equation}
+Half of the current flows below $z_0 = L/2$, and about 30\% below $z_0 = L$ (Figure~\ref{fig:es-halfspace}). Increasing the electrode separation drives current deeper: in a resistivity sounding, depth is controlled \emph{geometrically}, by the array, rather than spectrally, by wavelength as in gravity and magnetics (Section~\ref{sec:pf-smoothness}), or by frequency as in EM (Chapter~\ref{ch:EMmethods}).
+
+Two cautions are needed. First, Equation~\ref{eq:es-current-fraction} describes where the current flows, not where the measurement is sensitive; sensitivity depends on the potential electrodes as well (Section~\ref{sec:es-sensitivity}). Practical ``depths of investigation'' for common arrays are typically quoted as a fraction (roughly 0.1--0.2) of the total array length, rather than the $L/2$ suggested here. Second, the result holds only for a uniform half-space; a conductive surface layer channels current and reduces penetration, while a resistive one forces current deeper.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{electromagnetics/figures/es_halfspace_current.pdf}
+\caption{(a) Equipotentials (dashed) and current lines (red) in the vertical plane through a current dipole on a uniform half-space, with electrodes separated by $L$. (b) Fraction of the injected current flowing below depth $z$ (Equation~\ref{eq:es-current-fraction}); half the current passes below $z=L/2$.}
+\label{fig:es-halfspace}
+\end{figure}
+
+\subsection{Layered media and the method of images}
+\label{sec:es-layered}
+
+The simplest non-trivial Earth is a layer of resistivity $\rho_1$ and thickness $h$ over a half-space of resistivity $\rho_2$. It can be solved exactly with images, and the solution illustrates most of what can and cannot be learned from a resistivity sounding.
+
+\paragraph{Reflection at a single interface.} Consider first a point source in medium 1 at height $d$ above a planar interface with medium 2. Try a solution in which medium 1 sees the source plus an image of relative strength $k$ at the mirror point, and medium 2 sees a single source of relative strength $k'$ at the true source location:
+\begin{equation}
+V_1 = \frac{I\rho_1}{4\pi}\left(\frac{1}{r}+\frac{k}{r'}\right),
+\qquad
+V_2 = \frac{I\rho_1}{4\pi}\,\frac{k'}{r}.
+\end{equation}
+On the interface $r=r'$, so continuity of $V$ requires $1+k=k'$. Because the image lies on the opposite side of the interface, its normal derivative has the opposite sign, so continuity of normal current gives $(1-k)/\rho_1 = k'/\rho_2$. Eliminating $k'$,
+\begin{equation}
+k = \frac{\rho_2-\rho_1}{\rho_2+\rho_1},\qquad -1\le k\le 1 .
+\label{eq:es-reflection}
+\end{equation}
+The resistivity reflection coefficient is positive for a resistive substratum and negative for a conductive one. The ground surface is the limiting case of an interface with an insulator ($\rho_2\to\infty$, $k=+1$), which recovers the image construction of Section~\ref{sec:es-point}.
+
+\paragraph{Two layers.} With a source on the surface of the layered medium, the image in the interface (strength $k$, at depth $2h$) is itself reflected in the surface ($k=1$), which is reflected again in the interface, and so on. The result is an infinite series of images at depths $2nh$ with strengths $k^n$, each doubled by the surface:
+\begin{equation}
+V(r) = \frac{I\rho_1}{2\pi}\left[\frac{1}{r} + 2\sum_{n=1}^{\infty}\frac{k^n}{\sqrt{r^2+(2nh)^2}}\right].
+\label{eq:es-two-layer}
+\end{equation}
+Substituting Equation~\ref{eq:es-two-layer} into the array formulas gives the apparent resistivity. For the Wenner array,
+\begin{equation}
+\frac{\rho_a}{\rho_1} = 1 + 4\sum_{n=1}^{\infty}k^n\left[\frac{1}{\sqrt{1+(2nh/a)^2}}-\frac{1}{\sqrt{4+(2nh/a)^2}}\right].
+\label{eq:es-wenner-2layer}
+\end{equation}
+For an ideal Schlumberger array ($\ell\ll L$), the measurement approximates the electric field at the array center, $\rho_a = (\pi L^2/I)\,|E|$, and differentiating Equation~\ref{eq:es-two-layer},
+\begin{equation}
+\frac{\rho_a}{\rho_1} = 1 + 2\sum_{n=1}^{\infty}k^n\left[1+\left(\frac{2nh}{L}\right)^{2}\right]^{-3/2}.
+\label{eq:es-schlumberger-2layer}
+\end{equation}
+The limits are instructive. As $L/h\to0$, every term in the sum vanishes and $\rho_a\to\rho_1$. As $L/h\to\infty$, each bracket tends to one and the geometric series gives $\rho_a/\rho_1\to 1+2k/(1-k) = (1+k)/(1-k) = \rho_2/\rho_1$. The sounding curve (Figure~\ref{fig:es-schlumberger}) transitions smoothly between the two resistivities over roughly a decade of electrode spacing centered near $L\sim h$; the ``interface'' is never sharp in the data.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{electromagnetics/figures/es_schlumberger_2layer.pdf}
+\caption{Two-layer Schlumberger apparent-resistivity curves (Equation~\ref{eq:es-schlumberger-2layer}) for reflection coefficients $k$ between $-0.9$ and $+0.9$. At small spacing $\rho_a\to\rho_1$; at large spacing $\rho_a\to\rho_2 = \rho_1(1+k)/(1-k)$. Conductive substrata ($k<0$) are approached more rapidly than resistive ones.}
+\label{fig:es-schlumberger}
+\end{figure}
+
+\paragraph{Equivalence.} For multi-layer models, closed forms like Equation~\ref{eq:es-two-layer} become cumbersome and soundings are computed with integral transforms or numerically. The important result is a limitation rather than a formula. A thin conductive layer between resistive layers channels current horizontally, and its effect on $\rho_a$ depends almost entirely on its longitudinal conductance $S = h/\rho$; a thin resistive layer between conductive layers is crossed vertically, and its effect depends almost entirely on its transverse resistance $\mathcal{T}=h\rho$ (Equation~\ref{eq:es-dar-zarrouk}). Halving the thickness and halving the resistivity of a thin conductor leaves the data virtually unchanged. This is the principle of \emph{equivalence}. A related principle of \emph{suppression} states that a thin layer whose resistivity lies between those of its neighbors may be invisible altogether. Both are specific instances of the non-uniqueness that pervades potential-field methods (Section~\ref{sec:pf-nonunique}), and both must be resolved with independent information: boreholes, geology, or a different geophysical method.
+
+\subsection{Sensitivity, imaging, and inversion}
+\label{sec:es-sensitivity}
+
+Modern surveys rarely rely on single soundings. Electrical resistivity tomography (ERT) records hundreds to thousands of four-electrode measurements along a line or over a grid and inverts them for a 2-D or 3-D conductivity model. Data are commonly displayed first as a \emph{pseudosection}, in which each apparent resistivity is plotted beneath the array midpoint at a pseudo-depth that increases with electrode separation. A pseudosection is a data display, not an image; its shapes are strongly array dependent and can be misleading.
+
+The link between data and model in an inversion (Chapter~\ref{ch:inversion}) is the sensitivity, or Fr\'echet derivative, of a measurement with respect to conductivity. It follows elegantly from reciprocity. Perturb the conductivity, $\sigma\to\sigma+\delta\sigma$, so that $V\to V+\delta V$. To first order, Equation~\ref{eq:es-governing} gives
+\begin{equation}
+\nabla\cdot(\sigma\nabla\,\delta V) = -\nabla\cdot(\delta\sigma\nabla V).
+\end{equation}
+Let $G_M$ be the potential due to a unit current source at M, so $\nabla\cdot(\sigma\nabla G_M) = -\delta(\mathbf{r}-\mathbf{r}_M)$. Multiplying the perturbation equation by $G_M$, integrating over the volume, and using integration by parts twice (the surface terms vanish by Equation~\ref{eq:es-neumann} and the far-field condition),
+\begin{equation}
+\delta V(\mathbf{r}_M) = -\int_{\Omega}\delta\sigma\;\nabla V\cdot\nabla G_M\;\mathrm{d}\Omega .
+\end{equation}
+With $V = I\,G_A$ for a source at A, the sensitivity of the transfer resistance for a pole--pole measurement is
+\begin{equation}
+\frac{\partial\left(V_M/I\right)}{\partial\sigma(\mathbf{r})} = -\,\nabla G_A(\mathbf{r})\cdot\nabla G_M(\mathbf{r}),
+\label{eq:es-sensitivity}
+\end{equation}
+and four-electrode sensitivities follow by superposition ($G_A-G_B$ and $G_M-G_N$). Equation~\ref{eq:es-sensitivity} says that a measurement is most sensitive where the ``current'' fields from the current electrodes and from the (reciprocal) potential electrodes are both strong and aligned. Where they are anti-aligned the sensitivity changes sign: adding a conductor there \emph{increases} the measured potential. Negative-sensitivity lobes are characteristic of dipole--dipole arrays and explain many of the counter-intuitive shapes seen in pseudosections. Because $\nabla G\sim r^{-2}$ for each electrode, sensitivity decays roughly as $r^{-4}$ away from the electrodes, which is why electrical methods lose resolution so rapidly with depth. In practice ERT inversions are always regularized (Chapters~\ref{ch:inversion}--\ref{ch:inversion2}), and the forward problem is solved numerically on a mesh that includes topography (Chapter~\ref{ch:finitediff}).
+
+\subsection{Induced polarization}
+\label{sec:es-ip}
+
+When the current in a resistivity survey is switched off, the measured potential does not drop to zero instantly. It falls abruptly to a fraction of its on-time value and then decays over milliseconds to seconds. This \emph{induced polarization} (IP) arises from charge accumulation at mineral--electrolyte interfaces: electrode polarization at the surfaces of disseminated sulfides and graphite, and membrane polarization in clay-bearing pore throats. In time-domain surveys the effect is quantified by the chargeability,
+\begin{equation}
+m = \frac{V_s}{V_p},
+\end{equation}
+the ratio of the secondary (decaying) voltage immediately after switch-off to the primary voltage during transmission, or more commonly by the normalized area under the decay curve. A convenient model treats the chargeable medium as having a reduced effective conductivity, $\sigma_{\text{eff}} = \sigma(1-m)$, so that IP can be computed by running the DC forward model twice \cite{Seigel1959}. IP is the principal geophysical method for disseminated sulfide exploration, where the conductive grains are too poorly connected to change bulk resistivity yet present large polarizable surface areas. It is also the first place in this chapter where time dependence genuinely matters; IP is properly a frequency-dependent (complex) conductivity, and its treatment belongs with the electromagnetic methods of Chapter~\ref{ch:EMmethods}.
+
+% ----------------------------------------------------------------------
 \section{Passive electrostatics: self-potential}
-Natural sources of electric potentials and geological interpretations
+\label{sec:es-sp}
 
+\subsection{Source currents}
+
+The self-potential (SP) method measures naturally occurring potential differences at the surface, typically with a pair of non-polarizing electrodes (Cu/CuSO$_4$, Pb/PbCl$_2$, or Ag/AgCl) connected by a high-impedance voltmeter. No current is injected. Instead, some natural process drives a \emph{source current density} $\mathbf{J}_s$, and the total current density is the sum of the source current and the conduction current that it provokes,
+\begin{equation}
+\mathbf{J} = \sigma\mathbf{E} + \mathbf{J}_s = -\sigma\nabla V + \mathbf{J}_s .
+\end{equation}
+In steady state there is no accumulation of charge, so $\nabla\cdot\mathbf{J}=0$, giving
+\begin{equation}
+\nabla\cdot(\sigma\nabla V) = \nabla\cdot\mathbf{J}_s .
+\label{eq:es-sp-governing}
+\end{equation}
+This is Equation~\ref{eq:es-governing} with the imposed electrode source replaced by $s = -\nabla\cdot\mathbf{J}_s$. The structure is identical to magnetostatics (Table~\ref{tab:potential_sources} and Section~\ref{sec:mag-poisson}): the potential is generated not by the source current itself but by its divergence, just as magnetic potentials arise from $-\nabla\cdot\mathbf{M}$. And, as in magnetics, a source distribution cannot be uniquely recovered from surface data. SP inversion is worse still, because the conductivity distribution, usually unknown, appears in the operator on the left of Equation~\ref{eq:es-sp-governing}.
+
+The main natural sources are:
+\begin{enumerate}
+  \item \textbf{Electrokinetic (streaming) potentials}, generated by fluid flow through porous media.
+  \item \textbf{Electrochemical (redox) potentials}, generated where an electronic conductor bridges a gradient in redox potential.
+  \item \textbf{Diffusion and membrane potentials}, generated by gradients in ionic concentration, where anions and cations diffuse at different rates.
+  \item \textbf{Thermoelectric potentials}, generated by temperature gradients; usually small.
+\end{enumerate}
+Their magnitudes range from a few millivolts to several hundred millivolts. Measurements are complicated by electrode drift and polarization, telluric currents (Chapter~\ref{ch:EMmethods}), and cultural noise from pipelines, cathodic protection, and power lines.
+
+\subsection{Streaming potentials}
+\label{sec:es-streaming}
+
+Mineral surfaces in contact with water acquire a surface charge, typically negative for silicates at near-neutral pH, which is balanced by an excess of counter-ions in a thin diffuse layer in the adjacent fluid. The electrical potential at the shear plane between the fixed and mobile parts of this double layer is the zeta potential, $\zeta$, typically a few tens of millivolts. When pore fluid flows, it drags the excess mobile charge with it, producing a streaming current proportional to the pressure gradient. For a porous medium,
+\begin{equation}
+\mathbf{J}_s = \frac{\varepsilon\zeta}{\eta F}\,\nabla p ,
+\label{eq:es-streaming-current}
+\end{equation}
+where $\varepsilon$ and $\eta$ are the permittivity and viscosity of the fluid, $p$ is the pore pressure, and $F$ is the formation factor of Archie's law. With $\zeta<0$, $\mathbf{J}_s$ points down the pressure gradient, in the direction of flow.
+
+In a one-dimensional column with no external circuit, the net current must vanish, so the conduction current exactly cancels the streaming current, $\sigma\nabla V = \mathbf{J}_s$. With $\sigma = \sigma_f/F$ (Archie's law without surface conduction), the formation factor cancels and
+\begin{equation}
+C \equiv \frac{\Delta V}{\Delta p} = \frac{\varepsilon\zeta}{\eta\,\sigma_f},
+\label{eq:es-helmholtz-smoluchowski}
+\end{equation}
+which is the Helmholtz--Smoluchowski equation for the streaming coupling coefficient. With $\varepsilon = 80\varepsilon_0$, $\zeta = -20$\,mV, $\eta=10^{-3}$\,Pa\,s, and $\sigma_f = 10^{-2}$\,S\,m$^{-1}$ (fresh water), $C\approx -1.4\times10^{-6}$\,V\,Pa$^{-1}$, or about $-14$\,mV per meter of hydraulic head. Because $C\propto\sigma_f^{-1}$, streaming potentials are large in fresh-water systems and small in brines. With $C<0$ the potential increases in the direction of flow. SP minima therefore tend to occur over recharge areas and topographic highs, and maxima at discharge zones and springs; seepage through dams and embankments, geothermal upflow, and fluid movement on volcanoes are all mapped this way.
+
+\subsection{Redox potentials and the geobattery}
+\label{sec:es-geobattery}
+
+The largest SP anomalies, commonly a few hundred millivolts and occasionally approaching a volt, are negative anomalies over sulfide ore bodies and graphite. The classic explanation is the \emph{geobattery} model of Sato and Mooney \cite{Sato1960}. Near the water table the pore water is oxidizing; at depth it is reducing. An electronically conductive body spanning this gradient acts as a short circuit. Oxidation reactions at depth release electrons into the body; the electrons travel upward through it and are consumed by reduction reactions near its top. The circuit is closed by ionic currents in the host rock. The ore body itself does not react; it acts as a conductor that allows electrons to move between regions of differing redox potential.
+
+To first order, the geobattery can be represented as a vertical current dipole: a current sink (as seen by the host) at the top of the body, depth $z_1$, and a source at the bottom, depth $z_2$. Using Equation~\ref{eq:es-point-half} with the surface image included,
+\begin{equation}
+V(x) = \frac{\rho I_s}{2\pi}\left[\frac{1}{\sqrt{x^2+z_2^2}}-\frac{1}{\sqrt{x^2+z_1^2}}\right],
+\label{eq:es-sp-dipole}
+\end{equation}
+where $I_s$ is the source current and $x$ is horizontal distance from the body. The anomaly is negative and centered over the top of the body, and its width scales with the depth to the top, just as the width of a gravity anomaly scales with source depth (Figure~\ref{fig:es-sp}). The same half-width rules of thumb that are used in gravity and magnetics apply here, for the same mathematical reason.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{electromagnetics/figures/es_sp_dipole.pdf}
+\caption{Self-potential profiles over a vertical current dipole (Equation~\ref{eq:es-sp-dipole}) representing a geobattery. The source current is held fixed and the dipole is shifted to greater depth; deeper bodies produce broader, weaker anomalies. The amplitude scale is illustrative.}
+\label{fig:es-sp}
+\end{figure}
+
+% ----------------------------------------------------------------------
 \section{Connection to electromagnetic diffusion}
-From steady-state electrostatics to time-dependent EM problems
+\label{sec:es-to-em}
 
+Electrostatics is the zero-frequency limit of Maxwell's equations (Section~\ref{sec:em-maxwell}). The steady-state equations used in this chapter follow from two approximations, and it is worth being precise about when each holds.
+
+First, we neglected the time derivative of the magnetic field in Faraday's law, $\nabla\times\mathbf{E} = -\partial\mathbf{B}/\partial t$, which allowed us to write $\mathbf{E} = -\nabla V$. Second, taking the divergence of Amp\`ere's law, $\nabla\times\mathbf{H} = \mathbf{J} + \partial\mathbf{D}/\partial t$, gives $\nabla\cdot(\mathbf{J}+\partial\mathbf{D}/\partial t)=0$, which reduces to $\nabla\cdot\mathbf{J}=0$ only when displacement current is negligible. For a field varying at angular frequency $\omega$ these approximations are controlled by two dimensionless numbers:
+\begin{equation}
+\frac{\omega\varepsilon}{\sigma} = \omega\tau_e \ll 1
+\qquad\text{and}\qquad
+\frac{L^2}{\delta^2} = \frac{\omega\mu\sigma L^2}{2}\ll 1,
+\label{eq:es-regimes}
+\end{equation}
+where $L$ is the survey dimension and $\delta = \sqrt{2/(\omega\mu\sigma)}$ is the skin depth. The first compares displacement to conduction current; it fails only at radar frequencies (MHz--GHz, Section~\ref{sec:em-gpr}), producing wave behavior. The second compares the survey size to the skin depth; when it fails, induction produces the diffusive behavior of Chapter~\ref{ch:diffusion} and the EM methods of Chapter~\ref{ch:EMmethods}.
+
+``DC'' surveys are rarely true direct current. Instrumentation typically transmits a low-frequency square wave (commonly 0.1--10\,Hz) to cancel natural SP offsets and electrode polarization. At 1\,Hz in 100\,$\Omega$\,m ground, $\delta\approx 503\sqrt{\rho/f}\approx 5$\,km, so an array a few hundred meters long is comfortably static. The equivalent statement in the time domain is that after each current step, induced currents decay over the diffusion time $\tau\sim\mu\sigma L^2$, which for $L=100$\,m and $\sigma=10^{-2}$\,S\,m$^{-1}$ is about $0.1$\,ms. Instruments wait for this transient to decay before measuring. Large arrays in conductive ground, and IP measurements that sample the early part of the decay, violate these conditions; the resulting ``EM coupling'' is a nuisance in resistivity and IP surveys, but it is precisely the signal that transient EM methods exploit.
+
+Conceptually, then, the hierarchy of this part of the notes is:
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Regime & Governing equation & Methods \\
+\midrule
+static ($\omega\to0$)                      & elliptic: $\nabla\cdot(\sigma\nabla V)=-s$ & resistivity, SP, (IP) \\
+quasi-static ($\omega\tau_e\ll1$, $L\gtrsim\delta$) & parabolic: diffusion             & TEM, FEM, MT \\
+wave ($\omega\tau_e\gtrsim1$)              & hyperbolic: wave equation                 & GPR \\
+\bottomrule
+\end{tabular}
+\end{center}
+This is the same elliptic--parabolic--hyperbolic progression introduced in Chapters~\ref{ch:potential}--\ref{ch:waves}, now arising within a single set of physical laws as the timescale of the source changes.
+
+% ----------------------------------------------------------------------
 \section{Relationship to other geophysical methods}
-Comparison with gravity, magnetics, and geothermics; passive vs active methods
+\label{sec:es-relationships}
 
+Table~\ref{tab:es-comparison} compares electrical methods with the other steady-state fields in this course. The closest analog is not gravity or magnetics but steady-state heat conduction, term for term: potential $V\leftrightarrow T$, conductivity $\sigma\leftrightarrow k$, current density $\mathbf{J}\leftrightarrow\mathbf{q}$, and injected current $\leftrightarrow$ heat source. Current refraction at conductivity contrasts (Equation~\ref{eq:es-refraction}) is heat-flow refraction; layered effective conductivities (Equation~\ref{eq:es-rhoLT}) are the thermal mixing laws of Chapter~\ref{ch:physprop}. The key difference is practical. In geothermics we cannot switch the heat sources on and off, move them, or wait for steady state on a human timescale; in electrical surveys we can do all three in milliseconds.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of steady-state geophysical fields.}
+\label{tab:es-comparison}
+\small
+\begin{tabular}{p{2.3cm}p{2.5cm}p{2.5cm}p{2.5cm}p{2.9cm}}
+\toprule
+ & Gravity & Magnetics & Steady heat flow & DC resistivity / SP \\
+\midrule
+Potential        & $U$                  & $V_m$                     & $T$                       & $V$ \\
+Property         & $\rho$ (density)     & $\chi$, $\mathbf{M}$      & $k$, $A$                  & $\sigma$ \\
+Property enters  & source               & source                    & operator and source       & operator (DC); operator and source (SP) \\
+Source           & passive              & passive                   & passive                   & active (DC); passive (SP) \\
+Surface BC       & field continues into air & field continues into air & prescribed $T$ (Dirichlet) & no current (Neumann) \\
+Depth control    & wavelength           & wavelength                & wavelength, diffusion     & array geometry \\
+Main ambiguity   & equivalent sources   & equivalent sources, remanence & $k$--$A$ trade-off     & equivalence, suppression \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two contrasts with gravity and magnetics deserve emphasis. First, because the source is controlled, electrical data can be collected with many source--receiver combinations over the same ground, which is what makes tomographic imaging possible. Gravity and magnetic surveys, in contrast, have only one ``illumination'' of the subsurface. Second, the Neumann surface condition means that electrical fields cannot be upward- or downward-continued in the manner of Section~\ref{sec:grav-continuation}: the potential measured at the surface is not the boundary value of a harmonic function in the air above.
+
+Electrical properties also connect directly to the other chapters through temperature and fluids. Conductivity rises strongly with temperature (Section~\ref{sec:em-solidconduction}), with partial melt, and with saline fluids; it is therefore often the most sensitive geophysical indicator of the fluid and thermal state that controls rheology (Chapter~\ref{ch:geothermics1}) and seismic properties (Chapter~\ref{ch:seismology}).
+
+% ----------------------------------------------------------------------
 \section{Looking Ahead}
-Transition to transient EM, frequency-domain methods, and magnetotellurics
-This chapter is intentionally compact and conceptual, serving as a foundation for electromagnetic methods rather than a comprehensive treatment of electrical exploration.
+\label{sec:es-ahead}
+
+This chapter is intentionally compact and conceptual, serving as a foundation for electromagnetic methods rather than a comprehensive treatment of electrical exploration. Chapter~\ref{ch:EMmethods} relaxes the static assumption. When sources vary in time, Faraday's law couples electric and magnetic fields, currents are induced rather than injected, and the elliptic equation of this chapter becomes the diffusion equation. Three ideas carry forward directly: conductivity as the controlling property, apparent resistivity as a normalized measure of the Earth's response, and the trade-off between depth of investigation and resolution, which in EM is governed by the skin depth rather than by electrode spacing.
+
+\FloatBarrier
+\bibliographystyle{elsarticle-harv}
+\bibliography{ref}

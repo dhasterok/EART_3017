@@ -1,56 +1,81 @@
 \begin{table}
     \begin{threeparttable}
-    \caption{Table of rock and mineral densities in \si{kg.m^{-3}}.}
+    \caption{Densities of rocks and common materials in \si{kg.m^{-3}}.}
     \label{tab-density}
     \begin{tabular}{@{}lclclc@{}}
         \toprule
-        Rock Type &
-        Density Range &
-        Material Type &
-        Density Range & 
-        Material Type &
-        Density Range \\
-
+        Material & Density & Material & Density & Material & Density \\
         \midrule
-        \multicolumn{2}{c}{\it Sediments (wet)} & \multicolumn{2}{c}{\it Oxides} & \multicolumn{2}{c}{\it Sulfates} \\
-        soil        & 1200--2400    & hematite      & 4900--5300 & gypsum        & 2200--2600 \\
-        clay        & 1630--2600    & magnetite     & 4900--5200 & barite        & 4300--4700 \\
-        gravel      & 1700--2400    & ilmenite      & 4300--5000 \\
-        sand        & 1700--2300    & rutile        & 4180--4300 & \multicolumn{2}{c}{\it Native Elements} \\
-        sandstone   & 1610--2670    & chromite      & 4200--4600 & copper        & 8700 \\
-        shale       & 1770--3200    & cuprite       & 5700--6150 & silver        & 10500 \\
-        limestone   & 1930--2900    & manganite     & 4200--4400 & gold          & 15600--19400 \\
-        dolomite    & 2280--2900    & cassiterite   & 6800--7100 & coal          & 1200--1800 \\
-        {}          & {}            & wolframite    & 7100--7500 & graphite      & 1900--2300 \\
-        \multicolumn{2}{c}{\it Igneous Rocks} & uraninite     & 8000--9970 \\
-        tuff        & 1000--2400    & {}            & {}         & \multicolumn{2}{c}{\it Non-metallic} \\
-        rhyolite    & 2350--2700    & \multicolumn{2}{c}{\it Hydroxides} & salt          & 210--2600 \\
-        granite     & 2500--2810    & bauxite       & 2300--2550 & ice           & 880--920 \\
-        granodiorite & 2670--2790   & {}            & {}         & sea water     & 1010--1050 \\
-        andesite    & 2400--2800    & \multicolumn{2}{c}{\it Carbonates} & fluorite      & 3010--3250 \\ 
-        diorite     & 2720--2990    & calcite       & 2710 \\
-        basalt      & 2700--3300    & aragonite     & 2950 \\
-        diabase     & 2500--3200    & dolomite      & 2280--2900 \\
-        gabbro      & 2700--3500    & siderite      & 3700--3900 \\
-        peridotite  & 3200--3370    & magnesite     & 2900--3120 \\
-        pyroxenite  & 3200--3370    \\
-        {}          & {}            & \multicolumn{2}{c}{\it Sulfides} \\
-        \multicolumn{2}{c}{\it Metamorphic Rocks} & pyrite        & 4900--5200 \\
-        graywacke   & 2600--2700    & pyrrhotite    & 4500--4800 \\
-        slate       & 2700--2900    & sphalerite    & 3500--4000 \\
-        quartzite   & 2500--2700    & chalcopyrite  & 4100--4300 \\
-        marble      & 2600--2900    & covellite     & 4600--4800 \\
-        schist      & 2390--2900    & chalcocite    & 5500--5800 \\
-        amphibolite & 2900--3040    & malachite     & 3900--4030 \\
-        gneiss      & 2590--3000    & molybdenite   & 4400--4800 \\
-        eclogite    & 3200--3540    & cobaltite     & 5800--6300 \\
-        serpentine  & 2400--3100    & stannite      & 4300--4520 \\
-        {}          & {}            & galena        & 7400--7600 \\
-        {}          & {}            & cinnabar      & 8000--8200 \\
+        \multicolumn{2}{c}{\it Sediments (wet)} & \multicolumn{2}{c}{\it Igneous rocks} & \multicolumn{2}{c}{\it Other} \\
+        soil          & 1200--2400 & tuff                 & 1000--2400 & coal      & 1200--1800 \\
+        clay          & 1630--2600 & rhyolite             & 2594--2709 & ice       & 880--920 \\
+        gravel        & 1700--2400 & dacite               & 2671--2820 & sea water & 1010--1050 \\
+        sand          & 1700--2300 & andesite             & 2746--2903 & rock salt & 2100--2600 \\ % CHECK Telford
+        sandstone     & 1610--2760 & granite              & 2570--2680 & {} & {} \\ % CHECK Telford upper bound
+        shale         & 1770--3200 & granodiorite         & 2653--2771 & {} & {} \\
+        limestone     & 1930--2900 & diorite              & 2732--2865 & {} & {} \\
+        dolomite      & 2280--2900 & basalt               & 2914--3028 & {} & {} \\
+        {}            & {}         & gabbro               & 2904--3255 & {} & {} \\
+        \multicolumn{2}{c}{\it Metamorphic rocks} & cumulate peridotite & 3082--3352 & {} & {} \\
+        graywacke     & 2600--2700 & mantle peridotite    & 3190--3544 & {} & {} \\
+        slate         & 2700--2900 & {} & {} & {} & {} \\
+        quartzite     & 2500--2700 & {} & {} & {} & {} \\
+        marble        & 2600--2900 & {} & {} & {} & {} \\
+        schist        & 2390--2900 & {} & {} & {} & {} \\
+        amphibolite   & 2900--3040 & {} & {} & {} & {} \\
+        gneiss        & 2590--3000 & {} & {} & {} & {} \\
+        eclogite      & 3200--3540 & {} & {} & {} & {} \\
+        serpentinite  & 2400--3100 & {} & {} & {} & {} \\
         \bottomrule
     \end{tabular}
     \begin{tablenotes}
-        \item After \citet{Telford_etal1990} pg. 16.
+        \item Igneous rock ranges are the 5--95\% quantiles of densities
+        modeled from bulk chemistry for anhydrous, non-porous rock
+        \citep{Hasterok&Webb2017}, except tuff.  Cumulate and mantle peridotite
+        use an alternative estimate because measured densities are depressed by
+        serpentinization.  All other entries are after \citet{Telford_etal1990}.
+    \end{tablenotes}
+    \end{threeparttable}
+\end{table}
+
+\begin{table}
+    \begin{threeparttable}
+    \caption{Densities of common minerals in \si{kg.m^{-3}}.}
+    \label{tab-density-minerals}
+    \begin{tabular}{@{}lclclc@{}}
+        \toprule
+        Mineral & Density & Mineral & Density & Mineral & Density \\
+        \midrule
+        \multicolumn{2}{c}{\it Rock-forming silicates} & \multicolumn{2}{c}{\it High-$P$ \& metamorphic} & \multicolumn{2}{c}{\it Oxides} \\
+        quartz              & 2650        & omphacite     & 3340        & rutile      & 4250 \\
+        albite              & 2620        & jadeite       & 3400        & chromite    & 4200--4600 \\
+        anorthite           & 2760        & garnet        & 3500--4300  & ilmenite    & 4300--5000 \\
+        plagioclase         & 2600--2800  & lawsonite     & 3100        & magnetite   & 4900--5200 \\
+        alkali feldspar     & $\sim$2600  & zoisite       & 3300        & hematite    & $\sim$5260 \\
+        muscovite           & $\sim$2800  & coesite       & 3000        & cassiterite & 6800--7100 \\
+        biotite             & $\sim$3100  & andalusite    & 3130--3170  & {} & {} \\
+        chlorite            & 2600--3300  & sillimanite   & $\sim$3240  & \multicolumn{2}{c}{\it Sulfides} \\
+        serpentine          & $\sim$2500  & kyanite       & 3530--3670  & sphalerite  & 3500--4000 \\
+        cordierite          & 2550--2750  & sapphirine    & 3400--3500  & chalcopyrite & 4100--4300 \\
+        amphibole           & 3000--3300  & diamond       & 3500--3530  & pyrrhotite  & 4500--4800 \\ % CHECK amphibole (hornblende) not verified
+        olivine             & 3200--3400  & {} & {}                    & pyrite      & 4900--5200 \\
+        orthopyroxene       & 3200--3400  & \multicolumn{2}{c}{\it Carbonates, sulfates \& halides} & galena & 7400--7600 \\
+        clinopyroxene       & 3200--3500  & halite        & $\sim$2200  & {} & {} \\
+        {}                  & {}          & gypsum        & $\sim$2300  & \multicolumn{2}{c}{\it Native elements} \\
+        \multicolumn{2}{c}{\it Accessory} & calcite     & 2710        & graphite    & 1900--2300 \\
+        zircon              & $\sim$4700  & dolomite      & $\sim$2850  & copper      & 8700 \\
+        apatite             & 3100--3200  & magnesite     & 2900--3120  & silver      & 10500 \\
+        titanite            & 3480--3600  & siderite      & 3700--3900  & gold        & 15600--19400 \\
+        allanite            & 3500--4200  & barite        & 4300--4700  & {} & {} \\
+        xenotime            & 4400--5100  & {} & {}                    & {} & {} \\
+        monazite            & $\sim$5000  & {} & {}                    & {} & {} \\
+        \bottomrule
+    \end{tabular}
+    \begin{tablenotes}
+        \item Solid-solution minerals (olivine, pyroxenes, plagioclase,
+        garnet) span a range with composition; values for olivine and the
+        pyroxenes are for mantle compositions.  Entries are from
+        \citet{Telford_etal1990} and mindat.org.
     \end{tablenotes}
     \end{threeparttable}
 \end{table}

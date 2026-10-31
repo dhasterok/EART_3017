@@ -1,0 +1,19 @@
+% Shared TikZ styles for the data-to-interpretation flowcharts (gravity and magnetics).
+% Needs: \usepackage{tikz}  \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+% \fcref{label} prints "\S\ref{label}" (redefine if you use cleveref etc.).
+\providecommand{\fcref}[1]{\S\ref{#1}}
+\providecommand{\fcassume}[1]{{\sffamily\scriptsize\itshape\color{black!65}#1}}
+\tikzset{
+  fcdata/.style   ={draw=blue!60!black, fill=blue!8,  rounded corners=3pt, align=left, text width=6.0cm, inner sep=4pt, font=\sffamily\footnotesize},
+  fcproc/.style   ={draw=green!40!black, fill=green!9, rounded corners=3pt, align=left, text width=6.0cm, inner sep=4pt, font=\sffamily\footnotesize},
+  fcmodel/.style  ={draw=orange!70!black, fill=orange!10, rounded corners=3pt, align=left, text width=5.2cm, inner sep=4pt, font=\sffamily\footnotesize},
+  fcgoal/.style   ={draw=black, fill=gray!15, rounded corners=3pt, align=left, text width=6.0cm, inner sep=4pt, font=\sffamily\footnotesize, line width=0.9pt},
+  fcarrow/.style  ={-{Stealth[length=2.4mm]}, line width=0.7pt},
+  fccompare/.style={{Stealth[length=2.4mm]}-{Stealth[length=2.4mm]}, line width=1.0pt, red!60!black},
+  fchead/.style   ={font=\sffamily\small\bfseries},
+  fcgrp/.style    ={rounded corners=6pt, line width=0.8pt, dashed, inner xsep=3mm, inner ysep=3mm},
+  fcgrpdata/.style ={fcgrp, draw=blue!50!black,   fill=blue!3},
+  fcgrpproc/.style ={fcgrp, draw=green!40!black,  fill=green!3},
+  fcgrpmodel/.style={fcgrp, draw=orange!70!black, fill=orange!4},
+  fcgrplab/.style ={font=\sffamily\small\bfseries, align=center, inner sep=0pt},
+}

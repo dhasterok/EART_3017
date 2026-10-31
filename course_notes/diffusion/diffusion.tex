@@ -56,6 +56,7 @@ In the next section, we combine this constitutive relation with the time-depende
 The detailed physical derivation of these relations is given in Box~\ref{box:diffusion}.
 
 \ntextbox{Physical origin of the diffusion equation}{
+    \label{box:diffusion}
     Diffusive fields arise from the same physical principles as steady-state potential
     fields: conservation of a quantity and a local relation between flux and spatial
     gradients. The difference is that storage is now allowed to vary in time.
@@ -99,7 +100,7 @@ The detailed physical derivation of these relations is given in Box~\ref{box:dif
         \pdv{\rho}{t} = \div\!\left(k \grad \phi\right) + s(\vb{x},t).
     \]
     This equation governs time-dependent, gradient-driven transport. To proceed further, storage must be related to the potential itself, which leads directly to the diffusion equation introduced in the main text.
-}{core}\label{box:diffusion}
+}{core}
 
 
 \section{Derivation of the diffusion equation}
@@ -180,6 +181,7 @@ Across all diffusive systems, the characteristic length--time relation
 governs the spatial extent of influence after time $t$. Diffusivity therefore provides a direct link between observable time dependence and subsurface length scales.
 
 \ntextbox{Units of Diffusivity}{
+    \label{box:diff_units}
     \subsection{Why diffusivity has units of area per time}
     At first glance, the units of diffusivity, \si{m^2.s^{-1}} or equivalent, can appear counterintuitive. Diffusion occurs in three dimensions, so one might expect a volume-per-time quantity rather than an area-per-time quantity.
 
@@ -201,7 +203,7 @@ governs the spatial extent of influence after time $t$. Diffusivity therefore pr
     Dividing them and everything cancels to $kappa \sim \frac{L^2}{T}$
 
     Physically, $\kappa$ sets the rate at which influence spreads laterally from a source. The square-root scaling $\ell \sim \sqrt{\kappa t}$ shows that diffusion naturally links time to a \emph{length squared}, not to a volume. Volume enters only indirectly through storage, which is already accounted for in the definition of $\kappa$.
-}{core}\label{box:diff_units}
+}{core}
 
 \section{Physical meaning of storage and diffusivity}
 

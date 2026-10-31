@@ -1,251 +1,676 @@
-\chapter{Paleomagnetics\\ \large Magnetics Extension}\label{ch:paleomag}
+\chapter[Paleomagnetics]{Paleomagnetics\\ \large Magnetics Extension}\label{ch:paleomag}
 
+% ----------------------------------------------------------------------
 \section{Introduction}
+\label{sec:pm-intro}
 
-Paleomagnetism is the study of the magnetic record preserved in rocks, sediments, and archaeological materials. It provides fundamental constraints on plate tectonics, geomagnetic field behavior, and the evolution of Earth's interior. Magnetic signals are recorded as natural remanent magnetization (NRM), which reflects both the geomagnetic field and subsequent geological processes.
+Paleomagnetism is the study of the magnetic record preserved in rocks, sediments, and archaeological materials. It provides fundamental constraints on plate tectonics, geomagnetic field behavior, and the evolution of Earth's interior. Magnetic signals are recorded as natural remanent magnetization (NRM), which reflects both the geomagnetic field at the time a rock formed and everything that has happened to the rock since.
 
-The geomagnetic field is approximately dipolar at Earth's surface and can be described by declination ($D$), inclination ($I$), and intensity.
+In the magnetics chapter we treated magnetization primarily as an induced response to the present-day field, $\mathbf{M} = \chi\mathbf{H}$, and set remanence aside as a complication (Section~\ref{sec:mag-remanence}).
+Paleomagnetism turns that complication into the signal. Where magnetic surveying asks \emph{where} magnetized bodies are, paleomagnetism asks \emph{what field} a rock recorded and \emph{when}. Answering that question requires three things that the magnetics chapter did not need: a physical theory of why some magnetizations persist for billions of years while others decay in seconds; laboratory methods that separate a rock's magnetization into components of different age; and a model of the geomagnetic field that connects a measured direction to a position on Earth.
 
-\section{Types of Magnetism}
-Magnetic behavior arises from electron spin and orbital angular momentum.  There are three dominant types of magnetization including diamagnetism, paramagnetism, and ferromagnetism. 
+This chapter also completes a thread that runs through the potential-field chapters. Gravity has no memory; geothermics has a memory that decays diffusively (Chapter~\ref{ch:geothermics2});
+magnetics can carry a memory that is locked into the source itself (Box~\ref{box:pf-comparison}).
+That memory is physically a thermally activated process, and so paleomagnetism is also intimately tied to the thermal history of the rocks that carry it.
+
+\ntextbox{Key Concepts}{
+\begin{itemize}
+  \item \textbf{Remanence is a thermally activated, metastable state.}
+  The relaxation time of a single-domain grain depends exponentially on grain volume and inversely on temperature; a few nanometers separate grains that forget in seconds from grains that remember for the age of the Earth.\\
+  \emph{Why does this make paleomagnetism sensitive to a rock's thermal history?}
+
+  \item \textbf{Natural remanence is a sum of components acquired at different times.}
+  Primary magnetization is commonly overprinted by viscous, chemical, or thermal remanence.\\
+  \emph{How can laboratory demagnetization separate components that are superimposed in the same sample?}
+
+  \item \textbf{Directions are statistical quantities on a sphere.}
+  Site means and their uncertainties are estimated with Fisher statistics, and averaging must remove secular variation before a direction reflects the long-term field.\\
+  \emph{How many independent samples of the field are enough, and what makes samples independent?}
+
+  \item \textbf{The time-averaged field is a geocentric axial dipole.}
+  This assumption links inclination to latitude, $\tan I = 2\tan\lambda$, and allows a measured direction to be converted to a paleolatitude or a pole position.\\
+  \emph{What information about a plate's past position cannot be recovered from a paleomagnetic direction?}
+
+  \item \textbf{The field reverses polarity irregularly.}
+  The reversal sequence, calibrated in time, is a global stratigraphic marker and the clock behind seafloor-spreading rates.\\
+  \emph{Why must reversals be globally synchronous for the polarity timescale to work?}
+
+  \item \textbf{Oceanic magnetic anomalies are a tape recording of reversals.}
+  Crust magnetized at spreading ridges carries the polarity sequence away from the axis at the spreading rate.\\
+  \emph{Why do short polarity intervals disappear from the anomaly record at slow spreading rates?}
+\end{itemize}
+}{core}
+
+% ----------------------------------------------------------------------
+\section{Mathematical symbols and units}
+\label{sec:pm-symbols}
+
+Paleomagnetism adds a directional vocabulary and several rock-magnetic quantities to those of Chapter~\ref{ch:magnetics} (Table~\ref{tab:pm-symbols}).
+Directions are given by declination $D$, measured clockwise from geographic north, and inclination $I$, measured from the horizontal and positive downward. The magnetizing field of the Earth is quoted as a flux density $B$ in $\mu$T or nT, consistent with the magnetics chapter; laboratory fields, including alternating demagnetizing fields, are also quoted in mT even though they are applied fields.
+
+\begin{table}[htbp]
+\centering
+\caption{Symbols used in paleomagnetism.}
+\label{tab:pm-symbols}
+\small
+\begin{tabular}{llll}
+\toprule
+Quantity & Symbol & SI unit & Working unit \\
+\midrule
+declination                          & $D$                 & rad        & $^\circ$ \\
+inclination                          & $I$                 & rad        & $^\circ$ \\
+field intensity                      & $F$ or $B$          & T          & $\mu$T, nT \\
+magnetization                        & $\mathbf{M}$        & A\,m$^{-1}$ & mA\,m$^{-1}$ \\
+saturation magnetization             & $M_s$               & A\,m$^{-1}$ & kA\,m$^{-1}$ \\
+saturation remanence                 & $M_{rs}$            & A\,m$^{-1}$ & \\
+coercive force / coercivity of remanence & $H_c$, $H_{cr}$ & A\,m$^{-1}$ & mT ($\mu_0H$) \\
+dipole moment                        & $m$                 & A\,m$^2$    & \\
+latitude, paleolatitude              & $\lambda$           & rad        & $^\circ$ \\
+longitude                            & $\phi$              & rad        & $^\circ$ \\
+magnetic colatitude                  & $p$                 & rad        & $^\circ$ \\
+Curie temperature                    & $T_C$               & K          & $^\circ$C \\
+blocking temperature                 & $T_b$               & K          & $^\circ$C \\
+relaxation time                      & $\tau$              & s          & \\
+attempt time                         & $\tau_0$            & s          & $\sim10^{-9}$ \\
+anisotropy energy density            & $K_u$               & J\,m$^{-3}$ & \\
+grain volume                         & $v$                 & m$^3$      & \\
+Boltzmann constant                   & $k_B$               & J\,K$^{-1}$ & $1.381\times10^{-23}$ \\
+Fisher precision parameter           & $\kappa$ (estimate $k$) & --     & \\
+resultant vector length              & $R$                 & --         & \\
+cone of 95\% confidence              & $\alpha_{95}$       & rad        & $^\circ$ \\
+spreading half-rate                  & $u$                 & m\,s$^{-1}$ & mm\,yr$^{-1}$, km\,Myr$^{-1}$ \\
+angular velocity (Euler)             & $\omega$            & rad\,s$^{-1}$ & $^\circ$\,Myr$^{-1}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------
+\section{Rock magnetism}
+\label{sec:pm-rockmag}
+
+Rock magnetism describes how magnetic minerals acquire and retain magnetization. The magnetics chapter introduced the minerals themselves---the titanomagnetite and titanohematite series, iron sulfides, and their Curie temperatures (Section~\ref{sec:mag-properties}).
+Here we are concerned with a different question: not how strongly a mineral responds to a field, but how long it remembers one.
+
+\subsection{Types of magnetic order}
+\label{sec:pm-order}
+
+Magnetic behavior arises from electron spin and orbital angular momentum. Whether a material can carry a permanent magnetization depends on whether neighboring atomic moments are coupled, and how.
 \begin{description}
-    \item[diamagnetism,] very weak, negative susceptibility. Induced magnetization opposes the applied field;
-    \item[paramagnetism,] weak, positive susceptibility. Magnetization disappears when the field is removed;
-    \item[ferromagnetism,] strong magnetization due to parallel alignment of magnetic moments. Capable of permanent magnetization; 
-    \item[antiferromagnetism,] antiparallel alignment of unequal moments produces a net magnetization. This is the most important form in paleomagnetism. Adjacent spins align antiparallel, producing no net moment; and
-    \item[ferrimagnetism,] antiparallel alignment of unequal moments produces a net magnetization. This is the most important form in paleomagnetism.
+  \item[Diamagnetism:] a very weak, negative susceptibility ($\chi\sim-10^{-5}$ SI) produced by the orbital response of all electrons to an applied field. All materials are diamagnetic; the effect is visible only where nothing else is present (quartz, calcite, halite, ice).
+  \item[Paramagnetism:] a weak, positive susceptibility ($\chi\sim10^{-5}$--$10^{-3}$) from uncoupled atomic moments that partially align with an applied field. Fe- and Mn-bearing silicates are paramagnetic. The magnetization disappears when the field is removed.
+  \item[Ferromagnetism:] strong coupling (exchange interaction) aligns neighboring moments parallel, producing a large spontaneous magnetization. Metallic iron is ferromagnetic, but it is rare in crustal rocks.
+  \item[Antiferromagnetism:] exchange coupling aligns neighboring moments antiparallel with equal magnitude, producing no net moment. Small departures from perfect antiparallelism (spin canting) or defects give hematite a weak but extremely stable ``parasitic'' magnetization, which makes it an important remanence carrier in red beds.
+  \item[Ferrimagnetism:] antiparallel coupling between two sublattices of \emph{unequal} moment produces a net spontaneous magnetization. Magnetite, titanomagnetite, maghemite, and monoclinic pyrrhotite are ferrimagnetic. This is the most important form of magnetic order in paleomagnetism.
 \end{description}
-All materials are diamagnetic and some are paramagnetic but the effects are small enough that they can be ignored for magnetic surveys.
-
-\section{Rock Magnetism}
-
-Rock magnetism describes how magnetic minerals acquire and retain magnetization.
-
-\subsection{Magnetic Domains}
-
-Magnetic minerals are divided into domains to minimize magnetic energy:
-\begin{itemize}
-\item \textbf{Single-domain (SD)}: uniform magnetization, highly stable
-\item \textbf{Pseudo-single-domain (PSD)}: intermediate behavior
-\item \textbf{Multi-domain (MD)}: subdivided domains, less stable remanence
-\end{itemize}
-
-SD grains are the most reliable paleomagnetic recorders.
-
-\section{Magnetic Properties Relevant to Paleomagnetism}
-
-In the previous chapter, we treated magnetization primarily as an induced response to the present-day Earth's magnetic field. This approximation is useful for many magnetic surveys but does not capture the full complexity of how rocks acquire and retain magnetization.
-
-Paleomagnetism focuses on remanent magnetization: the ability of rocks to record and preserve information about past magnetic fields. Understanding this process requires a more detailed treatment of magnetic minerals, domain structure, and the mechanisms of magnetization acquisition.
-
-\subsection{Types of magnetic behavior}
-
-Magnetic behavior arises from the alignment of atomic magnetic moments. Materials are classified as:
-\begin{itemize}
-    \item diamagnetic,
-    \item paramagnetic,
-    \item ferromagnetic,
-    \item antiferromagnetic,
-    \item ferrimagnetic.
-\end{itemize}
-
-Among these, ferrimagnetic minerals (e.g., magnetite) are the most important for paleomagnetism because they can carry strong and stable remanent magnetization.
-
-Antiferromagnetic minerals (e.g., hematite) may also carry remanence, although typically weaker, while paramagnetic and diamagnetic materials do not retain permanent magnetization.
+Ferromagnetic, ferrimagnetic, and antiferromagnetic order are all destroyed above a critical temperature---the Curie temperature $T_C$ (N\'eel temperature for antiferromagnets)---above which the material becomes paramagnetic (Table~\ref{tab-curie}).
+In paleomagnetism it is common, if loose, to call any mineral that can carry remanence ``ferromagnetic'' in the broad sense (\textit{sensu lato}).
 
 \subsection{Magnetic domains and grain size}
+\label{sec:pm-domains}
 
-Magnetic minerals are divided into domains, regions within which magnetic moments are uniformly aligned. Domain structure depends strongly on grain size:
-
-\begin{itemize}
-    \item \textbf{Single-domain (SD)} grains: uniformly magnetized; capable of carrying strong and stable remanence.
-    \item \textbf{Pseudo-single-domain (PSD)} grains: intermediate behavior.
-    \item \textbf{Multi-domain (MD)} grains: subdivided into many domains; remanence is less stable.
-\end{itemize}
-
-The stability of remanent magnetization depends critically on domain state. Fine-grained materials tend to preserve magnetic signals over geological timescales, whereas coarse-grained materials are more easily remagnetized.
-
-This distinction is critical because susceptibility primarily reflects the ease of induced magnetization, while remanence reflects the ability to retain magnetization. As a result,
-\begin{center}
-\emph{high susceptibility does not necessarily imply strong remanent magnetization, and vice versa.}
-\end{center}
-
-\subsection{Remanent magnetization and blocking temperature}
-
-Remanent magnetization is acquired when magnetic minerals become aligned with an external field and subsequently ``lock in'' that alignment.
-
-This process is governed by blocking temperature ($T_b$), which is analogous to but distinct from Curie temperature. While $T_C$ defines the loss of magnetic ordering, $T_b$ defines the temperature below which a particular grain can retain a stable remanent magnetization.
-
-Because blocking temperature depends on grain size, domain state, and time, different grains within a rock may record magnetization over a range of temperatures.
-
-\subsection{Mechanisms of remanence acquisition}
-
-Several mechanisms by which rocks acquire remanent magnetization are important:
-
-\begin{itemize}
-    \item \textbf{Thermoremanent magnetization (TRM):} acquired during cooling through the Curie temperature.
-    \item \textbf{Detrital remanent magnetization (DRM):} acquired during sediment deposition.
-    \item \textbf{Chemical remanent magnetization (CRM):} acquired during mineral growth or alteration.
-\end{itemize}
-
-These processes allow rocks to record the direction and, in some cases, the intensity of the Earth's magnetic field at the time of formation.
-
-\subsection{Implications for magnetic interpretation}
-
-Remanent magnetization can significantly affect magnetic anomalies when its magnitude is comparable to or larger than induced magnetization. In such cases:
-\begin{itemize}
-    \item anomaly shapes may be non-intuitive,
-    \item anomaly peaks may be displaced,
-    \item reduction-to-the-pole assumptions may fail.
-\end{itemize}
-
-Understanding remanence is therefore essential for interpreting complex magnetic data and forms the basis for using magnetism to study plate motions and the history of the Earth's magnetic field.
-
-\subsection{Hysteresis}
-
-Magnetic behavior is characterized by hysteresis loops:
-\begin{itemize}
-\item Saturation magnetization ($M_s$)
-\item Remanent magnetization ($M_r$)
-\item Coercive field ($H_c$)
-\end{itemize}
-
-These parameters provide information on grain size and mineralogy.
-
-\subsection{Curie Temperature}
-
-The Curie temperature ($T_C$) is the temperature above which a material loses its permanent magnetization. For magnetite, $T_C \approx 580^\circ$C.
-
-\section{Types of Remanent Magnetization}
-
-Rocks may gain remnant magnetization for a long list of reasons including but not limited to
+A uniformly magnetized grain produces a strong external field whose energy---the magnetostatic or demagnetizing energy---grows with grain volume. Above a critical size, the grain lowers its total energy by subdividing into \emph{domains} with different magnetization directions, separated by thin domain walls. Domain state depends on grain size and shape, and for magnetite the approximate ranges are:
 \begin{description}
-    \item[Chemical Remanent Magnetization (CRM),] recrystalization of magnetic minerals or metamorphic alteration which produces magnetic minerals acquire magnetization below the Curie point; 
-    \item[Thermoremanent Magnetization (TRM),] magnetization acquired as a rock is cooled across the Curie temperature;
-    \item[Detrital Remanent Magnetization (DRM),] grains already magnetized are oriented in the Earth's field as they are deposited or subsequent to deposition;
-    \item[Viscous Remanent Magnetization (VRM),] is a secondary magnetization resulting from exposure to week magnetic fields after formation and may be due to heating below the Curie temperature and/or metamorphism; and
-    \item[Isothermal Remanent Magnetization (IRM),] acquired quickly at constant temperature (generally due to lightning strikes).
+  \item[Superparamagnetic (SP):] $\lesssim 20$--$30$\,nm. Grains are uniformly magnetized, but thermal energy flips the magnetization so rapidly that no remanence survives on laboratory timescales.
+  \item[Single-domain (SD):] roughly 30--80\,nm for equant grains, extending to $\sim1\,\mu$m for elongate grains. Uniformly magnetized; changing the magnetization requires rotating all moments together against an energy barrier. SD grains are the most stable and most reliable paleomagnetic recorders.
+  \item[Pseudo-single-domain (PSD) or vortex state:] roughly 0.1 to several $\mu$m. The magnetization curls into a vortex; behavior is intermediate between SD and MD \cite{Roberts2017}.
+  \item[Multidomain (MD):] $\gtrsim 10\,\mu$m. Magnetization changes by domain-wall motion, which requires much less energy than coherent rotation; remanence is weak and easily reset.
 \end{description}
 
-\section{Measurement Techniques}
+The distinction matters for interpretation because susceptibility and remanence reflect different things. Susceptibility measures how easily magnetization responds to a field; remanence measures how well it resists change. Large MD grains respond easily and so have high susceptibility, but retain little; fine SD grains may contribute little to susceptibility but carry most of a rock's stable remanence. As a result,
+\begin{center}
+\emph{high susceptibility does not necessarily imply strong or stable remanent magnetization, and vice versa.}
+\end{center}
 
-\subsection{Field Sampling}
-Oriented cores are collected using drills. Orientation is determined using magnetic or sun compasses.
+\subsection{Hysteresis}
+\label{sec:pm-hysteresis}
 
-\subsection{Laboratory Measurements}
-Magnetization is measured using:
+The magnetization of a ferrimagnetic sample depends on its history as well as on the applied field. Cycling the field between large positive and negative values traces a hysteresis loop characterized by four parameters: the saturation magnetization $M_s$, reached when all moments are aligned; the saturation remanence $M_{rs}$, which remains when the field is returned to zero; the coercive force $H_c$, the reverse field that reduces the induced magnetization to zero; and the coercivity of remanence $H_{cr}$, the reverse field that, once removed, leaves zero remanence.
+
+For a random assembly of uniaxial SD grains, theory predicts $M_{rs}/M_s = 0.5$, and experimentally $H_{cr}/H_c \lesssim 1.5$. MD grains have $M_{rs}/M_s \lesssim 0.05$ and $H_{cr}/H_c \gtrsim 4$. Plotting $M_{rs}/M_s$ against $H_{cr}/H_c$ (the Day plot) is a quick, though ambiguous, indicator of domain state \cite{Day1977}; mixtures of SP and MD grains can mimic intermediate grain sizes, so the plot is best used alongside other rock-magnetic tests.
+
+\subsection{N\'eel theory: relaxation and blocking}
+\label{sec:pm-neel}
+
+Why can a grain remember a field for billions of years? Consider an SD grain with uniaxial anisotropy. Its magnetization has two stable orientations along an easy axis, separated by an energy barrier $K_uv$, where $v$ is the grain volume and $K_u$ is the anisotropy energy density. For elongate magnetite grains the anisotropy is dominated by shape,
+\begin{equation}
+K_u = \tfrac{1}{2}\mu_0\,\Delta N\,M_s^2 ,
+\label{eq:pm-shape}
+\end{equation}
+where $\Delta N$ is the difference in demagnetizing factors along the short and long axes. Thermal energy, of order $k_BT$, occasionally kicks the magnetization over the barrier. N\'eel \cite{Neel1949} showed that the characteristic time between such events is
+\begin{equation}
+\tau = \tau_0 \exp\!\left(\frac{K_u v}{k_B T}\right),
+\label{eq:pm-neel}
+\end{equation}
+with an attempt time $\tau_0\approx10^{-9}$\,s. An assembly of grains initially magnetized in one direction loses its net remanence as $M(t) = M_0\,e^{-t/\tau}$ in zero field.
+
+Equation~\eqref{eq:pm-neel} is an Arrhenius relation of the kind that governs electrical conduction in minerals (Section~\ref{sec:em-solidconduction}),
+and its exponential sensitivity is the key to paleomagnetism. Taking $\Delta N = 0.2$ and $M_s = 480$\,kA\,m$^{-1}$ at 20$^\circ$C gives $K_u\approx2.9\times10^4$\,J\,m$^{-3}$. A magnetite grain of equivalent spherical diameter 19\,nm then has $\tau\approx100$\,s, while one of 25\,nm has $\tau\approx4.5$\,Gyr (Figure~\ref{fig:pm-neel}a). A 30\% increase in diameter changes the relaxation time by some 15 orders of magnitude. It is this steepness that makes a sharp distinction between SP and stable SD grains.
+
+Temperature enters Eq.~\eqref{eq:pm-neel} twice: explicitly through $k_BT$, and implicitly because $M_s$ (and so $K_u$) falls toward zero at $T_C$. As a grain is heated, $\tau$ decreases dramatically. The \emph{blocking temperature} $T_b$ is the temperature at which $\tau$ equals the time of observation. Above $T_b$ the grain is effectively superparamagnetic and its magnetization follows the ambient field; below $T_b$ its magnetization is frozen in. Blocking temperature is analogous to, but distinct from, the Curie temperature: $T_C$ is a property of a mineral, marking the loss of magnetic order, whereas $T_b\le T_C$ is a property of a grain, depending on its size, shape, composition, and the timescale considered. A natural rock contains a distribution of grains and hence a \emph{spectrum} of blocking temperatures.
+
+\paragraph{Time--temperature equivalence.} Because blocking depends on time, a grain that unblocks in 30 minutes at 300$^\circ$C in the laboratory will unblock at a lower temperature if held for millions of years. Setting $\tau=t$ in Eq.~\eqref{eq:pm-neel} with $K_u\propto M_s^2$ gives the condition for two time--temperature pairs to unblock the same grains \cite{Pullaiah1975},
+\begin{equation}
+\frac{T_1\ln(t_1/\tau_0)}{M_s^2(T_1)} = \frac{T_2\ln(t_2/\tau_0)}{M_s^2(T_2)} .
+\label{eq:pm-pullaiah}
+\end{equation}
+Figure~\ref{fig:pm-neel}b shows the resulting blocking curves. Grains that unblock at 300$^\circ$C in a 30-minute laboratory step are reset by roughly 10\,Myr at about 155$^\circ$C; grains with a laboratory blocking temperature of 500$^\circ$C are reset by 10\,Myr at about 430$^\circ$C. Burial to modest temperatures for geological periods can therefore remagnetize a substantial fraction of a rock's grains, creating a \emph{thermoviscous} overprint without ever approaching the Curie temperature. Conversely, a primary magnetization that survives in grains with high laboratory blocking temperatures places an upper bound on the peak temperature a rock has experienced---a paleothermometer that connects directly to the thermal histories of Chapter~\ref{ch:geothermics2}.
+These predictions hold for SD magnetite; MD grains and chemically altered rocks do not follow Eq.~\eqref{eq:pm-pullaiah} closely.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{magnetics/figures/pm_neel.pdf}
+\caption{(a) N\'eel relaxation time of elongate single-domain magnetite at 20$^\circ$C as a function of grain size for three shape anisotropies (Eq.~\ref{eq:pm-neel}). Dotted lines mark laboratory (100\,s) and geological (4.5\,Gyr) timescales. (b) Time--temperature blocking curves (Eq.~\ref{eq:pm-pullaiah}); each curve joins conditions that unblock the same population of grains, labeled by their 30-minute laboratory blocking temperature in $^\circ$C.}
+\label{fig:pm-neel}
+\end{figure}
+
+% ----------------------------------------------------------------------
+\section{Natural remanent magnetization}
+\label{sec:pm-nrm}
+
+The natural remanent magnetization of a rock is the vector sum of all remanences it has acquired,
+\begin{equation}
+\mathbf{M}_{\text{NRM}} = \mathbf{M}_{\text{primary}} + \sum_j \mathbf{M}_{\text{secondary},j},
+\end{equation}
+where the primary component was acquired when the rock formed and secondary components were acquired later. Most of paleomagnetic practice consists of identifying these components and deciding which, if any, is primary. The principal mechanisms of acquisition are summarized in Table~\ref{tab:pm-remanence}.
+
+\begin{table}[htbp]
+\centering
+\caption{Types of remanent magnetization.}
+\label{tab:pm-remanence}
+\small
+\begin{tabular}{p{3.6cm}p{5.2cm}p{4.6cm}}
+\toprule
+Type & Acquisition & Typical occurrence \\
+\midrule
+Thermoremanent (TRM)          & cooling through the blocking-temperature spectrum in a field & igneous rocks, baked contacts, high-grade metamorphic rocks \\
+Detrital, post-depositional (DRM, pDRM) & alignment of magnetized grains during or after deposition & marine and lake sediments \\
+Chemical (CRM)                & growth of magnetic grains through a blocking volume, or alteration & red beds, diagenesis, hydrothermal alteration \\
+Viscous (VRM)                 & gradual thermally activated relaxation toward the ambient field & most rocks; overprint parallel to the recent field \\
+Thermoviscous (TVRM)          & viscous acquisition at elevated temperature & buried or reheated rocks \\
+Isothermal (IRM)              & brief exposure to a strong field at constant temperature & lightning strikes; laboratory \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Thermoremanent magnetization}
+As a rock cools, each grain's magnetization is frozen in when it passes through its blocking temperature, not its Curie temperature. For SD grains, N\'eel theory predicts that the fraction of moments frozen parallel to the field is set by the ratio of magnetic to thermal energy at the moment of blocking,
+\begin{equation}
+M_{\text{TRM}} \propto \tanh\!\left(\frac{v\,M_s(T_b)\,B}{k_BT_b}\right).
+\label{eq:pm-trm}
+\end{equation}
+For a 25\,nm magnetite grain blocking near 550$^\circ$C in a 50\,$\mu$T field, the argument is less than 0.01. TRM is therefore very nearly proportional to the strength of the field in which it was acquired. This linearity is the basis of \emph{paleointensity} determination (Section~\ref{sec:pm-paleointensity}). TRM in SD grains is very stable, which is why lava flows and dikes are favored paleomagnetic targets.
+
+\subsection{Detrital and post-depositional remanence}
+Magnetized grains settling through water rotate toward the ambient field. Alignment is imperfect, and in many sediments the remanence is set after deposition, while grains can still rotate within water-filled pores (post-depositional remanence). Compaction then tends to rotate elongate grains toward the bedding plane, reducing inclination. An empirical relation between observed ($I_o$) and field ($I_f$) inclinations is \cite{King1955}
+\begin{equation}
+\tan I_o = f\,\tan I_f ,
+\label{eq:pm-shallowing}
+\end{equation}
+with flattening factors $f$ commonly 0.4--0.7. Inclination shallowing biases paleolatitudes from sediments toward the equator (Section~\ref{sec:pm-plate-limitations}).
+
+\subsection{Chemical remanent magnetization}
+When magnetic grains grow, by precipitation or by alteration of other minerals, they pass through the SP--SD transition as their volume increases. Each grain acquires remanence at the moment it grows through its blocking volume, at whatever temperature the rock is at. CRM records the field at the time of growth, which may postdate the rock by millions of years. Hematite in red beds, magnetite produced by serpentinization (Section~\ref{sec:mag-susceptibility}),
+and authigenic sulfides are common carriers. CRM is difficult to distinguish from primary remanence by demagnetization alone, which makes it a major source of misinterpreted results.
+
+\subsection{Viscous remanent magnetization}
+Grains with relaxation times comparable to the time since formation continually re-equilibrate with the ambient field. Because the grains have a broad distribution of relaxation times, VRM grows approximately logarithmically,
+\begin{equation}
+M_{\text{VRM}}(t) \approx S\,\log_{10}(t/t_0),
+\label{eq:pm-vrm}
+\end{equation}
+where $S$ is the viscosity coefficient. Most rocks carry a VRM aligned with the field of the last several hundred thousand years, which, since the last reversal was about 0.78\,Ma, is the present normal-polarity field. VRM is usually carried by the lowest-stability grains and is removed early in demagnetization. At elevated temperatures the same process produces thermoviscous remanence (Eq.~\ref{eq:pm-pullaiah}).
+
+\subsection{Isothermal and laboratory remanences}
+An IRM is acquired quickly at constant temperature by exposure to a strong field. In nature this occurs mainly through lightning, which produces large, erratic magnetizations near strike points and is a common cause of scattered directions in exposed outcrops. In the laboratory, IRM and anhysteretic remanence (ARM; acquired in a decaying alternating field with a small steady bias field) are used to characterize magnetic mineralogy and grain size.
+
+\subsection{Implications for magnetic interpretation}
+Remanent magnetization can significantly affect magnetic anomalies when its magnitude is comparable to or larger than induced magnetization, that is, when the K\"onigsberger ratio $Q\gtrsim1$ (Section~\ref{sec:mag-induced-remanent}).
+In such cases:
 \begin{itemize}
-\item Spinner magnetometers
-\item SQUID magnetometers
+  \item anomaly shapes may be non-intuitive,
+  \item anomaly peaks may be displaced from the source,
+  \item reduction-to-the-pole assumptions may fail (Section~\ref{sec:mag-rtp}).
 \end{itemize}
+Measuring the NRM of oriented samples provides the magnetization vector needed to model such anomalies correctly, and the same measurements are the raw material of paleomagnetism.
+
+% ----------------------------------------------------------------------
+\section{Measurement techniques}
+\label{sec:pm-measure}
+
+\subsection{Field sampling}
+Paleomagnetic sampling is hierarchical. Several individually oriented \emph{samples}---usually cores 2.5\,cm in diameter drilled with a portable drill, or oriented hand samples---are collected from each \emph{site}, a unit expected to record a single instant of the field, such as one lava flow or one sedimentary horizon. Multiple sites spanning enough time to average secular variation (Section~\ref{sec:pm-psv}) are combined into a study or \emph{locality} mean. Orientation is measured with a magnetic compass and, where the rock is strongly magnetic, a sun compass. The attitude of bedding or of any structure that may have been tilted is recorded so that directions can be restored to paleohorizontal.
+
+\subsection{Laboratory measurements}
+The remanence of a sample is measured as a three-component vector. Spinner magnetometers rotate the sample within a fluxgate or coil sensor; cryogenic (SQUID) magnetometers measure the flux through superconducting pick-up coils and can resolve magnetizations as weak as $10^{-6}$\,A\,m$^{-1}$ in a standard sample, making weakly magnetized sediments and limestones accessible. Measurements are made inside magnetically shielded rooms to prevent the laboratory field from adding remanence. Magnetic susceptibility, its anisotropy (AMS, a sensitive indicator of fabric), and hysteresis properties are measured routinely alongside the remanence.
 
 \subsection{Demagnetization}
-Used to isolate primary remanence:
+\label{sec:pm-demag}
+
+Components of the NRM carried by grains of different stability can be separated by removing the magnetization step by step, from least to most stable, and measuring what remains after each step.
+\begin{description}
+  \item[Thermal demagnetization] heats the sample to successively higher temperatures and cools it in zero field. Grains with $T_b$ below each step are randomized. Thermal demagnetization exploits the blocking-temperature spectrum directly and works for all remanence carriers, but heating can alter minerals; susceptibility is monitored after each step to detect alteration.
+  \item[Alternating-field (AF) demagnetization] exposes the sample to an alternating field whose amplitude decays smoothly to zero. Grains with coercivities below the peak field are left with moments randomly split between the two easy-axis orientations. AF demagnetization is fast and non-destructive, but is ineffective for high-coercivity minerals such as hematite and goethite.
+\end{description}
+If two components have overlapping stability spectra, neither method separates them cleanly, and the demagnetization path is curved rather than linear.
+
+\subsection{Directional analysis}
+\label{sec:pm-directional}
+
+\paragraph{Vector representation.} A direction ($D$, $I$) with intensity $M$ is converted to Cartesian components in a north--east--down frame by
+\begin{equation}
+x_N = M\cos I\cos D,\qquad x_E = M\cos I\sin D,\qquad x_D = M\sin I,
+\label{eq:pm-dir2cart}
+\end{equation}
+and back by $D = \operatorname{atan2}(x_E,x_N)$ and $I = \arcsin(x_D/M)$. Averaging, rotating, and fitting are all performed on vectors, never on $D$ and $I$ separately: the arithmetic mean of declinations of 350$^\circ$ and 10$^\circ$ is not 180$^\circ$.
+
+\paragraph{Orthogonal vector plots.} Demagnetization data are displayed on an orthogonal vector (Zijderveld) plot \cite{Zijderveld1967}, which shows the endpoint of the remaining magnetization vector after each step projected onto the horizontal plane and onto a vertical plane (Figure~\ref{fig:pm-demag}a). Removing a single component moves the endpoint along a straight line; a change in slope marks the point at which one component is exhausted and another begins to be removed. A final component that decays linearly toward the origin is called the \emph{characteristic remanent magnetization} (ChRM).
+
+\paragraph{Principal component analysis.} The direction of a linear segment is estimated by principal component analysis \cite{Kirschvink1980}. For demagnetization steps $\mathbf{x}_i$ with mean $\bar{\mathbf{x}}$, form the orientation tensor
+\begin{equation}
+\mathbf{T} = \sum_i(\mathbf{x}_i-\bar{\mathbf{x}})(\mathbf{x}_i-\bar{\mathbf{x}})^{\mathsf{T}},
+\end{equation}
+with eigenvalues $\lambda_1\ge\lambda_2\ge\lambda_3$. The eigenvector associated with $\lambda_1$ is the best-fit line, and its scatter is quantified by the maximum angular deviation,
+\begin{equation}
+\text{MAD} = \arctan\sqrt{\frac{\lambda_2+\lambda_3}{\lambda_1}} .
+\end{equation}
+MAD values below about 5--10$^\circ$ usually indicate a well-defined component.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{magnetics/figures/pm_demag.pdf}
+\caption{(a) Orthogonal vector plot of a synthetic thermal demagnetization. The sample carries a reversed primary TRM (unblocking 400--580$^\circ$C) and a present-field viscous overprint (unblocking 20--300$^\circ$C) for a southern-hemisphere site. Solid symbols: horizontal projection; open symbols: vertical projection; numbers are temperatures in $^\circ$C. PCA on the 350--580$^\circ$C steps recovers the primary direction ($D=190^\circ$, $I=55^\circ$ imposed). (b) Equal-area projection of 12 site directions drawn from a Fisher distribution ($\kappa=30$); open symbols are upper-hemisphere (negative inclination) directions. The square and red circle are the Fisher mean and its $\alpha_{95}$.}
+\label{fig:pm-demag}
+\end{figure}
+
+\paragraph{Fisher statistics.} Directions are unit vectors, and their scatter is described by a distribution on the sphere rather than by a normal distribution. The standard model is the Fisher distribution \cite{Fisher1953}, in which the probability density per unit solid angle of a direction at angle $\theta$ from the true mean is
+\begin{equation}
+f(\theta) = \frac{\kappa}{4\pi\sinh\kappa}\,e^{\kappa\cos\theta},
+\label{eq:pm-fisher}
+\end{equation}
+the spherical analog of a two-dimensional Gaussian. The precision parameter $\kappa$ is zero for uniformly scattered directions and large for tightly clustered ones. Given $N$ unit vectors $\hat{\mathbf{x}}_i$, the best estimate of the mean direction is the direction of their vector sum, whose length is the resultant $R$:
+\begin{equation}
+\mathbf{R} = \sum_{i=1}^N\hat{\mathbf{x}}_i,\qquad R = |\mathbf{R}|,\qquad N-R\ge 0 .
+\end{equation}
+The precision is estimated as
+\begin{equation}
+k = \frac{N-1}{N-R},
+\end{equation}
+and the semi-angle of the cone within which the true mean lies with probability $1-p$ is
+\begin{equation}
+\alpha_{1-p} = \arccos\left\{1-\frac{N-R}{R}\left[\left(\frac{1}{p}\right)^{1/(N-1)}-1\right]\right\}
+\;\approx\; \frac{140^\circ}{\sqrt{kN}}\quad(p=0.05).
+\label{eq:pm-alpha95}
+\end{equation}
+The approximation shows the familiar $1/\sqrt{N}$ improvement with sample size. The angular standard deviation of individual directions about the mean is approximately $\theta_{63}\approx81^\circ/\sqrt{k}$. A site mean with $\alpha_{95}\lesssim10^\circ$ and $k\gtrsim50$ is typical of a well-behaved lava flow.
+
+\paragraph{Field tests.} Demagnetization shows that a component is \emph{stable}; it does not show that it is \emph{old}. Field tests constrain the age of a component relative to geological events:
 \begin{itemize}
-\item Thermal demagnetization
-\item Alternating field (AF) demagnetization
+  \item \textbf{Fold test.} If directions from the two limbs of a fold cluster better after restoring the beds to horizontal, the magnetization predates folding.
+  \item \textbf{Conglomerate test.} If magnetizations of clasts eroded from a unit are randomly oriented, the unit has not been remagnetized since the conglomerate was deposited.
+  \item \textbf{Baked contact test.} If host rock baked by an intrusion carries the intrusion's direction, while unbaked rock farther away carries a different one, the intrusion's magnetization is primary.
+  \item \textbf{Reversal test.} If normal and reversed directions are antipodal within uncertainty, overprints have been removed and secular variation adequately averaged.
 \end{itemize}
 
-\subsection{Directional Analysis}
-Zijderveld diagrams and Fisher statistics are used to estimate mean directions and uncertainties.
+% ----------------------------------------------------------------------
+\section{Geomagnetic field behavior}
+\label{sec:pm-field}
 
-\section{Geomagnetic Field behavior}
+\subsection{The present-day core field}
+\label{sec:pm-corefield}
 
-\subsection{Geocentric Axial Dipole}
-
-The time-averaged geomagnetic field approximates a geocentric axial dipole:
+The main field measured at Earth's surface, whose reduction was described in Section~\ref{sec:mag-igrf-main},
+is described by a spherical harmonic expansion of a scalar potential. Outside the core, and ignoring the comparatively weak crustal and external fields, $\mathbf{B} = -\nabla V$ with
 \begin{equation}
-\tan I = 2 \tan \lambda
+V(r,\theta,\phi) = a\sum_{n=1}^{N}\left(\frac{a}{r}\right)^{n+1}\sum_{m=0}^{n}\left(g_n^m\cos m\phi + h_n^m\sin m\phi\right)P_n^m(\cos\theta),
+\label{eq:pm-gauss}
 \end{equation}
+where $a = 6371.2$\,km is the reference radius, $\theta$ and $\phi$ are colatitude and longitude, $P_n^m$ are Schmidt semi-normalized associated Legendre functions, and the Gauss coefficients $g_n^m$ and $h_n^m$ (in nT) are estimated from observatory and satellite data. The International Geomagnetic Reference Field (IGRF) is the internationally agreed set of these coefficients, issued every five years to degree $N=13$, together with predicted rates of change \cite{IGRF14}. Each term $(a/r)^{n+1}$ is the upward-continuation factor of Chapter~\ref{ch:magnetics}
+written in spherical geometry: higher degrees (shorter wavelengths) decay faster away from their sources.
 
-where $\lambda$ is paleolatitude.
+The $n=1$ terms are the dipole. The dipole field strength at the equator and the dipole moment are
+\begin{equation}
+B_0 = \sqrt{(g_1^0)^2+(g_1^1)^2+(h_1^1)^2},\qquad m = \frac{4\pi a^3}{\mu_0}B_0,
+\end{equation}
+and the dipole axis is tilted from the rotation axis by $\arccos\left(|g_1^0|/B_0\right)$. For IGRF-14 at 2025.0, $m = 7.69\times10^{22}$\,A\,m$^2$ and the tilt is 9.2$^\circ$. The axial term $g_1^0$ is negative, which is the formal statement that the present field has normal polarity: the dipole moment points toward the geographic south pole.
 
-\subsection{Paleosecular Variation}
-Short-term variations in field direction and intensity occur on $10^3$--$10^4$ year timescales.
+\paragraph{Separating the core and crustal fields.} How much of the surface field comes from each degree is measured by the Lowes--Mauersberger spectrum \cite{Lowes1974},
+\begin{equation}
+R_n(r) = (n+1)\left(\frac{a}{r}\right)^{2n+4}\sum_{m=0}^{n}\left[(g_n^m)^2+(h_n^m)^2\right],
+\label{eq:pm-lowes}
+\end{equation}
+which is the mean-square field over a sphere of radius $r$ contributed by degree $n$. At the surface, $R_n$ falls by about eight orders of magnitude between $n=1$ and $n=13$ (Figure~\ref{fig:pm-spectrum}a). Beyond $n\approx14$ the spectrum flattens abruptly: short wavelengths are dominated by magnetized crust rather than by the core. This is why the IGRF is truncated at degree 13, and why the crustal anomalies of Chapter~\ref{ch:magnetics}
+can be isolated by removing the IGRF.
 
-\section{Geomagnetic Reversals}
+Evaluating Eq.~\eqref{eq:pm-lowes} at the core--mantle boundary (CMB, $r = 3485$\,km) is a downward continuation through the insulating mantle. The steep surface spectrum becomes nearly flat (``white'') at the CMB, which is what we expect of sources located at, or just below, that radius. The argument is identical to the spectral estimates of source depth used for Curie-depth analysis in Section~\ref{sec:mag-curie-depth}:
+the depth at which the spectrum whitens estimates the depth of the sources. It also shows why the core field cannot be resolved at degrees above about 13. Downward continuation amplifies degree $n$ by $(a/r)^{n+2}$ in field, so any crustal signal or noise at high degree overwhelms the core contribution (Section~\ref{sec:ft-noise}).
 
-Geomagnetic reversals involve switching of magnetic polarity.
+\paragraph{The field at the core--mantle boundary.} Figure~\ref{fig:pm-cmb} compares the radial field at the surface and at the CMB. At the surface the field is dominated by the dipole. At the CMB it is concentrated into intense high-latitude flux lobes in each hemisphere, beneath North America, Siberia, and their southern counterparts, together with patches of \emph{reversed} flux beneath the South Atlantic and southern Africa. Those reversed patches weaken the surface field over the South Atlantic, producing the South Atlantic Anomaly, where the total intensity is little more than 20\,$\mu$T (Figure~\ref{fig:mag-igrf}).
+The pattern changes on decadal timescales: many features drift westward at about 0.2$^\circ$\,yr$^{-1}$, and the dipole moment has decreased by about 8\% since 1900 while its tilt has decreased from 11$^\circ$ to 9$^\circ$ (Figure~\ref{fig:pm-spectrum}b). Changes on these timescales are too fast for the mantle, which is a poor conductor, and must originate in the core.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{magnetics/figures/pm_cmb_field.pdf}
+\caption{Radial component of the IGRF-14 field at 2025.0 (degrees 1--13) (a) at Earth's surface and (b) downward-continued to the core--mantle boundary. Negative (blue) is into the Earth. Note the different color scales: the surface field is nearly dipolar, whereas the CMB field shows high-latitude flux lobes and reversed-flux patches beneath the South Atlantic.}
+\label{fig:pm-cmb}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{magnetics/figures/pm_spectrum_dipole.pdf}
+\caption{(a) Lowes--Mauersberger spectrum (Eq.~\ref{eq:pm-lowes}) of IGRF-14 at 2025.0 at Earth's surface and at the core--mantle boundary. (b) Dipole moment (solid) and dipole tilt (dashed) from IGRF-14, 1900--2025.}
+\label{fig:pm-spectrum}
+\end{figure}
+
+\subsection{The geodynamo}
+\label{sec:pm-dynamo}
+
+The source of the main field is electric current flowing in the liquid iron outer core. Why that current does not simply decay, and how it is maintained, follows from the electromagnetic theory of Chapters~\ref{ch:electrostatics} and~\ref{ch:EMmethods}.
+In a conductor moving with velocity $\mathbf{u}$, Ohm's law becomes $\mathbf{J} = \sigma(\mathbf{E}+\mathbf{u}\times\mathbf{B})$. Combining this with Faraday's law and Amp\`ere's law without displacement current ($\nabla\times\mathbf{B} = \mu_0\mathbf{J}$) gives the induction equation,
+\begin{equation}
+\frac{\partial\mathbf{B}}{\partial t} = \nabla\times(\mathbf{u}\times\mathbf{B}) + \eta\nabla^2\mathbf{B},
+\qquad
+\eta = \frac{1}{\mu_0\sigma},
+\label{eq:pm-induction}
+\end{equation}
+where $\eta$ is the magnetic diffusivity. The equation contains two competing processes.
+
+\paragraph{Diffusion.} If the fluid were stationary, Eq.~\eqref{eq:pm-induction} would reduce to $\partial\mathbf{B}/\partial t = \eta\nabla^2\mathbf{B}$, the diffusion equation of Chapter~\ref{ch:diffusion},
+and the field would decay. The slowest-decaying mode of a conducting sphere of radius $R_c$ decays with time constant $\tau_d\approx R_c^2/(\pi^2\eta)$. With $\sigma\approx10^6$\,S\,m$^{-1}$ for liquid iron at core conditions, $\eta\approx0.8$\,m$^2$\,s$^{-1}$, and with $R_c = 3485$\,km, $\tau_d\approx 5\times10^4$\,yr. Paleomagnetic records show that Earth has had a magnetic field for at least 3.5\,Gyr, some $10^5$ decay times. The field must therefore be continuously regenerated.
+
+\paragraph{Advection and the magnetic Reynolds number.} The first term on the right of Eq.~\eqref{eq:pm-induction} describes how fluid motion stretches, twists, and transports field lines. The ratio of advection to diffusion is the magnetic Reynolds number,
+\begin{equation}
+R_m = \frac{UL}{\eta}.
+\end{equation}
+Westward drift of 0.2$^\circ$\,yr$^{-1}$ at the CMB corresponds to $U\approx12$\,km\,yr$^{-1}\approx0.4$\,mm\,s$^{-1}$. With $L\approx2260$\,km, the thickness of the outer core, $R_m\approx10^3$. Advection dominates, so over decades field lines are carried with the fluid almost as if frozen into it; this ``frozen-flux'' approximation is used to infer core flow from secular variation. A self-sustaining dynamo requires $R_m$ well above some critical value, typically of order 10--100 in numerical models, and Earth's core comfortably exceeds it.
+
+\paragraph{What drives the flow.} Convection in the outer core is powered by secular cooling of the core and by growth of the solid inner core, which releases latent heat and expels light elements (such as O, S, and Si) into the liquid above, driving compositional convection. The heat flow across the CMB, controlled by the overlying mantle, is therefore a boundary condition on the dynamo. Rapid rotation organizes convection into columns aligned with the rotation axis, which is the physical reason the dipole tends to align with the spin axis, as assumed by the GAD hypothesis. Numerical dynamo models that solve Eq.~\eqref{eq:pm-induction} coupled to the equations of rotating convection reproduce a dominantly axial dipole, secular variation, excursions, and spontaneous reversals.
+
+\subsection{Geocentric axial dipole}
+\label{sec:pm-gad}
+
+Over timescales of $10^4$--$10^5$ years, the geomagnetic field averages to that of a dipole at Earth's center aligned with the rotation axis: the \emph{geocentric axial dipole} (GAD). The present dipole is tilted about 9$^\circ$ from the rotation axis and the non-dipole field is substantial (Section~\ref{sec:pm-corefield}), but because the dynamo is organized by rotation (Section~\ref{sec:pm-dynamo}), the non-axial and non-dipole parts average toward zero over time.
+
+The consequences of the GAD hypothesis follow directly from the dipole potential of Section~\ref{sec:mag-dipolar-field}.
+For a dipole of moment $\mathbf{m}$ at the origin, Eq.~\eqref{eq:mag-dipole-potential} gives
+$V = -(\mu_0/4\pi)\,\mathbf{m}\cdot\nabla(1/r)$. For the present polarity, $\mathbf{m}$ points toward the geographic south pole, $\mathbf{m} = -m\hat{\mathbf{z}}$, and with colatitude $\theta$,
+\begin{equation}
+V(r,\theta) = -\frac{\mu_0 m}{4\pi}\,\frac{\cos\theta}{r^2}.
+\end{equation}
+Taking $\mathbf{B} = -\nabla V$, the radial and colatitudinal components are
+\begin{equation}
+B_r = -\frac{\partial V}{\partial r} = -\frac{\mu_0 m}{4\pi}\frac{2\cos\theta}{r^3},
+\qquad
+B_\theta = -\frac{1}{r}\frac{\partial V}{\partial\theta} = -\frac{\mu_0 m}{4\pi}\frac{\sin\theta}{r^3}.
+\end{equation}
+At Earth's surface ($r=R_E$), define $B_0 = \mu_0 m/(4\pi R_E^3)$ and use latitude $\lambda = 90^\circ-\theta$. The northward horizontal component is $H = -B_\theta = B_0\cos\lambda$ and the downward vertical component is $Z = -B_r = 2B_0\sin\lambda$. Hence
+\begin{equation}
+\boxed{\;\tan I = \frac{Z}{H} = 2\tan\lambda\;}
+\qquad\text{and}\qquad
+F = \sqrt{H^2+Z^2} = B_0\sqrt{1+3\sin^2\lambda}.
+\label{eq:pm-gad}
+\end{equation}
+The inclination is zero at the equator and $\pm90^\circ$ at the poles, positive in the northern hemisphere for normal polarity. The intensity doubles from equator to pole (Figure~\ref{fig:pm-gad}). For the present dipole moment, $m\approx8\times10^{22}$\,A\,m$^2$, $B_0\approx31\,\mu$T. The declination of a GAD field is zero everywhere: the field points to geographic north.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{magnetics/figures/pm_gad.pdf}
+\caption{Inclination (solid) and normalized intensity (dashed) of a geocentric axial dipole field as a function of latitude (Eq.~\ref{eq:pm-gad}).}
+\label{fig:pm-gad}
+\end{figure}
+
+\subsection{Paleosecular variation}
+\label{sec:pm-psv}
+
+The field at any instant departs from a GAD by tens of degrees in direction and by tens of percent in intensity. These departures change on timescales of $10^2$--$10^4$ years, a phenomenon called secular variation when observed historically and paleosecular variation (PSV) in the rock record. A lava flow records a spot reading of the field over the few years it takes to cool, so a single flow cannot be expected to give a GAD direction. Averaging a sufficient number of independent spot readings---commonly quoted as ten or more sites spanning at least $10^4$--$10^5$ years---is required before a mean can be interpreted as a GAD direction. PSV is typically characterized by the angular dispersion of VGPs (Section~\ref{sec:pm-vgp}), which is about 12$^\circ$--15$^\circ$ at the equator and increases toward the poles. Too little dispersion in a data set suggests insufficient time averaging; sediments, by contrast, may average PSV within each sample.
+
+\subsection{Paleointensity}
+\label{sec:pm-paleointensity}
+
+Because TRM is proportional to the field in which it was acquired (Eq.~\ref{eq:pm-trm}), the ancient field strength can be recovered by comparing the NRM with a TRM given in the laboratory in a known field $B_{\text{lab}}$:
+\begin{equation}
+B_{\text{anc}} = \frac{M_{\text{NRM}}}{M_{\text{TRM,lab}}}\,B_{\text{lab}} .
+\end{equation}
+In the Thellier method \cite{Thellier1959} this comparison is made step by step through the blocking-temperature spectrum. The NRM lost at each step is plotted against the partial TRM gained (an Arai plot). A straight line indicates that the NRM is a single TRM and that the sample did not alter during heating; its slope gives $B_{\text{anc}}/B_{\text{lab}}$. Paleointensity experiments fail far more often than directional ones, because heating commonly alters minerals and because MD grains violate the assumptions. Results are commonly reported as a virtual axial dipole moment (VADM), the moment of a GAD that would produce the observed intensity at the site's paleolatitude, obtained by inverting Eq.~\eqref{eq:pm-gad}.
+
+% ----------------------------------------------------------------------
+\section{Geomagnetic reversals}
+\label{sec:pm-reversals}
 
 \subsection{Characteristics}
+The geomagnetic field has repeatedly reversed polarity, so that the north-seeking end of a compass would have pointed south. The present polarity, established about 0.78\,Ma at the Brunhes--Matuyama boundary, is termed \emph{normal}. Reversals have several robust characteristics:
 \begin{itemize}
-\item Irregular frequency (typically $10^5$--$10^6$ years)
-\item Transition durations of several thousand years
-\item Transitional fields often non-dipolar
+  \item \textbf{Irregular timing.} Polarity intervals range from tens of thousands to tens of millions of years. Over the last few million years the average rate is about four reversals per Myr, but the sequence is close to random in time.
+  \item \textbf{Superchrons.} Intervals of 10$^7$ years or more without reversal occur, notably the Cretaceous Normal Superchron (about 121--84\,Ma) and the Permo-Carboniferous (Kiaman) Reversed Superchron.
+  \item \textbf{Rapid transitions.} A reversal takes of order $10^3$--$10^4$ years, short compared with polarity intervals, which makes reversal boundaries effectively instantaneous and globally synchronous markers.
+  \item \textbf{Weak, non-dipolar transitional fields.} During transitions the dipole intensity drops substantially, and transitional directions are complex and site dependent.
+  \item \textbf{Excursions.} Large, brief departures of direction that do not complete a reversal also occur, such as the Laschamp excursion at about 41\,ka.
 \end{itemize}
 
 \subsection{Origin}
-Reversals are linked to instabilities in the geodynamo within the outer core.
+The induction equation (Eq.~\ref{eq:pm-induction}) and the equations of core convection are unchanged if the sign of $\mathbf{B}$ is reversed, so the dynamo has no preferred polarity. Reversals result from instabilities in the flow, and numerical dynamo simulations reproduce spontaneous reversals with many observed characteristics. The rate of reversals appears to be modulated over tens of millions of years by conditions at the core--mantle boundary, notably the pattern of heat flow out of the core, which provides a link between reversal frequency and mantle convection.
 
-\section{Geomagnetic Polarity Timescale (GPTS)}
+% ----------------------------------------------------------------------
+\section{Geomagnetic polarity timescale (GPTS)}
+\label{sec:pm-gpts}
 
-The GPTS is a chronology of polarity reversals.
+The geomagnetic polarity timescale is the chronology of polarity intervals. Because reversals are recorded simultaneously worldwide in any rock that acquired a stable remanence, the reversal sequence acts as a global stratigraphic barcode: the pattern of interval lengths, rather than any single boundary, is what identifies a position in the sequence.
 
-\subsection{Construction}
-Based on:
-\begin{itemize}
-\item Radiometric dating
-\item Marine magnetic anomalies
-\end{itemize}
+\paragraph{Nomenclature.} Polarity intervals are called \emph{chrons}, shorter intervals within them \emph{subchrons}, and very short features, detected in marine anomaly profiles but not yet confirmed in rocks, \emph{cryptochrons}. The oldest part of the Cenozoic--Late Cretaceous sequence (the C-sequence) is named after the marine anomalies from which it was first identified. Anomalies were numbered outward from the ridge axis, 1 to 34, and each chron takes the number of its anomaly with a suffix: C5n is the normal-polarity chron that produces anomaly 5, and C5r is the reversed chron that follows (is older than) it. Anomalies recognized after the numbering was fixed received letters (C2A, C5AA, C5AB, \dots), and anomaly 14 was found to be spurious, so there is no chron C14. Chron C34n is the Cretaceous Normal Superchron. The older M-sequence (``Mesozoic''), numbered M0r upward in age, extends from the Early Cretaceous into the Jurassic. For the last few million years, the earlier names from dated lavas remain in common use: the Brunhes, Matuyama, Gauss, and Gilbert chrons, named after pioneers of geomagnetism, and subchrons named after the localities where they were first found (Figure~\ref{fig:pm-gpts-recent}). The full Cenozoic--Late Cretaceous sequence is shown in Figure~\ref{fig:pm-gpts}.
 
-Notable features include superchrons, such as the Cretaceous Normal Superchron.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{magnetics/figures/pm_gpts_recent.pdf}
+\caption{Polarity timescale for the last 6.1\,Myr (GTS2020 \cite{Ogg2020}). Black is normal polarity, white reversed. Chron names (italic) are those assigned from dated lava flows in the 1960s; subchrons are named after type localities.}
+\label{fig:pm-gpts-recent}
+\end{figure}
 
-\section{Oceanic Magnetic Anomalies}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{magnetics/figures/pm_gpts.pdf}
+\caption{The C-sequence of the geomagnetic polarity timescale, 0--83\,Ma (GTS2020 \cite{Ogg2020}). Black is normal, white reversed. Labels mark the normal part of each numbered chron (bold) and the lettered A-chrons; other lettered chrons are unlabeled. Note the absence of C14 and the lengthening of polarity intervals toward the Cretaceous Normal Superchron (C34n).}
+\label{fig:pm-gpts}
+\end{figure}
 
-\subsection{Magnetic Striping}
-Oceanic crust records alternating polarity as it forms at mid-ocean ridges.
+\subsection{Dated lava flows: the first timescale}
+The first timescales were built in the early 1960s by two groups working in parallel: McDougall and Tarling at the Australian National University \cite{McDougall1963} and Cox, Doell, and Dalrymple at the U.S. Geological Survey \cite{Cox1963}. Both combined polarity measurements on lava flows with K--Ar ages from the same flows. Plotting polarity against age showed that flows of the same age had the same polarity worldwide, which established that reversals are a property of the field rather than of the rocks, and located the major boundaries of the last few million years.
 
-\subsection{Vine--Matthews--Morley Hypothesis}
-Magnetic anomalies reflect geomagnetic reversals recorded during seafloor spreading.
+The method has a built-in limit. K--Ar ages carried analytical uncertainties of a few percent. For a relative uncertainty $\varepsilon$, the absolute uncertainty grows as $\sigma_t = \varepsilon t$. To assign a flow unambiguously to a polarity interval of length $\ell$, we need roughly $\sigma_t \lesssim \ell/2$, so
+\begin{equation}
+t \lesssim \frac{\ell}{2\varepsilon}.
+\end{equation}
+With $\varepsilon\approx0.025$ and a typical interval length $\ell\approx0.25$\,Myr (Section~\ref{sec:pm-reversal-stats}), the method fails beyond about 5\,Ma: older flows cannot be placed in the right interval, and the sequence cannot be reconstructed from isolated dated flows alone.
+
+The lava record also produced one of the decisive tests of seafloor spreading. In 1966, Doell and Dalrymple identified the short normal Jaramillo subchron \cite{Doell1966}. Within months, the Eltanin-19 profile across the Pacific--Antarctic Ridge \cite{Pitman1966} was found to contain a small, symmetric anomaly at exactly the position predicted by the revised lava timescale and a constant spreading rate. Vine \cite{Vine1966} showed that the full sequence of anomaly widths on several ridges matched the lava timescale, a match that the Vine--Matthews--Morley hypothesis predicted and no alternative explained.
+
+\subsection{Extending the record with marine anomalies}
+Once the anomaly sequence was accepted as a record of reversals, it could be used to extend the timescale far beyond the reach of dated lavas. Heirtzler and colleagues \cite{Heirtzler1968} chose a South Atlantic profile as a reference, assumed that spreading there had been constant, and calibrated distance to age with a single tie point: the Gauss--Gilbert boundary, then dated at 3.35\,Ma. If the tie point lies at distance $x_{\text{tie}}$ from the axis, the age of any anomaly at distance $x$ is
+\begin{equation}
+t(x) = t_{\text{tie}}\,\frac{x}{x_{\text{tie}}} .
+\label{eq:pm-heirtzler}
+\end{equation}
+Extrapolating a 3.35\,Myr calibration more than twentyfold, to anomaly 32 in the Late Cretaceous, was bold. An error $\delta t_{\text{tie}}$ in the tie point propagates proportionally, $\delta t = (t/t_{\text{tie}})\,\delta t_{\text{tie}}$, so a 0.1\,Myr error at 3.35\,Ma becomes about 2.5\,Myr at 80\,Ma. The larger error in practice came from the assumption of constant spreading. Even so, the 1968 ages were within roughly 10\% of modern values over much of the Cenozoic, a remarkable result for a single tie point.
+
+\subsection{Calibration with multiple tie points}
+Later timescales replaced the constant-rate assumption with several radiometric tie points and a smooth spreading history. Cande and Kent \cite{Cande1992, Cande1995} built a composite South Atlantic anomaly sequence, measuring the relative widths of short intervals on faster-spreading ridges in the Pacific and Indian Oceans where they are better resolved, and fitted a cubic spline $t(x)$ through nine radiometrically dated tie points $(x_k, t_k)$. The spline allows the spreading rate,
+\begin{equation}
+u(x) = \left(\frac{\mathrm{d}t}{\mathrm{d}x}\right)^{-1},
+\end{equation}
+to vary gradually between tie points while keeping it continuous. This is a regularized inverse problem of the kind discussed in Chapter~\ref{ch:inversion}:
+the data are the tie points, and the smoothness of the spline is the regularization that decides how the spreading history is interpolated between them.
+
+\subsection{Astronomical calibration}
+The next revision came from an unexpected direction. Shackleton and colleagues \cite{Shackleton1990} tuned oxygen-isotope records from deep-sea sediments to the calculated variations of Earth's orbit, which pace the growth and decay of ice sheets. Because the sediments also carried a magnetostratigraphy, the tuning assigned ages to the reversals. It placed the Brunhes--Matuyama boundary at about 0.78\,Ma rather than the accepted K--Ar age of 0.73\,Ma, implying that the K--Ar ages of young reversals were systematically 5--7\% too young. The prediction was confirmed shortly afterward by $^{40}$Ar/$^{39}$Ar dating of lavas that record the boundary \cite{Baksi1992}. Modern timescales are astronomically tuned through the Neogene and much of the Paleogene, anchored by U--Pb and $^{40}$Ar/$^{39}$Ar dates in older parts of the sequence \cite{Ogg2020}. The Brunhes--Matuyama boundary is now placed at 0.773\,Ma.
+
+\subsection{Magnetostratigraphy on land}
+The marine sequence was tested independently in continuous sedimentary sections on land. The classic example is the Scaglia Rossa pelagic limestone at Gubbio, Italy, where Lowrie, Alvarez, and colleagues \cite{Lowrie1977} measured a polarity sequence spanning the Late Cretaceous to the Paleocene. The sequence matched the anomaly pattern from C34n upward without any assumption about spreading rates, and, because the limestones also contain planktonic foraminifera, it tied the polarity chrons directly to the biostratigraphic timescale. The same section placed the Cretaceous--Paleogene boundary within chron C29r, and it was at Gubbio that the iridium anomaly at that boundary was discovered \cite{Alvarez1980}.
+
+Magnetostratigraphy is now a standard dating method for sedimentary and volcanic sequences. A measured polarity sequence is matched to the GPTS by its pattern of interval lengths. The match is not unique: sedimentation rates vary, and a section may have gaps. At least one independent age constraint, such as a biostratigraphic datum or a dated ash, is needed to anchor the correlation.
+
+\subsection{Reversal statistics}
+\label{sec:pm-reversal-stats}
+
+If reversals occurred independently at a constant average rate $r$, they would form a Poisson process, and the lengths $\ell$ of polarity intervals would follow an exponential distribution,
+\begin{equation}
+p(\ell) = \frac{1}{\mu}\,e^{-\ell/\mu},\qquad \mu = \frac{1}{r},
+\label{eq:pm-poisson}
+\end{equation}
+the same distribution as the waiting times between radioactive decays. For the last 30\,Myr, the 127 intervals of GTS2020 have a mean length $\mu\approx0.24$\,Myr, and their distribution is close to exponential (Figure~\ref{fig:pm-reversal-stats}b). There is a deficit of the very shortest intervals, which may reflect the difficulty of resolving short subchrons in the marine and sedimentary records.
+
+The rate, however, is not constant (Figure~\ref{fig:pm-reversal-stats}a). It was near zero during the Cretaceous Normal Superchron, increased irregularly through the Late Cretaceous and Cenozoic, and has averaged about four to five reversals per Myr over the last 20\,Myr. Reversals are better described as a Poisson process whose rate varies over $10^7$-year timescales. Those timescales are far too long for processes within the core itself and are comparable to the timescales of mantle convection, which is why changes in heat flow across the core--mantle boundary are the leading explanation for changes in reversal frequency.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{magnetics/figures/pm_reversal_stats.pdf}
+\caption{(a) Reversal rate in a sliding 5\,Myr window, 0--83\,Ma (GTS2020). (b) Distribution of polarity-interval lengths, 0--30\,Ma, compared with the exponential distribution expected for a Poisson process with the same mean (Eq.~\ref{eq:pm-poisson}).}
+\label{fig:pm-reversal-stats}
+\end{figure}
+
+% ----------------------------------------------------------------------
+\section{Oceanic magnetic anomalies}
+\label{sec:pm-marine}
+
+\subsection{Magnetic striping}
+Magnetic surveys of the ocean floor in the 1950s revealed long, linear anomalies of alternating sign, parallel to mid-ocean ridges, with amplitudes of hundreds of nanotesla. The anomaly pattern is symmetric about the ridge axis, and the same sequence of anomaly widths is found on ridges in different oceans, scaled by a constant factor.
+
+\subsection{Vine--Matthews--Morley hypothesis}
+Vine and Matthews \cite{Vine1963}, and independently Morley, proposed that the stripes record seafloor spreading combined with field reversals. Basalt erupted at the ridge axis acquires a TRM parallel to the prevailing field. As the plate spreads, this crust moves away from the axis and is replaced by new crust that records the field at its time of formation. The oceanic crust therefore behaves like a tape recorder moving at the spreading rate: the extrusive layer, with its high-$Q$, rapidly quenched titanomagnetite (Section~\ref{sec:mag-induced-remanent}),
+carries alternating blocks of normal and reversed magnetization whose widths are proportional to the durations of polarity intervals.
+
+\subsection{Forward modeling}
+The hypothesis can be tested quantitatively with a forward model of the kind developed in Chapter~\ref{ch:magnetics}.
+Distance from the axis maps to crustal age through the spreading half-rate $u$,
+\begin{equation}
+t = \frac{|x|}{u},
+\qquad
+\mathbf{M}(x) = M_0\,s\!\left(\frac{|x|}{u}\right)\hat{\mathbf{m}},
+\label{eq:pm-tape}
+\end{equation}
+where $s(t)=\pm1$ is the polarity function of the GPTS and $\hat{\mathbf{m}}$ is the direction of the field at the ridge. The anomaly is the field of a thin, two-dimensional magnetized layer with this magnetization, observed at the sea surface several kilometers above. Figure~\ref{fig:pm-marine} shows such a model for a ridge at high latitude, where both the field and the magnetization are vertical, for the last 5.2\,Myr of the reversal record.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{magnetics/figures/pm_marine.pdf}
+\caption{Synthetic sea-surface magnetic anomalies across a spreading ridge at high magnetic latitude for half-rates of 10 and 40\,mm\,yr$^{-1}$, for a 0.5\,km-thick layer magnetized at 5\,A\,m$^{-1}$ beneath 3\,km of water. The bar beneath each profile shows the imposed polarity (black normal, gray reversed) from the 0--5.2\,Ma GTS2020 polarity record \cite{Ogg2020}. Note the different horizontal scales.}
+\label{fig:pm-marine}
+\end{figure}
+
+Two features of Figure~\ref{fig:pm-marine} follow from the potential-field theory of Chapter~\ref{ch:magnetics} and deserve emphasis. First, observing at the sea surface is equivalent to upward-continuing the field from the source layer, which attenuates a wavenumber $k$ by $e^{-kh}$ (Section~\ref{sec:mag-continuation}).
+At a half-rate of 10\,mm\,yr$^{-1}$, the 80\,kyr Jaramillo subchron produces a block only 0.8\,km wide, far narrower than the 3\,km observation height, and it is essentially invisible; at 40\,mm\,yr$^{-1}$ the same subchron is a clear anomaly. Slow-spreading ridges therefore record a smoothed, incomplete version of the reversal sequence. Second, at lower magnetic latitudes, or for ridges that are not east--west, the magnetization is inclined and the anomalies become asymmetric or ``skewed,'' exactly as for inclined magnetization in the dike examples of Section~\ref{sec:mag-direction-effect}.
+Anomaly skewness can itself be inverted for the paleolatitude of the crust.
 
 \subsection{Applications}
 \begin{itemize}
-\item Determination of spreading rates
-\item Dating oceanic lithosphere
+  \item \textbf{Spreading rates.} Identifying anomalies of known age gives the half-rate directly, $u = \Delta x/\Delta t$. Present half-rates range from less than 10\,mm\,yr$^{-1}$ on ultraslow ridges to more than 70\,mm\,yr$^{-1}$ on the fastest parts of the East Pacific Rise.
+  \item \textbf{Seafloor age.} Anomaly identifications provide the age of most of the ocean floor. These ages are the independent variable in the heat-flow and bathymetry versus age relations of Chapter~\ref{ch:geothermics2},
+  so the success of the half-space cooling model rests in part on paleomagnetism.
+  \item \textbf{Plate kinematics.} Matching anomalies of the same age on either side of a ridge defines the finite rotations used in plate reconstructions (Section~\ref{sec:pm-reconstructions}).
 \end{itemize}
 
-\section{Plate Motions}
+% ----------------------------------------------------------------------
+\section{Plate motions}
+\label{sec:pm-plates}
 
 \subsection{Paleolatitude}
-Paleolatitude is determined from inclination:
+If the time-averaged field is a GAD, the inclination of a primary magnetization gives the latitude at which the rock formed by inverting Eq.~\eqref{eq:pm-gad}:
 \begin{equation}
-\lambda = \arctan\left(\frac{1}{2}\tan I\right)
+\lambda = \arctan\!\left(\tfrac{1}{2}\tan I\right).
+\label{eq:pm-paleolat}
 \end{equation}
+The sign of the inclination distinguishes northern from southern hemisphere only if the polarity is known; for older rocks where it is not, hemisphere is ambiguous. Uncertainty in inclination propagates to paleolatitude as
+\begin{equation}
+\delta\lambda = \frac{2}{1+3\cos^2 I}\,\delta I ,
+\end{equation}
+which is $\delta I/2$ at the equator and $2\,\delta I$ at the poles. Paleolatitudes are therefore least precise at high latitudes, where inclination changes slowly with latitude.
 
-\subsection{Apparent Polar Wander}
-Changes in paleomagnetic poles through time reflect plate motion.
+\subsection{Virtual geomagnetic poles and paleopoles}
+\label{sec:pm-vgp}
+
+A direction measured at a site of latitude $\lambda_s$ and longitude $\phi_s$ can be converted to the position of the pole of the dipole that would produce it, the \emph{virtual geomagnetic pole} (VGP). The angular distance from site to pole is the magnetic colatitude $p = 90^\circ-\lambda$, with $\cot p = \tfrac{1}{2}\tan I$. Using spherical trigonometry, the pole lies at
+\begin{equation}
+\lambda_p = \arcsin\left(\sin\lambda_s\cos p + \cos\lambda_s\sin p\cos D\right),
+\end{equation}
+\begin{equation}
+\phi_p =
+\begin{cases}
+\phi_s + \beta, & \cos p \ge \sin\lambda_s\sin\lambda_p,\\
+\phi_s + 180^\circ - \beta, & \cos p < \sin\lambda_s\sin\lambda_p,
+\end{cases}
+\qquad
+\beta = \arcsin\!\left(\frac{\sin p\sin D}{\cos\lambda_p}\right).
+\end{equation}
+A single VGP records the field at one instant. The Fisher mean of VGPs from enough sites to average PSV is a \emph{paleomagnetic pole}, which under the GAD hypothesis records the position of the rotation axis relative to the plate at that time, with uncertainty $A_{95}$ computed as in Eq.~\eqref{eq:pm-alpha95}. Poles have the practical advantage over directions that they can be compared between sites at different locations on the same plate.
+
+\subsection{Apparent polar wander}
+Paleomagnetic poles from progressively older rocks on a single plate do not coincide with the present geographic pole; they trace a path called the \emph{apparent polar wander path} (APWP). Since the GAD field is tied to the rotation axis, the wander is ``apparent'': it is the plate that has moved, not the pole. Two observations make this interpretation compelling. First, APWPs from different continents differ, and are brought into coincidence for a given time only by restoring the continents to their relative positions at that time. Second, the relative motions so inferred agree with those from ocean-floor anomalies. Segments of APWPs that follow small circles can be fitted with a rotation pole, linking APW directly to the Euler description of plate motion (Section~\ref{sec:pm-reconstructions}). Some of the APW of all plates together may reflect true polar wander, a rotation of the whole solid Earth relative to the spin axis.
 
 \subsection{Limitations}
+\label{sec:pm-plate-limitations}
 \begin{itemize}
-\item No direct longitude constraint
-\item Inclination shallowing in sediments
+  \item \textbf{No longitude constraint.} A GAD field is symmetric about the rotation axis, so a paleomagnetic direction constrains latitude and orientation (through declination) but not longitude. A plate can be anywhere along a line of paleolatitude.
+  \item \textbf{Polarity and hemisphere ambiguity.} For Precambrian rocks, a pole and its antipode are equally valid, so the hemisphere in which a continent lay may be uncertain.
+  \item \textbf{Inclination shallowing.} Sedimentary remanence underestimates inclination (Eq.~\ref{eq:pm-shallowing}), biasing paleolatitudes toward the equator. Corrections use anisotropy of remanence or the elongation of the directional distribution expected from PSV models.
+  \item \textbf{Tectonic rotations and tilts.} Local vertical-axis rotations and unrecognized tilting change declination and inclination without any latitudinal motion of the plate.
 \end{itemize}
 
-\section{Plate Reconstructions}
+% ----------------------------------------------------------------------
+\section{Plate reconstructions}
+\label{sec:pm-reconstructions}
 
 \subsection{Methods}
-Plate motions are reconstructed using:
+The motion of a rigid plate on a sphere is a rotation about an axis through Earth's center, which pierces the surface at the \emph{Euler pole}. For angular velocity $\boldsymbol{\omega}$, the velocity of a point at position $\mathbf{r}$ is
+\begin{equation}
+\mathbf{v} = \boldsymbol{\omega}\times\mathbf{r},\qquad |\mathbf{v}| = \omega R_E\sin\Delta ,
+\label{eq:pm-euler}
+\end{equation}
+where $\Delta$ is the angular distance from the Euler pole. Speeds are zero at the pole and greatest $90^\circ$ from it, so spreading rates vary along a ridge, and transform faults lie along small circles about the pole. A finite rotation through angle $\Omega$ about a unit axis $\hat{\mathbf{e}}$ is represented by the matrix
+\begin{equation}
+\mathbf{R} = \cos\Omega\,\mathbf{I} + (1-\cos\Omega)\,\hat{\mathbf{e}}\hat{\mathbf{e}}^{\mathsf{T}} + \sin\Omega\,[\hat{\mathbf{e}}]_\times ,
+\label{eq:pm-rodrigues}
+\end{equation}
+where $[\hat{\mathbf{e}}]_\times$ is the cross-product matrix of $\hat{\mathbf{e}}$. Finite rotations compose by matrix multiplication and, unlike velocities, do not commute: the order in which rotations are applied matters.
+
+Reconstructions combine several independent sources of constraint:
 \begin{itemize}
-\item Euler rotations
-\item Magnetic anomaly data
-\item Geological correlations
+  \item \textbf{Magnetic anomalies and fracture zones} give relative rotations between plates on either side of a ridge, with a time resolution set by the GPTS.
+  \item \textbf{Paleomagnetic poles} give the latitude and orientation of each plate relative to the spin axis, including for continents and times with no preserved ocean floor.
+  \item \textbf{Hotspot tracks and mantle reference frames} provide constraints on longitude that paleomagnetism alone cannot.
+  \item \textbf{Geological correlations}---matching orogenic belts, cratons, sedimentary provenance, and large igneous provinces across now-separated continents---test and refine reconstructions, particularly for times before the oldest ocean floor.
 \end{itemize}
 
 \subsection{Applications}
 \begin{itemize}
-\item Supercontinent reconstructions (e.g., Pangaea)
-\item Paleoclimate studies
+  \item Reconstructions of Pangaea and earlier supercontinents, such as Rodinia and Nuna, and of the cycle of supercontinent assembly and breakup.
+  \item Paleogeography for paleoclimate studies, including the latitudinal distribution of evaporites, glacial deposits, and reefs, which in turn provide independent tests of the GAD hypothesis.
+  \item The tectonic history of accreted terranes, which may have traveled thousands of kilometers before docking.
+  \item The history of ocean basins, including the ages of the seafloor used in thermal and subsidence models.
 \end{itemize}
 
-\section{Limitations and Challenges}
+% ----------------------------------------------------------------------
+\section{Limitations and challenges}
+\label{sec:pm-limitations}
 
+The reliability of any paleomagnetic result depends on a chain of assumptions, each of which can fail:
 \begin{itemize}
-\item Remagnetization
-\item Mineral alteration
-\item Non-dipole field effects
-\item Dating uncertainties
+  \item \textbf{Remagnetization.} Thermoviscous and chemical overprints can completely replace the primary remanence, particularly in orogenic belts and in rocks affected by fluid flow. A remagnetized rock can yield a clean, well-defined direction that is simply the wrong age. Field tests are the main defense.
+  \item \textbf{Mineral alteration.} Weathering, diagenesis, and laboratory heating can create or destroy magnetic minerals, adding CRM and invalidating paleointensity experiments.
+  \item \textbf{Non-dipole field contributions.} Persistent non-dipole components, such as a small axial octupole of a few percent of the dipole, bias paleolatitudes by several degrees. Whether the GAD hypothesis holds in the Precambrian, when the inner core may not yet have formed, remains an open question.
+  \item \textbf{Inadequate averaging of secular variation.} Too few sites, or sites that record too short a time, give a mean that reflects the instantaneous field rather than the GAD.
+  \item \textbf{Structural corrections.} Uncertain bedding attitudes, plunging folds, and vertical-axis rotations propagate directly into directional errors.
+  \item \textbf{Dating uncertainties.} A pole is only as useful as the age assigned to the magnetization, which may differ from the age of the rock.
 \end{itemize}
+Reliability criteria that weigh these factors are used to rank paleomagnetic poles when building APWPs.
 
+% ----------------------------------------------------------------------
 \section{Summary}
+\label{sec:pm-summary}
 
+Paleomagnetism extends the magnetics chapter from where magnetized bodies are to what, and when, they recorded. The foundation is N\'eel's theory of thermally activated relaxation, which explains why fine single-domain grains carry magnetizations that persist for billions of years, why remanence is acquired at a blocking temperature rather than the Curie temperature, and why burial and reheating can overprint a primary signal. Laboratory demagnetization separates the components of natural remanence, and Fisher statistics quantify their directions. The geocentric axial dipole hypothesis links inclination to latitude and turns directions into poles, while the irregular reversal sequence provides a global timescale. Recorded by spreading ocean crust, that timescale gives the ages of the ocean floor, spreading rates, and the relative plate motions that, combined with paleomagnetic poles, underpin plate reconstructions.
 
+The chapter also connects to much of the rest of the course. The same exponential dependence on temperature controls electrical conduction (Chapter~\ref{ch:EMmethods});
+time--temperature equivalence ties paleomagnetism to thermal histories (Chapter~\ref{ch:geothermics2});
+marine anomalies are a direct application of the forward modeling and upward continuation of Chapter~\ref{ch:magnetics} and of the Fourier methods of Chapter~\ref{ch:fourier};
+and the seafloor ages they provide are the basis of the oceanic cooling models of Chapter~\ref{ch:geothermics2}.
+
+%\bibliographystyle{unsrt}
+%\bibliography{paleomagnetics}
+%\nocite{*}
