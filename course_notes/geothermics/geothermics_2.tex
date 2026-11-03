@@ -753,19 +753,28 @@ surface temperature change, the reduced temperature at depth is
 \end{equation}
 where $\operatorname{erfc}$ is the complementary error function.
 
-This expression gives the instantaneous response to a permanent surface temperature
-offset but does not yet represent the form typically used in paleoclimate studies,
-which consider the *integrated* effect of the imposed surface step.
+This is the response to a permanent surface temperature offset; at $z=0$ it equals $\Delta T$ at all times and it decays with depth on the scale $\sqrt{4\kappa t}$.
 
-Integrating the surface forcing in time yields the physically relevant solution for a persistent step change,
+\subsubsection*{Linear ramp in surface temperature}
+
+Many climatic changes are better approximated as a gradual trend than as an instantaneous jump, for example warming at a roughly constant rate over the last century.  Suppose the surface temperature increases linearly from $t=0$, $T(0,t) = T_\Gamma + s\,t$.  A ramp is the time integral of steps of size $s\,\mathrm{d}t'$, so by linearity
 \begin{equation}
-    T_r(z,t) =
-    \Delta T
-    \left[ (1 + 2\xi^2)\,\erfc (\xi) - \frac{2\xi}{\sqrt{\pi}} e^{-\xi^2} \right],
+    T_r(z,t) = s\int_0^t \erfc\!\left(\frac{z}{\sqrt{4\kappa (t-t')}}\right)\mathrm{d}t'
+    = \Delta T\, G(\xi),
     \qquad
-    \xi = \frac{z}{\sqrt{4\kappa t}}.
+    G(\xi) = (1 + 2\xi^2)\,\erfc (\xi) - \frac{2\xi}{\sqrt{\pi}} e^{-\xi^2},
 \end{equation}
-This expression is the forward kernel commonly used in borehole paleoclimate analysis.  It decays smoothly with depth and exhibits a characteristic curvature that depends explicitly on the time since the surface temperature change.
+with $\xi = z/\sqrt{4\kappa t}$ and $\Delta T = s\,t$ the total change accumulated at the surface so far.  The kernel $G$ has $G(0)=1$ and falls off more quickly with depth than $\erfc$ because the recent part of the ramp, which has had the least time to diffuse, contributes the most to the surface value; it is $4\,\mathrm{i}^2\mathrm{erfc}(\xi)$ in the notation of repeated integrals of the complementary error function.  This is the forward kernel commonly used in borehole paleoclimate analysis, where the surface history is represented as a sequence of linear ramps.
+
+\subsubsection*{The ramp as a superposition of waves}
+
+The step and ramp solutions are not separate from the thermal waves above; they are sums of them.  A unit step can be written as $H(t) = \tfrac12 + \frac{1}{\pi}\int_0^\infty \sin(\omega t)/\omega \,\mathrm{d}\omega$ for $t>0$.  Each sinusoid reaches depth $z$ attenuated and delayed as $e^{-\phi}\sin(\omega t - \phi)$, with $\phi = z/\delta(\omega) = z\sqrt{\omega/2\kappa}$, so the step response is the sum of these waves plus the unattenuated constant.  A ramp is the time integral of the step, which gives
+\begin{equation}
+    \frac{T_r(z,t)}{s} = \frac{t}{2} + \frac{1}{\pi}\int_0^\infty
+    e^{-\phi}\,\frac{\cos\phi - \cos(\omega t - \phi)}{\omega^2}\,\mathrm{d}\omega
+    = t\,G(\xi).
+\end{equation}
+Long periods carry most of the weight, which falls as $1/\omega^2$.  The attenuation factor $e^{-z/\delta(\omega)}$ is a low-pass filter whose cutoff period moves to longer periods with depth.  A wave is reduced to $e^{-1}\approx 0.37$ of its surface amplitude at $z=\delta$, which corresponds to the period $\tau = \pi z^2/\kappa$, and to $e^{-3}\approx 0.05$ at $z = 3\delta$, or $\tau = \pi z^2/(9\kappa)$.  For $\kappa = 10^{-6}$~m$^2$/s these are about 1~kyr and 110~yr at 100~m depth, and 100~kyr and 11~kyr at 1~km.  Faster variations are effectively erased before they reach the sensor, so the deeper a temperature measurement, the coarser the climate history it can resolve.  Recovering the history from a measured profile is therefore a deconvolution that must amplify the short periods by $e^{z/\delta}$, and this is why the inverse problem in Section~\ref{sec:geo-nonunique} is ill-posed.
 
 \subsubsection*{Penetration depth and timescale}
 
@@ -777,7 +786,16 @@ from which the thermal penetration depth follows immediately as
 \begin{equation}
     \delta \sim \sqrt{\kappa t}.
 \end{equation}
-This scaling is consistent with the skin depth derived for periodic forcing, but here it arises from the transient diffusion of a step boundary condition rather than a thermal wave.
+This scaling is consistent with the skin depth derived for periodic forcing, but here it arises from the transient diffusion of a step or ramp boundary condition rather than a thermal wave.
+
+Figure~\ref{fig:climate-prop} summarizes these ideas.  The annual wave in panel (a) is confined to the upper $\sim$10~m: its envelope decays as $e^{-z/\delta}$ and successive snapshots, taken every two months over the most recent year, are shifted in phase with depth, so the sign of the signal reverses at about $\pi\delta$.  Panel (b) shows the filter: the amplitude of a wave of a given period at a fixed depth, which is small for periods shorter than $\pi z^2/(9\kappa)$.  Panel (c) rebuilds two ramps from waves, one that began 10~kyr ago and one, half as large, that began 1~kyr ago.  Excluding periods shorter than $\tau_c$ changes the profile only at shallow depth, where the missing waves would have been; below about $3\delta(\tau_c)$ the curves are indistinguishable from the full solution.  The younger ramp needs shorter periods to be represented and its signal is confined to the upper $\sim$200~m, so the effect of truncation is concentrated in the top few tens of meters.  Panel (d) shows the response to a surface temperature that ramps linearly, the case most relevant to recent warming.  It is not oscillatory and it is not erased at depth, but the depth to which the change has spread grows as $\sqrt{t}$, so each factor of 10 in elapsed time moves the profile deeper by a factor of $\sqrt{10}\approx 3$.  A century-long trend is therefore visible only in the upper $\sim$100--200~m, whereas a change that began at the end of the last glaciation, about 10~kyr ago, has reached depths of a kilometer or more.
+
+\begin{figure}[hbtp]
+    \centering
+    \includegraphics[]{geothermics/figures/fig_climate.pdf}
+    \caption{Propagation of surface temperature changes into the ground for $\kappa = 10^{-6}$~m$^2$/s. (a) Reduced temperature $T_r/T_a$ for an annual cycle at the present and at two-month intervals before the present; the dashed line is the envelope $\pm e^{-z/\delta}$, and the symbols mark one, two, and three skin depths, $\delta = \sqrt{\kappa\tau/\pi}\approx 3.2$~m. (b) Amplitude of a wave of period $\tau$ at depths of 10~m to 3~km, with symbols where $z = \delta$, $2\delta$, and $3\delta$; depth acts as a low-pass filter. (c) Two linear ramps in surface temperature built by summing waves with periods $\tau \ge \tau_c$ (colors): an older ramp that began 10{,}000~yr ago (roughly the end of the last glaciation) with total change $\Delta T$, and a younger ramp that began 1{,}000~yr ago with total change $\Delta T/2$. Dashed lines are sums over all periods, $G$ (scaled by 1 and 1/2). (d) Reduced temperature $T_r/\Delta T = G(z/\sqrt{4\kappa t})$ for a surface temperature that increases linearly from $t=0$, normalized by the total change $\Delta T$ accumulated at time $t$ ($t$ = 1~yr to $10^5$~yr); the symbols mark $\sqrt{\kappa t}$, $2\sqrt{\kappa t}$, and $3\sqrt{\kappa t}$, where $T_r/\Delta T = 0.28$, 0.06, and 0.01. Note the logarithmic depth axes in (c) and (d).}
+    \label{fig:climate-prop}
+\end{figure}
 
 \subsubsection*{Ice ages and interglacials}
 
@@ -799,21 +817,21 @@ Real climatic histories are not single step changes but sequences of warming and
 
 Suppose the surface temperature history is approximated as a series of step changes $\Delta T_i$ occurring at times $t = \tau_i$ before present. The reduced temperature profile is then
 \begin{equation}
-    T_r(z) = \sum_i \Delta T_i \, G\!\left( \frac{z}{\sqrt{4\kappa \tau_i}} \right),
+    T_r(z) = \sum_i \Delta T_i \, \erfc\!\left( \frac{z}{\sqrt{4\kappa \tau_i}} \right).
 \end{equation}
-where $G(\xi)$ is the step-response kernel,
+If the history is instead approximated by piecewise linear segments, with slope changes $\Delta s_i$ at times $\tau_i$ before present, each contributes a ramp,
 \begin{equation}
-    G(\xi) =
-    (1 + 2\xi^2)\,\erfc (\xi) - \frac{2\xi}{\sqrt{\pi}} e^{-\xi^2}.
+    T_r(z) = \sum_i \Delta s_i\,\tau_i \, G\!\left( \frac{z}{\sqrt{4\kappa \tau_i}} \right),
 \end{equation}
+which is smoother than the step representation and often fits borehole profiles with fewer parameters.
 
-Each step contributes a smooth, depth-dependent temperature anomaly whose amplitude and curvature depend on the magnitude of the surface change and the time elapsed since it occurred. Older climatic events influence deeper temperatures, while recent events dominate the shallow profile.
+Each step or ramp contributes a smooth, depth-dependent temperature anomaly whose amplitude and curvature depend on the magnitude of the surface change and the time elapsed since it occurred. Older climatic events influence deeper temperatures, while recent events dominate the shallow profile.
 
 \subsubsection*{Connection to inverse methods}\label{sec:geo-paleo-inverse}
 
-In paleoclimate reconstruction from borehole data, the step amplitudes $\Delta T_i$ and their ages $\tau_i$ may be treated as unknown parameters. Linearization of the forward model yields a Jacobian matrix whose columns correspond to partial derivatives of $T_r(z)$ with respect to these parameters.
+In paleoclimate reconstruction from borehole data, the step amplitudes $\Delta T_i$ (or ramp slopes $\Delta s_i$) and their ages $\tau_i$ may be treated as unknown parameters. Linearization of the forward model yields a Jacobian matrix whose columns correspond to partial derivatives of $T_r(z)$ with respect to these parameters.
 
-Because the kernel $G(\xi)$ is analytic and smooth, its derivatives can be computed explicitly, enabling efficient Newton or Gauss-Newton inversion. The resulting inverse problem is moderately ill-posed, reflecting the diffusive smoothing inherent in the physics, but remains robust when regularized appropriately.
+Because the kernels $\erfc(\xi)$ and $G(\xi)$ are analytic and smooth, their derivatives can be computed explicitly, enabling efficient Newton or Gauss-Newton inversion. The resulting inverse problem is moderately ill-posed, reflecting the diffusive smoothing inherent in the physics, but remains robust when regularized appropriately.
 
 \subsection{Interpretation and geological consequences}
 
@@ -864,6 +882,15 @@ where $q_H$ is the conductive heat flow at a reference depth $H$ that is deep en
     q_{\mathrm{app}}(z) = q_H \exp\!\left(-\frac{v (H - z)}{\kappa}\right).
 \end{equation}
 For sedimentation ($v>0$), gradients are suppressed near the surface and recover to $q_H/k$ over a distance of order $\kappa/v$, so shallow heat flow is systematically underestimated, which explains many of the anomalously low heat-flow values in rapidly accumulating marine basins \citep{VonHerzen&Uyeda1963}.  Erosion ($v<0$) is the opposite case: removing material brings warmer isotherms closer to the surface, steepening the near-surface gradient, so heat flow measured during rapid exhumation is transiently too high even though the deep thermal structure is unchanged.  The thermal response depends on rates and timescales, not on the geological process itself.
+
+Figure~\ref{fig:sed-rates} shows how strongly this depends on rate.  For rates up to about 30~m/Ma the apparent heat flow differs from $q_H$ by only about 1\% or less in the uppermost kilometer, and only at several hundred meters per million years or more, rates typical of rapidly subsiding basins and delta fronts, does it fall to $\sim$10--30\% below the deep value.  Erosion is the reciprocal case: the apparent heat flow is raised by the factor $\exp(|v|(H-z)/\kappa)$ instead of lowered by its inverse.  Because $\kappa/v$ is tens of kilometers even at 1~km/Ma, the recovery with depth in Figure~\ref{fig:sed-rates}a,b is nearly linear.
+
+\begin{figure}[hbtp]
+    \centering
+    \includegraphics[]{geothermics/figures/fig_sed_rates.pdf}
+    \caption{Steady-state effect of sedimentation and erosion on the temperature gradient, or equivalently the apparent heat flow, $q_{app}/q_H$ with $q_{app}=k\,dT/dz$, for $\kappa = 10^{-6}$~m$^2$/s and undisturbed reference depth $H = 10$~km. Rates are spaced every half decade from 1~m/Ma to 1~km/Ma for (a) sedimentation (gradients suppressed) and (b) erosion (gradients enhanced). Panel (c) shows the surface value as a function of signed burial rate for $H=5$, 10, and 20~km; the symbols mark the rates in (a) and (b). Dotted lines show $q_{app}=q_H$.}
+    \label{fig:sed-rates}
+\end{figure}
 
 \subsection{Onset of sedimentation and finite layers}
 
