@@ -117,8 +117,15 @@ saved
 *.m
 Go
 */figures/
-*.mpeg
 */tmp_figures/
+
+# Video and Audio files
+*.mpeg
+*.mp4
+*.wav
+*.mp3
+lecture_notes/media/
+
 
 # When teaching, remove these extensions
 #*.tex
@@ -144,6 +151,9 @@ geology_primer/
 get_started_guide/
 #lecture_notes/
 
+# course notes pdf (too large)
 new_geophysics_course.docx
 course_notes/geophysics_notes.pdf
+
+# temporary files
 ~$*

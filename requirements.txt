@@ -3,6 +3,7 @@ numpy>=1.24
 scipy>=1.10
 pandas>=1.5
 xarray>=2022.12
+sympy>=1.11              # geothermics/ocean_cooling.py
 
 # Plotting
 matplotlib>=3.6          # backend_qtagg requires >= 3.5; PyQt6 backend stable from 3.6
@@ -22,6 +23,10 @@ rasterio>=1.3
 shapely>=2.0
 affine>=2.3
 netCDF4>=1.6
+cartopy>=0.22            # gravity/icgem_gravity_maps.py, gravity/spherical_harmonics_basis.py
+
+# Geophysics
+pyshtools>=4.10          # spherical-harmonic gravity models (same two files as cartopy)
 
 # Machine learning
 scikit-learn>=1.2
@@ -37,4 +42,5 @@ tqdm>=4.64
 # Testing
 pytest>=7.0
 
+# icons and tools for GUIs used in class
 lame-core @ git+https://github.com/dhasterok/lame-core.git
