@@ -16,7 +16,7 @@ C_GEO = P.dim
 
 # ---- the model used in the plots -------------------------------------------
 GC = 6.6743e-11
-DEPTH, RADIUS, RHO = 3.0, 2.0, 600.0          # km, km, kg m^-3
+DEPTH, RADIUS, RHO = 4.0, 2.0, 600.0          # km, km, kg m^-3
 TREE = pathlib.Path(__file__).resolve().parents[2] / "resources" / "tree.svg"
 
 class test_script(Lecture):
@@ -43,10 +43,10 @@ class test_script(Lecture):
         # axes
         zax = Arrow([origin_x, origin_y, 0], [origin_x, origin_y - 0.9, 0],
                 buff=0, color=P.dim, stroke_width=2.5,
-                max_tip_length_to_length_ratio=0.3)
+                max_tip_length_to_length_ratio=0.2)
         zl = MathTex("z", font_size=28, color=P.dim).next_to(zax, RIGHT, buff=0.08)
         xax = Arrow([origin_x + 2.2, origin_y + 0.0, 0], [origin_x + 3.2, origin_y + 0.0, 0], buff=0, color=P.dim, stroke_width=2.5,
-                    max_tip_length_to_length_ratio=0.3).shift(UP * 0.0)
+                    max_tip_length_to_length_ratio=0.2).shift(UP * 0.0)
         xl = MathTex("x", font_size=28, color=P.dim).next_to(xax, UP, buff=0.05)
 
         # buried sphere
@@ -76,28 +76,34 @@ class test_script(Lecture):
 
         # radius
         a_line = Arrow([cx, cy, 0], [cx + RADIUS * scale, cy, 0], buff=0,
-                color=P.text, stroke_width=2.5, max_tip_length_to_length_ratio=0.2)
+                color=P.text, stroke_width=2.5, max_tip_length_to_length_ratio=0.1)
         a_lab = MathTex("a", font_size=28).next_to(a_line, DOWN, buff=0.06)
 
         # observer
+        P_x = 2.3
         observer = Triangle(radius=0.05, color=P.text, fill_opacity=1, stroke_width=0).scale(2).rotate(np.pi)
-        observer.move_to([origin_x+2.0, origin_y+0.05, 0])
+        observer.move_to([origin_x+P_x, origin_y+0.05, 0])
         label_observer = MathTex("P", font_size=36, color=P.text).next_to(observer, UP, buff=0.05)
 
+        # volume element
+        vel = (3*RADIUS/4, 75*np.pi/180) # radius, angle
+
         # Distance from observer to center of the sphere
-        R_line = DashedLine([origin_x+2.0, origin_y, 0], [cx, cy, 0], buff=0, color=P.text, stroke_width=2.5)
+        R_line = DashedLine([origin_x+P_x, origin_y, 0], [cx, cy, 0], buff=0, color=P.text, stroke_width=2.5)
         R_lab = MathTex("R", font_size=30, color=P.text).next_to(R_line.get_center(), DOWN, buff=0.25)
 
         # Distance from observer to volume element
-        D_line = DashedLine([origin_x+2.0, origin_y, 0], [cx+RADIUS*scale/3, cy+2*scale*RADIUS/3, 0], buff=0, color=P.text, stroke_width=2.5)
+        D_line = DashedLine([origin_x+P_x, origin_y, 0], [cx+scale*vel[0]*np.cos(vel[1]), cy+scale*vel[0]*np.sin(vel[1]), 0], buff=0, color=P.text, stroke_width=2.5)
         D_lab = MathTex("D", font_size=30, color=P.text).next_to(D_line.get_center(), UP, buff=0.25)
 
         # Distance from volume element to center of the sphere
-        r_circle = DashedVMobject(Circle(radius=2*RADIUS*scale/3), num_dashes=20, color=P.text, stroke_width=2.5)  
+        r_circle = DashedVMobject(Circle(radius=scale*vel[0]), num_dashes=20, color=P.text, stroke_width=2.5)  
         r_circle.move_to([cx, cy, 0])
 
-        r_line = DashedLine([cx+RADIUS*scale/3, cy+2*scale*RADIUS/3, 0], [cx, cy, 0], buff=0, color=P.text, stroke_width=2.5)
+        r_line = DashedLine([cx+scale*vel[0]*np.cos(vel[1]), cy+scale*vel[0]*np.sin(vel[1]), 0], [cx, cy, 0], buff=0, color=P.text, stroke_width=2.5)
         r_lab = MathTex("r", font_size=30, color=P.text).next_to(r_line.get_center(), UP, buff=0.1)
+
+        dv_dot = Dot([cx+scale*vel[0]*np.cos(vel[1]), cy+scale*vel[0]*np.sin(vel[1]), 0], radius=0.05, color=C_RHO)
         
 
         # Volume element
@@ -112,7 +118,9 @@ class test_script(Lecture):
                 .move_to([origin_x + px_km * scale, origin_y + 0.12, 0])
         return dict(ground=ground, sphere=sphere, c_dot=c_dot, rho=rho, zc_line=zc_line,
                     zc_lab=zc_lab, a_line=a_line, a_lab=a_lab, zax=zax, zl=zl, xax=xax, xl=xl, tree=tree,
-                    obs=obs, cx=cx, cy=cy, observer=observer, label_observer=label_observer, R_line=R_line, R_lab=R_lab, D_line=D_line, D_lab=D_lab, r_line=r_line, r_lab=r_lab, r_circle=r_circle)
+                    obs=obs, cx=cx, cy=cy, observer=observer, label_observer=label_observer,
+                    R_line=R_line, R_lab=R_lab, D_line=D_line, D_lab=D_lab, r_line=r_line, r_lab=r_lab,
+                    r_circle=r_circle, dv_dot=dv_dot)
 
     def script(self):
         fw = config.frame_width
@@ -133,7 +141,7 @@ class test_script(Lecture):
 
         self.beat_seq("We measure the gravitational field at the surface at an observation point, P.", [[FadeIn(S["observer"]), FadeIn(S["label_observer"])]])
 
-        self.beat_seq("The distance from the observer to the center of the sphere is r.", [[FadeIn(S["R_line"]), FadeIn(S["R_lab"])]])
+        self.beat_seq("The distance from the observer to the center of the sphere is r.", [[FadeIn(S["R_line"]), FadeIn(S["R_lab"]), FadeIn(S["dv_dot"])]])
 
         self.beat_seq("The distance from the observer to a volume element is D, and the distance from the volume element to the center of the sphere is r.", [[FadeIn(S["D_line"]), FadeIn(S["D_lab"]), FadeIn(S["r_line"]), FadeIn(S["r_lab"]), FadeIn(S["r_circle"])]])
 
@@ -316,5 +324,3 @@ class CylindricalElement(ThreeDScene):
 if __name__ == "__main__":
     config.quality = "low_quality"
     test_script().render()
-    SphericalElement().render()
-    CylindricalElement().render()

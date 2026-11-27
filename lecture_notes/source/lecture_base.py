@@ -210,12 +210,26 @@ class Lecture(Scene):
 
     # --------------------------------------------------------------- beats
     def beat(self, text, *anims, frac=0.55):
-        """One narration chunk with its animations (played together)."""
+        """One narration chunk with its animations (played together).
+
+        Parameters
+        ----------
+        text :
+        *anims :
+        frac : 
+        """
         self.beat_seq(text, [list(anims)] if anims else [], frac=frac)
 
     def beat_seq(self, text, steps, frac=0.8):
         """One narration chunk; `steps` is a list of animation lists played
-        one after another inside the time the narration takes."""
+        one after another inside the time the narration takes.
+        
+        Parameters
+        ----------
+        text : 
+        steps :
+        frac : 
+        """
         self._n += 1
         print(f"BEAT {self._n}: {text[:60]}")
 
@@ -280,6 +294,15 @@ class Lecture(Scene):
                                               reveals those pieces together
             rest  = "last" | "first" | None   where pieces missing from `order`
                                               go (None: never shown)
+        
+        Parameters
+        ----------
+        order :
+        rest :
+        anim :
+
+        Returns
+        -------
         """
         groups = [[i] if isinstance(i, int) else list(i) for i in order]
         used = {i for g in groups for i in g}
@@ -313,7 +336,14 @@ class Lecture(Scene):
 
     # -------------------------------------------------------------- output
     def finish(self, name, title=None, author=None):
-        """Write the narration script and .srt for this scene to media/<week>/narration/."""
+        """Write the narration script and .srt for this scene to media/<week>/narration/.
+        
+        Parameters
+        ----------
+        name:
+        title:
+        author:
+        """
         self.wait(1.0)
         out = MEDIA / "narration"
         out.mkdir(parents=True, exist_ok=True)
@@ -373,7 +403,13 @@ def _duration(f):
 
 
 def speak(text):
-    """Return (mp3_path, duration_s) for one beat of narration."""
+    """Return (mp3_path, duration_s) for one beat of narration.
+    
+    Parameters
+    ----------
+    text: 
+        text to be converted to speech audio
+    """
     d = MEDIA / "audio_cache"; d.mkdir(parents=True, exist_ok=True)
     f = d / (hashlib.sha1(f"{TTS}|{VOICE}|{text}".encode()).hexdigest()[:16] + ".mp3")
     if not f.exists():
