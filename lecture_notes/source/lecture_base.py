@@ -95,6 +95,28 @@ Paragraph.set_default(font=SANS)
 for _cls in (Text, MarkupText, Paragraph, Tex, MathTex):
     _cls.set_default(color=P.text)
 
+# ---- font sizes -------------------------------------------------------------
+# Use these instead of point sizes, e.g. MathTex("x", font_size=FS_SMALL).
+# Everything is set from two numbers: change FS_NORMAL or FS_STEP to rescale all.
+FS_NORMAL = 32
+FS_STEP = 4
+FS_TINY = FS_NORMAL - 2 * FS_STEP      # 24
+FS_SMALL = FS_NORMAL - FS_STEP         # 28
+FS_LARGE = FS_NORMAL + FS_STEP         # 36
+FS_HUGE = FS_NORMAL + 2 * FS_STEP      # 40
+
+# ---- line weights -------------------------------------------------------------
+# Use these instead of numbers, e.g. Line(a, b, stroke_width=LW_LIGHT).
+# Each weight is LW_RATIO times the next lighter one: we judge differences in
+# weight by ratio, not by difference, so equal ratios look like equal steps.
+# Change LW_REGULAR or LW_RATIO to rescale all.
+LW_REGULAR = 4
+LW_RATIO = 1.7
+LW_HAIRLINE = LW_REGULAR / LW_RATIO ** 2   # 1.4
+LW_LIGHT = LW_REGULAR / LW_RATIO           # 2.4
+LW_HEAVY = LW_REGULAR * LW_RATIO           # 6.8
+LW_VHEAVY = LW_REGULAR * LW_RATIO ** 2     # 11.6
+
 C_DATA = "#5fd38d"
 C_M1 = "#5aa9ff"
 C_M2 = "#ffa94d"
@@ -102,6 +124,9 @@ C_ERR = "#ff6b6b"
 
 CAPTIONS = os.environ.get("CAPTIONS", "1") == "1"
 STOP = int(os.environ.get("STOP", "9999"))      # stop after beat n (for stills)
+# ONLY=potential,gravity  renders just those sections (see Lecture.section); the
+# others still run, so everything is in place, but nothing of them is written.
+ONLY = {s.strip() for s in os.environ.get("ONLY", "").split(",") if s.strip()}
 
 # ---------------------------------------------------------------- data set
 X = np.array([1, 2, 3, 4, 5], float)
@@ -128,6 +153,22 @@ def fit(mob, maxw=12.6):
     if mob.width > maxw:
         mob.scale_to_fit_width(maxw)
     return mob
+
+
+def E(*parts, size=FS_NORMAL, colors=None):
+    """MathTex from several strings; `colors` maps piece index -> color."""
+    m = MathTex(*parts, font_size=size)
+    for i, c in (colors or {}).items():
+        m[i].set_color(c)
+    return m
+
+
+def clear(scene, *keep, t=0.8):
+    """Fade out everything on screen except the caption and `keep`."""
+    anims = scene.wipe(*keep)
+    if anims:
+        scene.play(*anims, run_time=t)
+        scene._t += t
 
 
 def srt_time(t):
@@ -174,6 +215,26 @@ class Lecture(Scene):
         self._n = 0
         self._t = 0.0
         self._voiced = False       # True once a beat has used synthesized audio
+
+    # ----------------------------------------------------------- sections
+    def section(self, name, fn, *args, **kw):
+        """Run one section of the video:  self.section("potential", self.potential).
+
+        With ONLY=name[,name...] set, the other sections are still run (so every
+        object they leave behind exists and is in place), but none of their
+        animations are written, and narration is silent while ONLY is set
+        (skipped time would put any audio out of step with the picture).  The
+        captions file from such a partial render is a preview only."""
+        skip = bool(ONLY) and name not in ONLY
+        print(f"SECTION {name}" + ("  (skipped)" if skip else ""))
+        self.next_section(name, skip_animations=skip)
+        return fn(*args, **kw)
+
+    def step(self, *anims, t=0.8):
+        """Play animations between beats (no narration), keeping the caption
+        clock in step."""
+        self.play(*anims, run_time=t)
+        self._t += t
 
     # subclasses implement script()
     def construct(self):
@@ -237,7 +298,7 @@ class Lecture(Scene):
             raise _Stop
         colors = self.caption_colors()
         plain, _ = parse_markup(text, colors)   # markup stripped: spoken + logged
-        use_audio = AUDIO if self.AUDIO is None else self.AUDIO
+        use_audio = (AUDIO if self.AUDIO is None else self.AUDIO) and not ONLY
         if use_audio:
             path, adur = speak(plain)
             self._voiced = True

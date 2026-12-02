@@ -1,0 +1,1 @@
+python narrate.py --ref my_voice.wav --in scripts/ --out audio/

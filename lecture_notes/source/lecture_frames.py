@@ -20,6 +20,7 @@ import textwrap
 from manim import *
 
 ACCENT = "#5aa9ff"
+LOGO = "latex/au-logo-white-horizontal.svg"     # default logo (path from the repo root)
 
 
 def _fit(mob, maxw):
@@ -142,13 +143,14 @@ def clear_all(self):
         if hasattr(self, "_t"):
             self._t += 0.8
 
-def opening(self, title, author, caption=None, logo=None, unit=None,
-            chapter=None, key_points=None, key_heading="In this video", dim=0.4, logo_height=1.0, logo_plate=False, fade_in=1.4, hold=None, fade_out=0.8, accent=ACCENT):
+def opening(self, title, author, caption=None, logo=LOGO, unit=None,
+            chapter=None, key_points=None, key_heading="In this video", dim=0.4, logo_height=0.6, logo_plate=False, fade_in=1.4, hold=None, fade_out=0.8, accent=ACCENT):
     """Title screen: fades in, (narrates the key points), holds, fades out.
 
     title       big title text           author   shown at the bottom
     caption     one line under the title (what this video is about)
-    logo        path to a PNG (top left); logo_plate=True puts it on a light plate
+    logo        path to an SVG or PNG (top left); default LOGO, None for no logo;
+                logo_plate=True puts it on a light plate
     unit        e.g. "Unit 2: Gravity"   chapter  "4.2" -> "Chapter 4 · Section 4.2"
     key_points  list of (shown text, narration) for the right-hand panel; all
                 are visible but dimmed, and each goes solid white while its
@@ -162,8 +164,10 @@ def opening(self, title, author, caption=None, logo=None, unit=None,
     cx = -fw / 4 if kp else 0.0                    # centre of the left block
     items = []
 
+    lg = None
     if logo:
-        items.append(_logo(logo, logo_height, logo_plate).to_corner(UL, buff=0.5))
+        lg = _logo(logo, logo_height, logo_plate).to_corner(UL, buff=0.5)
+        items.append(lg)
 
     meta = []
     if unit:
@@ -174,6 +178,10 @@ def opening(self, title, author, caption=None, logo=None, unit=None,
         mg = VGroup(*meta).arrange(DOWN, aligned_edge=RIGHT, buff=0.12)
         if kp:
             mg.move_to([-0.7 - mg.width / 2, 3.2, 0])
+            if lg is not None and mg.get_left()[0] < lg.get_right()[0] + 0.3:
+                # not enough room beside the logo: put the lines under it instead
+                mg.arrange(DOWN, aligned_edge=LEFT, buff=0.12)
+                mg.next_to(lg, DOWN, aligned_edge=LEFT, buff=0.2)
         else:
             mg.to_corner(UR, buff=0.5)
         items.append(mg)
